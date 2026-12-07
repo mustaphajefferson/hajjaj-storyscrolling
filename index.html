@@ -4,54 +4,59 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hassan Hajjaj — My Rock Stars</title>
-  <meta name="description" content="Plongée dans l'univers de Hassan Hajjaj. Exposition « My Rock Stars », Musée de la musique, Philharmonie de Paris, 22 sept. 2026 – 25 avr. 2027.">
+  <meta name="description" content="Hassan Hajjaj, My Rock Stars. Musée de la musique, Philharmonie de Paris, 22 sept. 2026 – 25 avr. 2027.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&family=Reem+Kufi:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="vendor/lenis.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;800&family=Lalezar&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/home.css">
 </head>
-<body>
+<body class="is-loading">
 
-  <!-- Fond : kaléidoscope WebGL (texture = assets/textures/kaleido, sinon générée) -->
-  <canvas id="kaleido"></canvas>
-  <!-- Le monde-collage (PixiJS) est ajouté ici par main.js -->
-  <div id="world-root"></div>
+  <!-- curseur étoile -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <svg viewBox="0 0 100 100"><polygon points="50,2 61,36 98,36 68,58 79,94 50,72 21,94 32,58 2,36 39,36"/></svg>
+  </div>
 
-  <div class="progress"><span></span></div>
-  <nav class="chapters" id="chapters" aria-label="Chapitres"></nav>
-  <p class="hint" id="hint">Scrolle ↓</p>
-  <p class="help">Touche T : afficher les noms des fichiers à fournir</p>
+  <header class="topbar">
+    <span class="edition" id="edition">Édition 1/12</span>
+    <a class="cta" href="https://philharmoniedeparis.fr/fr/musee-de-la-musique" target="_blank" rel="noopener">Réserver</a>
+  </header>
 
-  <!-- Hauteur de scroll : pilote la caméra -->
-  <div id="scroll-space"></div>
+  <main class="home" id="home">
 
-  <!-- FINAL : à ton tour + billetterie -->
-  <section class="final" id="final" aria-hidden="true">
-    <div class="empty-frame" id="empty-frame"><p>À ton tour<br>de poser.</p></div>
-    <div class="infos">
-      <p class="kicker">Exposition</p>
-      <h2>Hassan Hajjaj<br>My Rock Stars</h2>
-      <p class="sound">Création sonore Acid Arab</p>
-      <ul>
-        <li><strong>22 sept. 2026 → 25 avr. 2027</strong></li>
-        <li>Musée de la musique · Philharmonie de Paris</li>
-        <li>221 avenue Jean-Jaurès, 75019 Paris · Porte de Pantin</li>
-      </ul>
-      <a class="cta" id="cta" href="#" target="_blank" rel="noopener">Réserver mon billet</a>
+    <!-- RANGÉES D'OBJETS QUI DÉFILENT (le souk, en fond) -->
+    <div class="rows layer" id="rows" data-depth="-12"></div>
+
+    <div class="stage">
+      <!-- TITRES -->
+      <div class="titles">
+        <h1 class="word layer" id="word" data-depth="26" lang="ar" dir="rtl">
+          <span class="echo e3">نجومي</span>
+          <span class="echo e2">نجومي</span>
+          <span class="echo e1">نجومي</span>
+          <span class="main">نجومي</span>
+        </h1>
+        <div class="latin layer" data-depth="18">
+          <p class="artist">Hassan Hajjaj <span lang="ar">حسن حجاج</span></p>
+          <p class="expo">My Rock Stars</p>
+          <p class="infos">Musée de la musique · Philharmonie de Paris<br><strong>22.09.2026 → 25.04.2027</strong></p>
+        </div>
+      </div>
+
+      <!-- LE PORTRAIT : cadre de pots + texture + acrobate découpé -->
+      <div class="portrait layer" id="portrait" data-depth="14">
+        <div class="frame" id="frame"></div>
+        <div class="panel" id="panel"><div class="texture" id="texture"></div></div>
+        <img class="acrobat" id="acrobat" src="assets/home/acrobate.webp" alt="Acrobate en équilibre sur une caisse rouge, photographie de Hassan Hajjaj">
+      </div>
     </div>
-    <footer class="credits">
-      <p><strong>Crédits photographiques</strong> : toutes les œuvres © Hassan Hajjaj. <em>(à compléter : titre, date et courtesy pour chaque image)</em></p>
-      <p>Projet étudiant LISAA, workshop storyscrolling 2026. Site non officiel.</p>
-    </footer>
-  </section>
+
+    <p class="hint" id="hint">Clique sur le cadre · Fais tenir l'acrobate · Molette = turbo</p>
+  </main>
+
+  <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="vendor/gsap.min.js"></script>
-<script src="vendor/ScrollTrigger.min.js"></script>
-<script src="vendor/lenis.min.js"></script>
-<script src="vendor/pixi.min.js"></script>
-<script src="js/textures.js"></script>
-<script src="js/kaleido.js"></script>
-<script src="js/main.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>
