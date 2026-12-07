@@ -1,0 +1,193 @@
+/* =========================================================
+   Hassan Hajjaj — My Rock Stars · squelette storyscrolling
+   Palette : voir :root. Les blocs .ph sont PROVISOIRES.
+   ========================================================= */
+:root {
+  --rouge: #E41E26;
+  --fuchsia: #E6007E;
+  --vert: #49B33A;
+  --bleu: #1D3FBB;
+  --jaune: #FFD400;
+  --orange: #FF7A00;
+  --blanc: #F4F2EE;
+  --nuit: #10285A;
+  --framboise: #BE345E;
+  --noir: #151515;
+  --turquoise: #1FB5B0;
+
+  /* taille du portrait (format 4:5) */
+  --ph: min(86svh, 120vw);
+  --pw: calc(var(--ph) * .8);
+
+  --f-titre: "Archivo Black", "Arial Black", sans-serif;
+  --f-texte: "Archivo", Helvetica, Arial, sans-serif;
+  --f-ar: "Reem Kufi", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--nuit); }
+body { font-family: var(--f-texte); color: var(--blanc); overflow-x: hidden; }
+img { display: block; }
+a { color: inherit; }
+
+/* ---------- emplacements d'assets ---------- */
+[data-asset] > img.asset { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.has-asset > .ph { display: none; }
+.ph { position: absolute; inset: 0; }
+.tag {
+  position: absolute; left: 8px; bottom: 8px; z-index: 5;
+  font: 600 11px/1 var(--f-texte); letter-spacing: .04em;
+  background: var(--noir); color: var(--jaune); padding: 4px 6px; border-radius: 3px;
+  white-space: nowrap; pointer-events: none;
+}
+body.hide-tags .tag { display: none; }
+
+/* ---------- progression + chapitres ---------- */
+.progress { position: fixed; inset: 0 0 auto 0; height: 4px; z-index: 50; background: rgba(0,0,0,.2); }
+.progress span { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--rouge), var(--orange), var(--jaune), var(--vert), var(--bleu), var(--fuchsia)); }
+.chapters { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 50; display: flex; flex-direction: column; gap: 12px; }
+.chapters a { width: 12px; height: 12px; border-radius: 50%; background: var(--blanc); border: 2px solid var(--noir); position: relative; transition: transform .3s, background .3s; }
+.chapters a.active { background: var(--jaune); transform: scale(1.4); }
+.chapters a::after { content: attr(data-label); position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
+  font: 600 12px var(--f-texte); background: var(--noir); color: var(--blanc); padding: 3px 6px; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.chapters a:hover::after, .chapters a.active::after { opacity: 1; }
+
+/* ---------- STAGE : le portrait fixe ---------- */
+.stage {
+  position: fixed; inset: 0; z-index: 0; display: grid; place-items: center; overflow: hidden;
+  background: var(--nuit) radial-gradient(circle, var(--jaune) 1.5px, transparent 2px) 0 0 / 26px 26px;
+}
+.portrait { position: relative; width: var(--pw); height: var(--ph); will-change: transform; }
+.layer { position: absolute; inset: 0; will-change: transform, opacity; }
+.layer > .ph, .layer > img.asset { will-change: transform; }
+
+/* placeholders du portrait (style Mariam & Amadou / Keziah, à remplacer) */
+.ph-natte {
+  background:
+    linear-gradient(45deg, transparent 46%, rgba(255,255,255,.35) 47% 53%, transparent 54%) 0 0 / 40px 40px,
+    linear-gradient(-45deg, transparent 46%, rgba(255,255,255,.35) 47% 53%, transparent 54%) 0 0 / 40px 40px,
+    var(--framboise);
+}
+.ph-modele i { position: absolute; background: #5a3a2a; }
+.ph-modele .head { left: 39%; top: 14%; width: 22%; height: 22%; border-radius: 50%; }
+.ph-modele .body { left: 24%; top: 36%; width: 52%; height: 64%; border-radius: 45% 45% 0 0; }
+.ph-vetements {
+  inset: auto; left: 24%; top: 44%; width: 52%; height: 56%; border-radius: 30% 30% 0 0;
+  background: radial-gradient(circle, var(--noir) 22%, transparent 24%) 0 0 / 34px 34px, var(--jaune);
+}
+.ph-instrument i { position: absolute; }
+.ph-instrument .caisse { left: 12%; top: 50%; width: 26%; height: 24%; border-radius: 50%; background: var(--orange); border: 6px solid var(--noir); }
+.ph-instrument .manche { left: 28%; top: 30%; width: 4%; height: 30%; background: var(--noir); transform: rotate(-35deg); transform-origin: bottom; }
+.ph-lunettes i { position: absolute; top: 21%; width: 10%; height: 8%; border-radius: 50%; background: #8fd3ff; border: 5px solid var(--rouge); }
+.ph-lunettes i:first-child { left: 40%; } .ph-lunettes i:nth-child(2) { left: 51%; }
+.ph-cadre {
+  padding: 11%;
+  background:
+    radial-gradient(circle at 50% 50%, #ddd 0 18%, var(--rouge) 19% 40%, var(--blanc) 41% 44%, var(--rouge) 45% 100%) 0 0 / 12.5% 10%,
+    var(--blanc);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* ---------- sections ---------- */
+main { position: relative; z-index: 1; }
+section { position: relative; }
+.sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* 0. Entrée */
+.s-intro {
+  height: 100vh; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden;
+  background: repeating-linear-gradient(90deg, var(--rouge) 0 60px, var(--fuchsia) 60px 120px);
+}
+.intro-bg { position: absolute; inset: 0; }
+.s-intro h1 { position: relative; font: 400 clamp(64px, 16vw, 240px)/.82 var(--f-titre); text-transform: uppercase; color: var(--jaune);
+  text-shadow: 6px 6px 0 var(--bleu), 12px 12px 0 var(--noir); display: flex; flex-direction: column; }
+.s-intro .ar { position: relative; font: 600 clamp(28px, 5vw, 64px) var(--f-ar); color: var(--blanc); margin-bottom: .2em; }
+.intro-sub { position: relative; font: 800 clamp(20px, 3vw, 36px) var(--f-texte); background: var(--noir); color: var(--blanc); padding: .2em .6em; margin-top: .6em; transform: rotate(-3deg); }
+.scroll-hint { position: absolute; bottom: 28px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; }
+
+/* 1. Portrait */
+.s-portrait { height: 300vh; }
+.caption { position: absolute; left: 5vw; bottom: 8vh; font: 400 clamp(24px, 4vw, 54px)/1 var(--f-titre); text-transform: uppercase; color: var(--blanc);
+  text-shadow: 3px 3px 0 var(--noir); max-width: 30ch; }
+.caption strong { color: var(--jaune); font-weight: 400; }
+
+/* 2→6. Plongées */
+.dive { height: 600vh; }
+.scene {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  clip-path: circle(0% at 50% 50%); background: var(--scene-color, var(--rouge));
+}
+.plan { position: absolute; inset: -12%; }
+.plan.p3 { inset: 0; }
+.txt { position: absolute; left: 6vw; bottom: 10vh; max-width: min(640px, 80vw); z-index: 3; }
+.kicker { display: inline-block; font: 800 14px var(--f-texte); text-transform: uppercase; letter-spacing: .12em; background: var(--noir); color: var(--jaune); padding: 6px 10px; margin-bottom: 14px; }
+.txt h2 { font: 400 clamp(48px, 9vw, 140px)/.88 var(--f-titre); text-transform: uppercase; color: var(--blanc); text-shadow: 5px 5px 0 var(--noir); }
+.quote { margin-top: 18px; font: 600 clamp(17px, 1.6vw, 22px)/1.35 var(--f-texte); background: var(--blanc); color: var(--noir); padding: 12px 16px; display: inline-block; box-shadow: 6px 6px 0 var(--noir); }
+
+/* placeholders des scènes */
+.ph-cans { background: radial-gradient(circle, #ccc 0 14%, var(--orange) 15% 38%, var(--blanc) 39% 42%, var(--rouge) 43% 100%) 0 0 / 120px 120px; }
+.ph-caisses { top: auto; height: 45%; background:
+  linear-gradient(var(--noir) 0 0) 0 0 / 100% 8px no-repeat,
+  repeating-linear-gradient(90deg, var(--rouge) 0 150px, #a3121a 150px 156px),
+  var(--rouge); opacity: .95; }
+.ph-objet { inset: auto; left: 58%; top: 18%; width: min(30vw, 340px); aspect-ratio: 1/1.7; border-radius: 22px; border: 6px solid var(--noir); }
+.ph-canette { background: linear-gradient(var(--blanc) 0 8%, var(--rouge) 8% 92%, var(--blanc) 92%); }
+.ph-natte-big { background:
+  linear-gradient(45deg, transparent 45%, var(--jaune) 46% 54%, transparent 55%) 0 0 / 80px 80px,
+  linear-gradient(-45deg, transparent 45%, var(--vert) 46% 54%, transparent 55%) 0 0 / 80px 80px, var(--fuchsia); }
+.ph-maisons { top: auto; height: 40%; background: repeating-linear-gradient(90deg, var(--blanc) 0 120px, #2C6FB7 120px 130px, var(--blanc) 130px 210px, #D29456 210px 260px); }
+.ph-polaroid { aspect-ratio: 0.85; background: linear-gradient(var(--orange) 0 0) 8% 8% / 84% 72% no-repeat, var(--blanc); transform: rotate(6deg); }
+.ph-monogram { background: repeating-conic-gradient(from 45deg, #6b4a2b 0 25%, #8a6236 0 50%) 0 0 / 90px 90px; }
+.ph-rue { top: auto; height: 50%; background: repeating-linear-gradient(90deg, var(--noir) 0 80px, var(--rouge) 80px 100px, var(--noir) 100px 220px, var(--jaune) 220px 230px); }
+.ph-logo { border-radius: 50%; aspect-ratio: 1; background: radial-gradient(circle, var(--blanc) 0 30%, var(--rouge) 31%); }
+.ph-wax { background: radial-gradient(circle, var(--orange) 0 20%, var(--fuchsia) 21% 34%, transparent 35%) 0 0 / 110px 110px,
+  radial-gradient(circle, var(--vert) 0 20%, transparent 21%) 55px 55px / 110px 110px, var(--jaune); }
+.ph-tissus { top: auto; height: 55%; background: repeating-linear-gradient(100deg, var(--bleu) 0 60px, var(--rouge) 60px 90px, var(--vert) 90px 150px, var(--blanc) 150px 160px); }
+.ph-glasses { aspect-ratio: 2.4; width: min(40vw, 460px); border: none; background:
+  radial-gradient(circle at 25% 50%, #8fd3ff 0 26%, var(--fuchsia) 27% 34%, transparent 35%),
+  radial-gradient(circle at 75% 50%, #8fd3ff 0 26%, var(--fuchsia) 27% 34%, transparent 35%); }
+.ph-gnawa { background: conic-gradient(#2C6FB7 0 16%, #1E8C45 0 33%, #151515 0 50%, #C0262D 0 66%, #F2C200 0 83%, #8E5BA8 0) 50% 50% / 100% 100%; }
+.ph-enceintes { top: auto; height: 50%; background: radial-gradient(circle, var(--noir) 0 30%, #444 31% 40%, var(--noir) 41% 100%) 0 0 / 180px 180px; }
+.ph-guembri { aspect-ratio: 0.5; border-radius: 40% 40% 10% 10%; background: linear-gradient(#8a5a33 0 0) 45% 0 / 10% 60% no-repeat, radial-gradient(ellipse at 50% 80%, #c58b52 0 45%, transparent 46%); border: none; }
+
+/* 7. Mur */
+.s-mur { height: 400vh; }
+.wall {
+  --cw: calc(var(--pw) * .3); --ch: calc(var(--ph) * .3); --gap: calc(var(--ph) * .035);
+  position: absolute; left: 50%; top: 50%;
+  display: grid; grid-template-columns: repeat(7, var(--cw)); grid-auto-rows: var(--ch); gap: var(--gap);
+}
+.tile { position: relative; border: 5px solid var(--blanc); overflow: hidden; }
+.tile .tag { font-size: 9px; }
+.tile > img.asset, .intro-bg > img.asset { object-fit: cover; }
+.tile.center { visibility: hidden; }
+.wall-title { position: absolute; left: 50%; bottom: 6vh; transform: translateX(-50%); font: 400 clamp(40px, 8vw, 120px)/1 var(--f-titre); text-transform: uppercase; color: var(--jaune);
+  text-shadow: 5px 5px 0 var(--noir); white-space: nowrap; }
+
+/* 8. Final */
+.s-final {
+  min-height: 100vh; padding: 12vh 6vw 4vh; display: grid; grid-template-columns: auto 1fr; gap: 6vw; align-items: center;
+  background: var(--fuchsia) radial-gradient(circle, rgba(255,255,255,.25) 3px, transparent 4px) 0 0 / 30px 30px;
+}
+.empty-frame { position: relative; height: min(76vh, 110vw); aspect-ratio: 4/5; }
+.your-turn { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font: 400 clamp(28px, 4vw, 56px)/1 var(--f-titre); text-transform: uppercase; color: var(--noir); }
+.infos h2 { font: 400 clamp(40px, 6vw, 90px)/.9 var(--f-titre); text-transform: uppercase; text-shadow: 4px 4px 0 var(--noir); margin-bottom: 12px; }
+.infos ul { list-style: none; margin: 20px 0 32px; font-size: 18px; line-height: 1.6; }
+.cta {
+  display: inline-block; font: 400 clamp(20px, 2.2vw, 30px) var(--f-titre); text-transform: uppercase; text-decoration: none;
+  background: var(--jaune); color: var(--noir); padding: 20px 34px; border: 4px solid var(--noir); box-shadow: 8px 8px 0 var(--noir);
+  transition: transform .15s, box-shadow .15s;
+}
+.cta:hover { transform: translate(-3px, -3px) rotate(-1deg); box-shadow: 12px 12px 0 var(--noir); }
+.credits { grid-column: 1 / -1; font-size: 13px; line-height: 1.5; border-top: 2px solid var(--blanc); padding-top: 16px; margin-top: 4vh; }
+
+@media (max-width: 800px) {
+  .s-final { grid-template-columns: 1fr; justify-items: center; }
+  .chapters { right: 8px; }
+  .chapters a::after { display: none; }
+  .txt { left: 5vw; right: 5vw; }
+  .ph-objet { left: 50%; top: 8%; }
+}
