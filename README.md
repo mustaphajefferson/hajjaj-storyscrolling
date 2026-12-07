@@ -1,22 +1,18 @@
 # Hassan Hajjaj — My Rock Stars · site storyscrolling
 
 En ligne : https://mustaphajefferson.github.io/hajjaj-storyscrolling/
-Projet étudiant LISAA, site non officiel. On construit le site brique par brique : pour l'instant, la **home** seulement.
+Projet étudiant LISAA, site non officiel. On construit brique par brique, à partir des compositions de goat.
 
-## Home
-- Mot arabe géant **نجومي** (« mes étoiles », un clin d'œil à *My Rock Stars*), avec le nom de l'artiste, le titre de l'expo, le lieu et les dates.
-- Portrait : l'acrobate découpé, sur la texture à carrés, dans un cadre de pots Bechar El Kheir.
-- Fond : des rangées d'objets qui défilent sur des étagères colorées.
-
-Interactions :
-- **Clic sur le cadre** : nouvelle « édition » du portrait (couleurs du cadre, des pots, de la texture et des rangées), comme ses variations en série.
-- **L'acrobate** penche avec la souris et retrouve son équilibre ; au clic, il saute.
-- **Les pots** se soulèvent à l'approche du curseur et ondulent en permanence.
-- **Les objets des rangées** : survol = zoom, clic = saut ; la souris change le sens et la vitesse du défilement, la molette met le turbo.
-- **Le mot arabe** : des échos colorés suivent la souris ; au clic, il rebondit.
-- **Clic dans le vide** : explosion d'étoiles et d'objets. Le curseur est une étoile. Tout est en parallaxe 3D.
+## État actuel : la composition d'ouverture (sans titre)
+- **Le cadre d'étagères**, fixe tout autour de l'écran pendant tout le site : des cases, avec un objet par case. Pour l'instant c'est le pot rouge Bechar El Kheir, en pseudo-3D : la photo est « déroulée » puis réenroulée sur un cylindre qui tourne. Les cases s'ouvrent une à une, les pots tombent dedans, et au survol le pot s'emballe et saute.
+- **La feuille** : le wax de goat, découpé en calques animables :
+  - le fond jaune s'ouvre depuis le centre ;
+  - les tracés se dessinent de A à B, du centre vers l'extérieur ;
+  - les médaillons se construisent anneau par anneau, et les fleurs pétale par pétale ;
+  - ensuite, médaillons et fleurs tournent en permanence (sens alternés) et accélèrent près du curseur ; la feuille respire et suit la souris.
+- Le centre de la feuille est réservé à sa photo et à un texte (prochaine étape).
 
 ## Fichiers
-- `assets/home/` : `acrobate.webp`, `pot-bechar.webp`, `texture-carres.webp` (et la source `texture-carres-source.svg`).
-- `assets/home/rangees/` : les objets qui défilent. Les `provisoire-*` sont à remplacer par tes découpes (PNG transparent, environ 300 px de haut). Je les ajoute à la liste `ROW_OBJECTS` dans `js/home.js`.
-- Code : `index.html`, `css/home.css`, `js/home.js`, et GSAP dans `vendor/`. Pas de build.
+- `assets/objets/pot-bechar.webp` : l'objet des cases (constante `OBJET` dans `js/main.js`).
+- `assets/home/wax/` : `lines.svg`, `medallion.svg` et `flower.svg`, découpés depuis `source-compo.svg` (la compo de goat, tuile de 1250 × 800 répétée en 2 × 2).
+- Code : `index.html`, `css/style.css`, `js/main.js`, et GSAP dans `vendor/`.

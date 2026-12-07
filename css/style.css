@@ -1,0 +1,40 @@
+/* Hassan Hajjaj — My Rock Stars
+   Couleurs tirées du wax de goat : jaune #FFCB05, bleu nuit #000026, pétrole #006669 */
+:root {
+  --jaune: #FFCB05;
+  --nuit: #000026;
+  --petrole: #006669;
+  --case: 120px; /* recalculée par main.js */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--nuit); }
+
+/* ---------- la feuille de wax ---------- */
+.fabric { position: fixed; inset: var(--case); overflow: hidden; background: var(--nuit); z-index: 1; }
+.wax { position: absolute; left: 50%; top: 50%; width: 2500px; height: 1600px; transform-origin: 0 0; }
+.ground { position: absolute; inset: 0; background: var(--jaune); clip-path: circle(0% at 50% 50%); }
+.lines, .lines svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.motif { position: absolute; will-change: transform; }
+.motif svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* ---------- le cadre d'étagères ---------- */
+.shelf { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.case { position: absolute; background: var(--nuit); perspective: 600px; pointer-events: auto; }
+.box {
+  position: absolute; inset: 5px; overflow: hidden; transform-origin: 50% 0;
+  background: linear-gradient(180deg, #002b2d 0%, #004a4c 45%, var(--petrole) 100%);
+  box-shadow:
+    inset 0 16px 18px -8px rgba(0, 0, 0, .75),
+    inset 10px 0 14px -10px rgba(0, 0, 0, .6),
+    inset -10px 0 14px -10px rgba(0, 0, 0, .6);
+}
+.box::after { /* le plancher de la case */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14%;
+  background: linear-gradient(180deg, #e8b800 0%, var(--jaune) 30%, #c99c00 100%);
+  box-shadow: 0 -3px 6px rgba(0, 0, 0, .35);
+}
+.shadow { position: absolute; left: 50%; bottom: 9%; width: 46%; height: 7%; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); z-index: 1; }
+.case canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 2; }
+
+.is-loading .shelf, .is-loading .fabric { visibility: hidden; }

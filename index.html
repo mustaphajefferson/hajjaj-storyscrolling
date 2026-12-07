@@ -5,58 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hassan Hajjaj — My Rock Stars</title>
   <meta name="description" content="Hassan Hajjaj, My Rock Stars. Musée de la musique, Philharmonie de Paris, 22 sept. 2026 – 25 avr. 2027.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;800&family=Lalezar&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-loading">
 
-  <!-- curseur étoile -->
-  <div class="cursor" id="cursor" aria-hidden="true">
-    <svg viewBox="0 0 100 100"><polygon points="50,2 61,36 98,36 68,58 79,94 50,72 21,94 32,58 2,36 39,36"/></svg>
+  <!-- LA FEUILLE : le wax (compo de goat), découpé en calques animables -->
+  <div class="fabric" id="fabric">
+    <div class="wax" id="wax">
+      <div class="ground" id="ground"></div>
+      <div class="lines" id="lines"></div>
+      <!-- médaillons et fleurs : ajoutés par js/main.js -->
+    </div>
+    <!-- plus tard : sa photo + un texte, au centre de la feuille -->
   </div>
 
-  <header class="topbar">
-    <span class="edition" id="edition">Édition 1/12</span>
-    <a class="cta" href="https://philharmoniedeparis.fr/fr/musee-de-la-musique" target="_blank" rel="noopener">Réserver</a>
-  </header>
-
-  <main class="home" id="home">
-
-    <!-- RANGÉES D'OBJETS QUI DÉFILENT (le souk, en fond) -->
-    <div class="rows layer" id="rows" data-depth="-12"></div>
-
-    <div class="stage">
-      <!-- TITRES -->
-      <div class="titles">
-        <h1 class="word layer" id="word" data-depth="26" lang="ar" dir="rtl">
-          <span class="echo e3">نجومي</span>
-          <span class="echo e2">نجومي</span>
-          <span class="echo e1">نجومي</span>
-          <span class="main">نجومي</span>
-        </h1>
-        <div class="latin layer" data-depth="18">
-          <p class="artist">Hassan Hajjaj <span lang="ar">حسن حجاج</span></p>
-          <p class="expo">My Rock Stars</p>
-          <p class="infos">Musée de la musique · Philharmonie de Paris<br><strong>22.09.2026 → 25.04.2027</strong></p>
-        </div>
-      </div>
-
-      <!-- LE PORTRAIT : cadre de pots + texture + acrobate découpé -->
-      <div class="portrait layer" id="portrait" data-depth="14">
-        <div class="frame" id="frame"></div>
-        <div class="panel" id="panel"><div class="texture" id="texture"></div></div>
-        <img class="acrobat" id="acrobat" src="assets/home/acrobate.webp" alt="Acrobate en équilibre sur une caisse rouge, photographie de Hassan Hajjaj">
-      </div>
-    </div>
-
-    <p class="hint" id="hint">Clique sur le cadre · Fais tenir l'acrobate · Molette = turbo</p>
-  </main>
-
-  <div class="fx" id="fx" aria-hidden="true"></div>
+  <!-- LE CADRE D'ÉTAGÈRES : des cases tout autour de l'écran, un objet par case -->
+  <div class="shelf" id="shelf" aria-hidden="true"></div>
 
 <script src="vendor/gsap.min.js"></script>
-<script src="js/home.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
