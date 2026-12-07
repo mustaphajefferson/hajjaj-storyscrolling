@@ -14,33 +14,41 @@ const TAU = Math.PI * 2;
    Chaque station : fond à motif + cadre d'objets + visuel central (4:5) + étagères d'objets + 1 mot.
    Fichiers : assets/stations/<id>/fond, visuel, avant (voir README). */
 const ST = {
-  accueil: { label: "Accueil", x: 0, y: -1300, r: 0, s: 1 },
-  "01-larache": { label: "Larache", x: 2300, y: -300, r: -0.3, s: 1, word: "LARACHE · 1961",
+  accueil: { label: "Accueil", x: 0, y: -1400, r: 0, s: 1 },
+  "01-larache": { label: "Larache", x: -2400, y: -600, r: -0.2, s: 1, word: "LARACHE · 1961",
     pattern: () => PATTERNS.zellige(P.blanc, P.ciel, P.bleu), frame: ["bateau", [P.bleu, P.blanc]],
     shelves: [["cheval", P.rouge], ["chapeau", P.ocre], ["polaroid", P.ciel]], visuel: [P.bleu, P.blanc] },
-  "02-depart": { label: "Le départ", x: 3400, y: 1800, r: 1.2, s: 1, word: "LE DÉPART",
+  "02-depart": { label: "Le départ", x: -4654, y: -143, r: -0.2, s: 1, word: "LE DÉPART",
     pattern: () => PATTERNS.rayures([P.rouge, P.blanc, P.bleu, P.blanc]), frame: ["timbre", [P.vert, P.rouge, P.bleu]],
     shelves: [["valise", P.ocre], ["timbre", P.rouge], ["bateau", P.blanc]], visuel: [P.rouge, P.bleu] },
-  "03-londres": { label: "Londres", x: 2200, y: 3700, r: 2.3, s: 1, word: "LONDRES · 80s",
+  "03-londres": { label: "Londres", x: -4214, y: 2013, r: -0.2 + Math.PI, s: 1, word: "LONDRES · 80s",
     pattern: () => PATTERNS.chevrons([P.noir, P.jaune, P.rouge, P.vert]), frame: ["vinyle", [P.jaune, P.rouge, P.vert]],
     shelves: [["enceinte", P.noir], ["vinyle", P.fuchsia], ["polaroid", P.orange]], visuel: [P.noir, P.jaune] },
-  "04-mode": { label: "La mode", x: 0, y: 4400, r: 3.1, s: 1, word: "R.A.P.",
+  "04-mode": { label: "La mode", x: -1000, y: 3600, r: 3.3, s: 1, word: "R.A.P.",
     pattern: () => PATTERNS.monogram(), frame: ["logo", [P.rouge, P.noir, P.bleu]],
     shelves: [["babouche", P.jaune], ["lunettes", P.fuchsia], ["logo", P.vert]], visuel: [P.brun, P.or] },
-  "05-andy-wahloo": { label: "Andy Wahloo", x: -2200, y: 3600, r: 3.9, s: 1, word: "ANDY WAHLOO",
+  "05-andy-wahloo": { label: "Andy Wahloo", x: 2600, y: 2200, r: 3.3 + 3 * Math.PI, s: 1, word: "ANDY WAHLOO",
     pattern: () => PATTERNS.canettes(), frame: ["canette", [P.rouge, P.orange, P.vertBoite]],
     shelves: [["caisse", P.rouge], ["pneu", P.jaune], ["theiere", "#c9c9c9"]], visuel: [P.rouge, P.orange] },
-  "06-kesh-angels": { label: "Kesh Angels", x: -3300, y: 1500, r: 4.7, s: 1, word: "KESH ANGELS",
+  "06-kesh-angels": { label: "Kesh Angels", x: 2230, y: 4571, r: 3.3 + 3 * Math.PI, s: 1, word: "KESH ANGELS",
     pattern: () => PATTERNS.pois(P.fuchsia, P.blanc), frame: ["fleur", [P.jaune, P.vert, P.orange]],
     shelves: [["moto", P.mauve], ["babouche", P.rouge], ["lunettes", P.blanc]], visuel: [P.mauve, P.rouge] },
-  "07-studio": { label: "Le studio", x: -2200, y: -500, r: 5.4, s: 1, word: "LE STUDIO",
+  "07-studio": { label: "Le studio", x: 0, y: 0, r: 3.55 + 3 * Math.PI, s: 0.2, // niché dans le visuel de Kesh Angels (calculé plus bas)
+    word: "LE STUDIO",
     pattern: () => PATTERNS.natte(), frame: ["canette", [P.rouge, P.bleu, P.vertBoite]],
     shelves: [["lunettes", P.fuchsia], ["etoile", P.jaune], ["canette", P.orange]], portrait: true },
-  "08-musique": { label: "La musique", x: -900, y: -2300, r: 6.0, s: 0.07, word: "GNAWA · ACID ARAB",
+  "08-musique": { label: "La musique", x: 4300, y: 3700, r: 4.05 + 7 * Math.PI, s: 0.07, word: "GNAWA · ACID ARAB",
     pattern: () => PATTERNS.rayures(["#2C6FB7", "#1E8C45", "#151515", "#C0262D", "#F2C200", "#8E5BA8"]), frame: ["enceinte", [P.noir]],
     shelves: [["guembri", "#8a5a33"], ["vinyle", P.jaune], ["enceinte", P.noir]], visuel: [P.noir, P.vert], beat: true },
-  "09-my-rock-stars": { label: "My Rock Stars", x: 0, y: 1300, r: TAU, s: 9 }, // vue d'ensemble : zoom 0.11
+  "09-my-rock-stars": { label: "My Rock Stars", x: -200, y: 1550, r: 4 * TAU, s: 9.2 }, // vue d'ensemble : zoom 0.11
 };
+
+// Le studio est niché dans le visuel central de Kesh Angels (mise en abyme)
+{
+  const k = ST["06-kesh-angels"], c = Math.cos(k.r), sn = Math.sin(k.r), vx = -330, vy = -40;
+  ST["07-studio"].x = k.x + vx * c - vy * sn;
+  ST["07-studio"].y = k.y + vx * sn + vy * c;
+}
 
 /* ================= utilitaires ================= */
 const R = rng(2026);
@@ -192,14 +200,14 @@ function buildWorld() {
 
   /* ---- 1. remplissage : collage dense sur tout le monde ---- */
   const filler = new PIXI.Container(); world.addChild(filler);
-  const BX = [-4300, 4500], BY = [-3000, 5500];
-  for (let i = 0; i < 90; i++) {
+  const BX = [-5600, 5200], BY = [-2300, 5400];
+  for (let i = 0; i < 110; i++) {
     const w = rand(220, 760), h = rand(180, 620);
     const t = tile(filler, 1 + Math.floor(R() * 14), w, h, rand(...BX), rand(...BY), rand(-0.6, 0.6));
     idle(t, { rotation: t.rotation + rand(-0.12, 0.12), duration: rand(5, 11) });
   }
   for (let i = 0; i < 20; i++) disc(filler, 1 + Math.floor(R() * 14), rand(90, 260), rand(...BX), rand(...BY));
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 190; i++) {
     const name = pick(OBJECT_NAMES);
     const o = obj(filler, name, pick(PALETTE), rand(70, 230), rand(...BX), rand(...BY), rand(0, TAU));
     if (R() < 0.5) gsap.to(o, { rotation: o.rotation + pick([TAU, -TAU]), duration: rand(18, 50), ease: "none", repeat: -1 });
@@ -209,7 +217,7 @@ function buildWorld() {
     const p = photo(filler, i, rand(260, 380), rand(...BX), rand(...BY), rand(-0.4, 0.4));
     idle(p, { rotation: p.rotation + rand(-0.06, 0.06), duration: rand(3, 6) });
   }
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const cols = [pick(PALETTE), pick(PALETTE)];
     mandala(filler, rand(...BX), rand(...BY), [
       { obj: pick(OBJECT_NAMES), n: 12, r: 230, size: 90, colors: cols, speed: rand(30, 60) },
@@ -350,36 +358,88 @@ function buildTimeline() {
   const hold = (d = 1.2) => tl.to(cam, { r: `+=${0.04}`, x: `+=${30}`, duration: d, ease: "none" });
   const k = kaleido.state;
 
-  // trajets entre stations : chacun différent (diagonale, bascule, virage, plongée…)
-  const ids = Object.keys(ST);
-  const vias = {
-    "01-larache": { x: 1300, y: -1500, r: -0.15, lz: Math.log(0.5) },
-    "02-depart": { x: 3500, y: 500, r: 0.5, lz: Math.log(0.42) },
-    "03-londres": { x: 3300, y: 3200, r: 1.8, lz: Math.log(0.5) },
-    "04-mode": { x: 1100, y: 4700, r: 2.9, lz: Math.log(0.38) },
-    "05-andy-wahloo": { x: -1000, y: 4500, r: 3.4, lz: Math.log(0.45) },
-    "06-kesh-angels": { x: -3600, y: 2700, r: 4.4, lz: Math.log(0.5) },
-    "07-studio": { x: -3200, y: 300, r: 5.0, lz: Math.log(0.42) },
-    "08-musique": { x: -1500, y: -1600, r: 5.7, lz: Math.log(0.6) },
+  // ---- chaque passage a SON mouvement ----
+  const lg = Math.log;
+  const studioIn = () => {
+    tl.to(portraitLayers, { x: (i, l) => l.home.x, y: (i, l) => l.home.y, rotation: 0, duration: 1, ease: "power3.out", stagger: 0.06 }, "<0.4");
+    tl.to(portraitLayers.map((l) => l.scale), { x: 1, y: 1, duration: 1, ease: "power3.out", stagger: 0.06 }, "<");
   };
-  ids.forEach((id) => {
-    if (id === "accueil") { tl.addLabel(id); hold(1.4); return; }
-    if (vias[id]) go(vias[id], 1.1, "power1.in");
-    tl.addLabel(id);
-    if (id === "08-musique") go(camAt(ST[id]), 2.4, "power2.inOut");           // plongée dans le mandala
-    else if (id === "09-my-rock-stars") go(camAt(ST[id]), 3.2, "power2.inOut"); // on ressort de tout
-    else go(camAt(ST[id]), 1.2, "power2.out");
-    if (id === "07-studio") {
-      tl.to(portraitLayers, { x: (i, l) => l.home.x, y: (i, l) => l.home.y, rotation: 0, duration: 1, ease: "power3.out", stagger: 0.06 }, "<0.2");
-      tl.to(portraitLayers.map((l) => l.scale), { x: 1, y: 1, duration: 1, ease: "power3.out", stagger: 0.06 }, "<");
-      hold(1.6);
-      tl.to(portraitLayers, { x: (i, l) => l.explode.x, y: (i, l) => l.explode.y, rotation: (i, l) => l.explode.rotation, duration: 1, ease: "power2.in", stagger: 0.04 });
-    } else hold(id === "09-my-rock-stars" ? 1.4 : 1.3);
-  });
-  // → final
+  const studioOut = () => tl.to(portraitLayers, { x: (i, l) => l.explode.x, y: (i, l) => l.explode.y, rotation: (i, l) => l.explode.rotation, duration: 0.8, ease: "power2.in", stagger: 0.04 });
+
+  tl.addLabel("accueil"); hold(1.4);
+
+  // 1. TUNNEL KALÉIDO : on fonce dans le mandala, le monde se dissout dans le kaléidoscope, on ressort à Larache
+  tl.addLabel("01-larache");
+  go({ lz: lg(3.5), r: 0.9 }, 0.8, "power2.in");
+  tl.to(world, { alpha: 0, duration: 0.5, ease: "power1.in" }, "<0.3");
+  tl.to(k, { boost: 1, duration: 0.6, ease: "power2.in" }, "<-0.1");
+  tl.set(cam, { x: ST["01-larache"].x, y: ST["01-larache"].y, r: ST["01-larache"].r - 1.1, lz: lg(4) });
+  tl.to({}, { duration: 0.25 });
+  go(camAt(ST["01-larache"]), 1.2, "power3.out");
+  tl.to(world, { alpha: 1, duration: 0.6 }, "<");
+  tl.to(k, { boost: 0, duration: 0.8 }, "<");
+  hold();
+
+  // 2. TRAVELLING LATÉRAL : un « whip pan » sec, comme une pellicule qui défile
+  tl.addLabel("02-depart");
+  go(camAt(ST["02-depart"]), 1.0, "expo.inOut");
+  hold();
+
+  // 3. TONNEAU : la caméra se retourne à 180° en descendant
+  tl.addLabel("03-londres");
+  tl.to(cam, { x: ST["03-londres"].x, y: ST["03-londres"].y, r: ST["03-londres"].r, duration: 1.6, ease: "power2.inOut" });
+  tl.to(cam, { keyframes: { lz: [0, lg(0.55), 0] }, duration: 1.6, ease: "none" }, "<");
+  hold();
+
+  // 4. SAUT : on prend de la hauteur et on retombe plus loin
+  tl.addLabel("04-mode");
+  go({ x: -2600, y: 3000, r: 3.25, lz: lg(0.3) }, 0.9, "power2.out");
+  go(camAt(ST["04-mode"]), 0.9, "power2.in");
+  tl.to(cam, { keyframes: { lz: [0, lg(1.12), 0] }, duration: 0.5, ease: "none" }); // petit rebond à l'atterrissage
+  hold(1);
+
+  // 5. TIRE-BOUCHON : un tour et demi en spirale pendant le trajet
+  tl.addLabel("05-andy-wahloo");
+  tl.to(cam, { x: ST["05-andy-wahloo"].x, y: ST["05-andy-wahloo"].y, duration: 2, ease: "power1.inOut" });
+  tl.to(cam, { r: ST["05-andy-wahloo"].r, duration: 2, ease: "power2.inOut" }, "<");
+  tl.to(cam, { keyframes: { lz: [0, lg(0.45), lg(0.6), 0] }, duration: 2, ease: "none" }, "<");
+  tl.to(k, { keyframes: { boost: [0, 0.4, 0] }, duration: 2, ease: "none" }, "<");
+  hold();
+
+  // 6. CHUTE : on tombe vers le bas de l'écran, impact, ça tremble
+  tl.addLabel("06-kesh-angels");
+  const r6 = ST["06-kesh-angels"].r;
+  tl.to(cam, { x: ST["06-kesh-angels"].x, y: ST["06-kesh-angels"].y, duration: 1.1, ease: "power3.in" });
+  tl.to(cam, { keyframes: { lz: [0, lg(0.8), 0] }, duration: 1.1, ease: "none" }, "<");
+  tl.to(cam, { keyframes: { r: [r6, r6 + 0.07, r6 - 0.05, r6 + 0.02, r6], lz: [0, lg(1.08), 0, 0, 0] }, duration: 0.6, ease: "none" });
+  hold();
+
+  // 7. MISE EN ABYME : on entre dans la photo centrale… qui contient le studio
+  tl.addLabel("07-studio");
+  go(camAt(ST["07-studio"]), 1.8, "power2.inOut");
+  studioIn();
+  hold(1.6);
+  studioOut();
+
+  // 8. VORTEX : recul rapide, puis aspiré en tournoyant au cœur du mandala
+  tl.addLabel("08-musique");
+  go({ x: ST["08-musique"].x, y: ST["08-musique"].y, r: ST["07-studio"].r + 0.5, lz: lg(0.45) }, 1.3, "power2.inOut");
+  go(camAt(ST["08-musique"]), 2, "power2.in");
+  tl.to(k, { keyframes: { boost: [0, 0.7, 0] }, duration: 2, ease: "none" }, "<");
+  hold(1.6);
+
+  // 9. GRAND RECUL : on ressort de tout, le collage entier apparaît
+  tl.addLabel("09-my-rock-stars");
+  go(camAt(ST["09-my-rock-stars"]), 3.2, "power2.inOut");
+  tl.fromTo(station["09-my-rock-stars"], { alpha: 0 }, { alpha: 1, duration: 1, immediateRender: true }, "-=1");
+  hold(1.4);
+
+  // 10. le collage s'éloigne encore, la page finale monte
   tl.addLabel("final");
+  go({ lz: lg(0.05), r: `+=${0.5}` }, 1.6, "power2.in");
+  // → final
   const fin = document.getElementById("final");
-  tl.to(fin, { opacity: 1, duration: 1, ease: "none", onUpdate() { fin.classList.toggle("on", gsap.getProperty(fin, "opacity") > 0.02); } });
+  tl.to(fin, { opacity: 1, duration: 1, ease: "none", onUpdate() { fin.classList.toggle("on", gsap.getProperty(fin, "opacity") > 0.02); } }, "-=1.1");
   tl.to({}, { duration: 0.6 });
 
   // le kaléidoscope change d'humeur au fil du voyage
