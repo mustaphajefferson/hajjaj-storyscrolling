@@ -6,23 +6,28 @@
   <title>Hassan Hajjaj — My Rock Stars</title>
   <meta name="description" content="Hassan Hajjaj, My Rock Stars. Musée de la musique, Philharmonie de Paris, 22 sept. 2026 – 25 avr. 2027.">
   <link rel="stylesheet" href="css/style.css">
+  <style id="wax-style"></style>
 </head>
 <body class="is-loading">
 
-  <!-- LA FEUILLE : le wax (compo de goat), découpé en calques animables -->
+  <!-- LA FEUILLE : le wax de goat, répété, chaque couche de chaque motif animée -->
   <div class="fabric" id="fabric">
-    <div class="wax" id="wax">
-      <div class="ground" id="ground"></div>
-      <div class="lines" id="lines"></div>
-      <!-- médaillons et fleurs : ajoutés par js/main.js -->
+    <div class="field" id="field"></div>
+    <!-- la photo, dans le rond central ; elle grandit au scroll -->
+    <div class="photo" id="photo">
+      <div class="photo-bg"></div>
+      <img src="assets/photos/provisoire-acrobate.webp" alt="">
     </div>
-    <!-- plus tard : sa photo + un texte, au centre de la feuille -->
   </div>
 
   <!-- LE CADRE D'ÉTAGÈRES : des cases tout autour de l'écran, un objet par case -->
   <div class="shelf" id="shelf" aria-hidden="true"></div>
 
+  <!-- longueur de scroll -->
+  <div class="scroll-space"></div>
+
 <script src="vendor/gsap.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
