@@ -13,172 +13,45 @@
 </head>
 <body>
 
-<!--
-  Les éléments avec data-asset="chemin/sans-extension" sont des emplacements :
-  dès que le fichier existe (.webp, .png, .svg ou .jpg), il remplace le bloc provisoire.
--->
+  <!-- Fond : kaléidoscope WebGL (texture = assets/textures/kaleido, sinon générée) -->
+  <canvas id="kaleido"></canvas>
+  <!-- Le monde-collage (PixiJS) est ajouté ici par main.js -->
+  <div id="world-root"></div>
 
-<!-- Barre de progression + navigation par chapitres -->
-<div class="progress"><span></span></div>
-<nav class="chapters" aria-label="Chapitres">
-  <a href="#s0" data-label="Entrée"></a>
-  <a href="#s1" data-label="Le portrait"></a>
-  <a href="#s2" data-label="La canette"></a>
-  <a href="#s3" data-label="La natte"></a>
-  <a href="#s4" data-label="Les logos"></a>
-  <a href="#s5" data-label="Les lunettes"></a>
-  <a href="#s6" data-label="La musique"></a>
-  <a href="#s7" data-label="My Rock Stars"></a>
-  <a href="#s8" data-label="À ton tour"></a>
-</nav>
+  <div class="progress"><span></span></div>
+  <nav class="chapters" id="chapters" aria-label="Chapitres"></nav>
+  <p class="hint" id="hint">Scrolle ↓</p>
+  <p class="help">Touche T : afficher les noms des fichiers à fournir</p>
 
-<!-- ============ LE PORTRAIT (fixe, en fond, piloté par le scroll) ============ -->
-<div class="stage" id="stage" aria-hidden="true">
-  <div class="portrait" id="portrait">
-    <!-- Calques du bas vers le haut. Même format pour tous : 2000 × 2500 px, PNG transparent. -->
-    <div class="layer" data-layer="fond-natte" data-depth="0.2" data-asset="assets/portrait/01-fond-natte">
-      <div class="ph ph-natte"><span class="tag">01-fond-natte</span></div>
-    </div>
-    <div class="layer" data-layer="modele" data-depth="0.5" data-asset="assets/portrait/02-modele">
-      <div class="ph ph-modele"><i class="head"></i><i class="body"></i><span class="tag">02-modele</span></div>
-    </div>
-    <div class="layer" data-layer="vetements" data-depth="0.65" data-asset="assets/portrait/03-vetements">
-      <div class="ph ph-vetements"><span class="tag">03-vetements (logos)</span></div>
-    </div>
-    <div class="layer" data-layer="instrument" data-depth="0.8" data-asset="assets/portrait/04-instrument">
-      <div class="ph ph-instrument"><i class="caisse"></i><i class="manche"></i><span class="tag">04-instrument</span></div>
-    </div>
-    <div class="layer" data-layer="lunettes" data-depth="0.9" data-asset="assets/portrait/05-lunettes">
-      <div class="ph ph-lunettes"><i></i><i></i><span class="tag">05-lunettes</span></div>
-    </div>
-    <div class="layer" data-layer="cadre-canettes" data-depth="1" data-asset="assets/portrait/06-cadre-canettes">
-      <div class="ph ph-cadre"><span class="tag">06-cadre-canettes</span></div>
-    </div>
-  </div>
-</div>
+  <!-- Hauteur de scroll : pilote la caméra -->
+  <div id="scroll-space"></div>
 
-<main>
-
-  <!-- 0. ENTRÉE -->
-  <section class="s-intro" id="s0">
-    <div class="intro-bg" data-asset="assets/final/intro-fond"></div>
-    <p class="ar">حسن حجاج</p>
-    <h1><span>Hassan</span><span>Hajjaj</span></h1>
-    <p class="intro-sub">My Rock Stars</p>
-    <p class="scroll-hint">Scroller ↓</p>
-  </section>
-
-  <!-- 1. LE PORTRAIT SE CONSTRUIT -->
-  <section class="s-portrait" id="s1">
-    <div class="sticky">
-      <p class="caption">Un portrait.<br><strong>Mille morceaux.</strong></p>
-    </div>
-  </section>
-
-  <!-- 2 → 6. PLONGÉES. data-layer = calque du portrait dans lequel on plonge ; data-focus = point visé (x% y%) -->
-  <section class="dive" id="s2" data-layer="cadre-canettes" data-focus="7 8" data-color="#E41E26">
-    <div class="scene">
-      <div class="plan p1" data-asset="assets/scenes/s2-canette/plan-1-fond"><div class="ph ph-cans"><span class="tag">s2 / plan-1-fond</span></div></div>
-      <div class="plan p2" data-asset="assets/scenes/s2-canette/plan-2-milieu"><div class="ph ph-caisses"><span class="tag">s2 / plan-2-milieu</span></div></div>
-      <div class="plan p3" data-asset="assets/scenes/s2-canette/plan-3-avant"><div class="ph ph-objet ph-canette"><span class="tag">s2 / plan-3-avant</span></div></div>
-      <div class="txt">
-        <p class="kicker">La canette</p>
-        <h2>Andy Wahloo</h2>
-        <p class="quote">« Andi walou » : je n'ai rien du tout.<br>Alors on fait tout avec rien.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="dive" id="s3" data-layer="fond-natte" data-focus="84 30" data-color="#E6007E">
-    <div class="scene">
-      <div class="plan p1" data-asset="assets/scenes/s3-natte/plan-1-fond"><div class="ph ph-natte-big"><span class="tag">s3 / plan-1-fond</span></div></div>
-      <div class="plan p2" data-asset="assets/scenes/s3-natte/plan-2-milieu"><div class="ph ph-maisons"><span class="tag">s3 / plan-2-milieu</span></div></div>
-      <div class="plan p3" data-asset="assets/scenes/s3-natte/plan-3-avant"><div class="ph ph-objet ph-polaroid"><span class="tag">s3 / plan-3-avant</span></div></div>
-      <div class="txt">
-        <p class="kicker">La natte</p>
-        <h2>Larache</h2>
-        <p class="quote">Né au bord de l'Atlantique en 1961.<br>Parti à 13 ans.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="dive" id="s4" data-layer="vetements" data-focus="50 72" data-color="#1D3FBB">
-    <div class="scene">
-      <div class="plan p1" data-asset="assets/scenes/s4-logos/plan-1-fond"><div class="ph ph-monogram"><span class="tag">s4 / plan-1-fond</span></div></div>
-      <div class="plan p2" data-asset="assets/scenes/s4-logos/plan-2-milieu"><div class="ph ph-rue"><span class="tag">s4 / plan-2-milieu</span></div></div>
-      <div class="plan p3" data-asset="assets/scenes/s4-logos/plan-3-avant"><div class="ph ph-objet ph-logo"><span class="tag">s4 / plan-3-avant</span></div></div>
-      <div class="txt">
-        <p class="kicker">Les logos</p>
-        <h2>Londres</h2>
-        <p class="quote">« Nous devions créer notre propre village dans la ville. »</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="dive" id="s5" data-layer="lunettes" data-focus="50 26" data-color="#FFD400">
-    <div class="scene">
-      <div class="plan p1" data-asset="assets/scenes/s5-lunettes/plan-1-fond"><div class="ph ph-wax"><span class="tag">s5 / plan-1-fond</span></div></div>
-      <div class="plan p2" data-asset="assets/scenes/s5-lunettes/plan-2-milieu"><div class="ph ph-tissus"><span class="tag">s5 / plan-2-milieu</span></div></div>
-      <div class="plan p3" data-asset="assets/scenes/s5-lunettes/plan-3-avant"><div class="ph ph-objet ph-glasses"><span class="tag">s5 / plan-3-avant</span></div></div>
-      <div class="txt">
-        <p class="kicker">Les lunettes &amp; le wax</p>
-        <h2>Habiller ses stars</h2>
-        <p class="quote">« Tu fais en sorte qu'ils se sentent comme des stars sur scène. »</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="dive" id="s6" data-layer="instrument" data-focus="24 62" data-color="#49B33A">
-    <div class="scene">
-      <div class="plan p1" data-asset="assets/scenes/s6-musique/plan-1-fond"><div class="ph ph-gnawa"><span class="tag">s6 / plan-1-fond</span></div></div>
-      <div class="plan p2" data-asset="assets/scenes/s6-musique/plan-2-milieu"><div class="ph ph-enceintes"><span class="tag">s6 / plan-2-milieu</span></div></div>
-      <div class="plan p3" data-asset="assets/scenes/s6-musique/plan-3-avant"><div class="ph ph-objet ph-guembri"><span class="tag">s6 / plan-3-avant</span></div></div>
-      <div class="txt">
-        <p class="kicker">La musique</p>
-        <h2>Danser avec l'appareil</h2>
-        <p class="quote">« Je mets un morceau et je photographie en rythme. »</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. LE MUR : le portrait se réassemble puis recule dans le mur de stars -->
-  <section class="s-mur" id="s7">
-    <div class="sticky">
-      <div class="wall" id="wall"><!-- rempli par main.js (assets/mur/portrait-01 … 14) --></div>
-      <h2 class="wall-title">My Rock Stars</h2>
-    </div>
-  </section>
-
-  <!-- 8. À TON TOUR + BILLETTERIE -->
-  <section class="s-final" id="s8">
-    <div class="empty-frame" data-asset="assets/final/cadre-vide">
-      <div class="ph ph-cadre"><span class="tag">final / cadre-vide</span></div>
-      <p class="your-turn">À ton tour<br>de poser.</p>
-    </div>
-
+  <!-- FINAL : à ton tour + billetterie -->
+  <section class="final" id="final" aria-hidden="true">
+    <div class="empty-frame" id="empty-frame"><p>À ton tour<br>de poser.</p></div>
     <div class="infos">
       <p class="kicker">Exposition</p>
       <h2>Hassan Hajjaj<br>My Rock Stars</h2>
-      <p>Création sonore Acid Arab</p>
+      <p class="sound">Création sonore Acid Arab</p>
       <ul>
         <li><strong>22 sept. 2026 → 25 avr. 2027</strong></li>
-        <li>Musée de la musique — Philharmonie de Paris</li>
+        <li>Musée de la musique · Philharmonie de Paris</li>
         <li>221 avenue Jean-Jaurès, 75019 Paris · Porte de Pantin</li>
       </ul>
       <a class="cta" id="cta" href="#" target="_blank" rel="noopener">Réserver mon billet</a>
     </div>
-
     <footer class="credits">
-      <p><strong>Crédits photographiques</strong> — Toutes les œuvres : © Hassan Hajjaj. <em>(à compléter : titre, date, courtesy pour chaque image utilisée)</em></p>
-      <p>Projet étudiant LISAA — workshop storyscrolling 2026. Site non officiel.</p>
+      <p><strong>Crédits photographiques</strong> : toutes les œuvres © Hassan Hajjaj. <em>(à compléter : titre, date et courtesy pour chaque image)</em></p>
+      <p>Projet étudiant LISAA, workshop storyscrolling 2026. Site non officiel.</p>
     </footer>
   </section>
-
-</main>
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
+<script src="vendor/pixi.min.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/kaleido.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
