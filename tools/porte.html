@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Outil : export de la porte de la médina (PNG)</title>
+<style>
+  @font-face { font-family: "Rakkas"; src: url("../assets/fonts/rakkas-arabic.woff2") format("woff2"); }
+  body { background: #333 repeating-conic-gradient(#3a3a3a 0 25%, #444 0 50%) 0 0 / 40px 40px; color: #eee; font: 14px sans-serif; margin: 20px; }
+  canvas { max-width: 30vw; margin: 10px; vertical-align: top; }
+</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three.bundle.min.js" } }</script>
+</head>
+<body>
+<p>Exports de la porte (fond transparent). Clic droit → enregistrer l'image.</p>
+<div id="sortie"></div>
+<script type="module">
+import { grandePorte, enduit } from "../js/medina-textures.js";
+const S = 2;                                   // échelle : porte = 2048 × 2960 px
+const DW = 1024 * S, DH = 1480 * S;
+const cx0 = 512 * S, cy0 = 513 * S, R = 512 * S, x0 = 432 * S;
+function arc(ctx, ox, oy, marge = 0, suite = false) {
+  if (!suite) ctx.beginPath();
+  ctx.moveTo(ox + cx0 + x0 + marge, oy + DH);
+  ctx.lineTo(ox + cx0 + x0 + marge, oy + cy0 + Math.sin(0.18 * Math.PI) * (R + marge));
+  ctx.arc(ox + cx0, oy + cy0, R + marge, 0.18 * Math.PI, -1.18 * Math.PI, true);
+  ctx.lineTo(ox + cx0 - x0 - marge, oy + DH);
+  ctx.closePath();
+}
+const toile = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
+
+await document.fonts.load('400 200px "Rakkas"', "نجوم");
+const porte = grandePorte(S, true).canvas;
+
+// zellige (motif)
+const [cz, z] = toile(64 * S, 64 * S);
+const ZC = ["#1e8c45", "#f4f2ee", "#1d3fbb", "#c98a3c", "#151515"];
+for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
+  const q = 32 * S; z.fillStyle = ZC[(x * 3 + y * 5) % 5]; z.fillRect(x * q, y * q, q, q);
+  z.fillStyle = ZC[(x + y * 2 + 2) % 5]; z.beginPath(); z.moveTo(x * q + q / 2, y * q + 2); z.lineTo(x * q + q - 2, y * q + q / 2); z.lineTo(x * q + q / 2, y * q + q - 2); z.lineTo(x * q + 2, y * q + q / 2); z.fill();
+}
+const enduitImg = enduit(0).map.image;
+
+// 1) la porte seule, fermée, découpée dans l'arc
+function porteSeule() {
+  const [c, x] = toile(DW, DH);
+  x.save(); arc(x, 0, 0); x.clip(); x.drawImage(porte, 0, 0);
+  // ombre de l'embrasure en haut
+  const g = x.createLinearGradient(0, 0, 0, DH * 0.35); g.addColorStop(0, "rgba(0,0,0,0.55)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, DW, DH);
+  x.restore(); return c;
+}
+
+// intérieur quand la porte est ouverte : la ruelle de nuit, au loin
+function interieur(x, ox, oy) {
+  const g = x.createLinearGradient(0, oy, 0, oy + DH);
+  g.addColorStop(0, "#05070f"); g.addColorStop(0.55, "#0d1222"); g.addColorStop(0.8, "#3a2414"); g.addColorStop(1, "#120b06");
+  x.fillStyle = g; x.fillRect(ox, oy, DW, DH);
+  const r = x.createRadialGradient(ox + DW / 2, oy + DH * 0.78, 10, ox + DW / 2, oy + DH * 0.78, DW * 0.45);
+  r.addColorStop(0, "rgba(255,190,110,0.55)"); r.addColorStop(1, "rgba(255,190,110,0)"); x.fillStyle = r; x.fillRect(ox, oy, DW, DH);
+  // murs de la ruelle en perspective, et petites lumières
+  x.fillStyle = "rgba(0,0,0,0.55)";
+  x.beginPath(); x.moveTo(ox, oy); x.lineTo(ox + DW * 0.4, oy + DH * 0.62); x.lineTo(ox + DW * 0.4, oy + DH * 0.8); x.lineTo(ox, oy + DH); x.fill();
+  x.beginPath(); x.moveTo(ox + DW, oy); x.lineTo(ox + DW * 0.6, oy + DH * 0.62); x.lineTo(ox + DW * 0.6, oy + DH * 0.8); x.lineTo(ox + DW, oy + DH); x.fill();
+  // fils électriques qui traversent la ruelle
+  x.strokeStyle = "rgba(10,8,6,0.9)"; x.lineWidth = 2.5 * S;
+  for (const [ya, yb, f] of [[0.42, 0.38, 0.06], [0.47, 0.5, 0.04], [0.33, 0.44, 0.08]]) { x.beginPath(); x.moveTo(ox, oy + DH * ya); x.quadraticCurveTo(ox + DW / 2, oy + DH * ((ya + yb) / 2 + f), ox + DW, oy + DH * yb); x.stroke(); }
+}
+// un vantail ouvert vers l'intérieur : dessiné en bandes verticales (fausse perspective)
+function vantail(x, ox, oy, gauche, ouverture) {
+  const demi = DW / 2, N = 80, larg = demi * Math.cos(ouverture), fond = 1 - 0.14 * Math.sin(ouverture);
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N;
+    const sx = gauche ? t0 * demi : DW - t1 * demi;           // bande source (depuis le gond)
+    const k = 1 - (1 - fond) * t0, h = DH * k;
+    const dx = gauche ? ox + (cx0 - x0) * 0 + t0 * larg : ox + DW - t1 * larg;
+    const dy = oy + DH * 0.62 - (DH * 0.62) * k;               // fuite vers un point à 62 % de la hauteur
+    x.drawImage(porte, sx, 0, demi / N + 1, DH, dx, dy, larg / N + 1, h);
+    x.fillStyle = `rgba(0,0,0,${0.15 + t0 * 0.45})`; x.fillRect(dx, dy, larg / N + 1, h);
+  }
+}
+
+// 2) la porte de la médina complète (bab) : cadre en enduit, créneaux, bandeau calligraphié, zellige
+function bab(ouverte) {
+  const M = 640 * S / 2, HAUT = 820 * S / 2;
+  const W = DW + 2 * M, H = DH + HAUT + 40 * S;
+  const ox = M, oy = HAUT;
+  const [c, x] = toile(W, H);
+  // créneaux
+  x.fillStyle = "#b9814e";
+  const mer = 140 * S / 2;
+  for (let px = 0; px < W; px += mer * 2) { x.beginPath(); x.moveTo(px + 10, 120 * S / 2); x.lineTo(px + mer * 0.5, 40 * S / 2); x.lineTo(px + mer - 10, 120 * S / 2); x.lineTo(px + mer - 10, 160 * S / 2); x.lineTo(px + 10, 160 * S / 2); x.fill(); }
+  // masse du mur en enduit ocre, avec la texture d'enduit
+  x.fillStyle = "#c98e57"; x.fillRect(0, 150 * S / 2, W, H);
+  x.globalCompositeOperation = "multiply"; x.globalAlpha = 0.85;
+  x.drawImage(enduitImg, 0, 150 * S / 2, W, H);
+  x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
+  // bandeau du haut : calligraphie en relief
+  x.fillStyle = "#1d3fbb"; x.fillRect(M * 0.35, 200 * S / 2, W - M * 0.7, 250 * S / 2);
+  x.strokeStyle = "#efe7d6"; x.lineWidth = 6 * S; x.strokeRect(M * 0.35 + 14, 200 * S / 2 + 14, W - M * 0.7 - 28, 250 * S / 2 - 28);
+  x.font = `400 ${170 * S / 2}px "Rakkas"`; x.textAlign = "center"; x.textBaseline = "middle"; x.direction = "rtl";
+  x.fillStyle = "rgba(0,0,0,0.4)"; x.fillText("نجوم الروك ديالي", W / 2 + 4 * S, 330 * S / 2 + 5 * S);
+  x.fillStyle = "#ffd400"; x.fillText("نجوم الروك ديالي", W / 2, 330 * S / 2);
+  x.direction = "ltr";
+  // anneau de zellige autour de l'arc
+  x.save(); arc(x, ox, oy, 120 * S / 2); arc(x, ox, oy, 0, true); x.clip("evenodd");
+  x.fillStyle = x.createPattern(cz, "repeat"); x.fillRect(0, 0, W, H);
+  x.restore();
+  x.lineWidth = 10 * S / 2; x.strokeStyle = "#efe7d6"; arc(x, ox, oy, 120 * S / 2); x.stroke();
+  // l'ouverture : porte fermée, ou ouverte sur la ruelle
+  x.save(); arc(x, ox, oy, 0); x.clip();
+  if (ouverte) { interieur(x, ox, oy); vantail(x, ox, oy, true, 1.15); vantail(x, ox, oy, false, 1.15); }
+  else x.drawImage(porte, ox, oy);
+  const g = x.createLinearGradient(0, oy, 0, oy + DH * 0.3); g.addColorStop(0, "rgba(0,0,0,0.6)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(ox, oy, DW, DH * 0.3);
+  x.restore();
+  x.lineWidth = 16 * S / 2; x.strokeStyle = "#2a1a10"; arc(x, ox, oy, 0); x.stroke();
+  // ombre douce en bas et sur les bords (volume)
+  const v = x.createLinearGradient(0, 0, W, 0); v.addColorStop(0, "rgba(40,20,5,0.45)"); v.addColorStop(0.15, "rgba(40,20,5,0)"); v.addColorStop(0.85, "rgba(40,20,5,0)"); v.addColorStop(1, "rgba(40,20,5,0.45)");
+  x.globalCompositeOperation = "source-atop"; x.fillStyle = v; x.fillRect(0, 0, W, H); x.globalCompositeOperation = "source-over";
+  return c;
+}
+
+const sorties = { "porte-seule-fermee": porteSeule(), "bab-ferme": bab(false), "bab-ouvert": bab(true) };
+for (const [nom, c] of Object.entries(sorties)) { c.title = nom; document.getElementById("sortie").appendChild(c); }
+window.__exports = () => Object.fromEntries(Object.entries(sorties).map(([n, c]) => [n, c.toDataURL("image/png")]));
+window.__pret = true;
+</script>
+</body>
+</html>

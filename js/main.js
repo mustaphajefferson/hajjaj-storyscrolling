@@ -10,7 +10,6 @@ import { creerEau } from "./water.js";
 import { creerOeuvres } from "./paintings.js";
 import { creerParticules } from "./particles.js";
 import { creerTitres } from "./titles.js";
-import { creerFin } from "./fin.js";
 import { creerFil } from "./cloth.js";
 import { creerVinyle } from "./vinyl.js";
 import { creerEtagere } from "./shelf.js";
@@ -101,7 +100,6 @@ function allerA(z) {
   scrollTo({ top: lo * maxScroll(), behavior: "smooth" });
 }
 $("#logo").addEventListener("click", (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); });
-creerFin($("#fin"));
 $("#retour").addEventListener("click", () => { $("#fin").classList.remove("visible"); scrollTo({ top: 0, behavior: "instant" }); setEtat(ETAT.WALKING); });
 
 /* ---------- étiquette au survol + barre de progression en pois ---------- */
@@ -291,3 +289,19 @@ function allerDirect(z) {
   scrollTo({ top: lo * maxScroll(), behavior: "instant" });
 }
 window.__hajjaj = { aller: allerDirect, ouvrir, fermer, get stations() { return stations; }, cam, camera, get etat() { return etat; } };
+
+// PROVISOIRE : vers la page cassettes. La cassette part de l'icône et grandit au centre,
+// puis le couloir s'efface derrière elle ; la page cassettes reprend la même cassette au même endroit.
+document.querySelector(".cassette-lien")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  const a = e.currentTarget, r = a.getBoundingClientRect();
+  const v = document.createElement("div"); v.className = "transition-k";
+  const svg = a.querySelector("svg").cloneNode(true); v.appendChild(svg); document.body.appendChild(v);
+  svg.querySelectorAll("*").forEach((n) => n.setAttribute("vector-effect", "non-scaling-stroke"));
+  svg.setAttribute("stroke-width", "2");
+  svg.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;color:#f1e7d6;transform-origin:center;`;
+  const W = Math.min(innerWidth * 0.3, 360);
+  svg.animate([{ transform: "none" }, { transform: `translate(${innerWidth / 2 - r.left - r.width / 2}px, ${innerHeight / 2 - r.top - r.height / 2}px) scale(${W / r.width})` }], { duration: 950, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" });
+  v.animate([{ backgroundColor: "rgba(7,10,22,0)" }, { backgroundColor: "rgba(7,10,22,1)" }], { duration: 700, delay: 450, easing: "ease-in", fill: "forwards" });
+  setTimeout(() => (location.href = "cassettes.html?depuis=couloir"), 1250);
+});

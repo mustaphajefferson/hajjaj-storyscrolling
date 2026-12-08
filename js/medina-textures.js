@@ -249,9 +249,10 @@ export function flaque() {
 
 /* ---------- la grande porte du bab : deux vantaux en bois cloutés, peints puis usés ----------
    Couvre toute l'ouverture de l'arc (u : gauche → droite, v : bas → haut). 1024 × 1480. */
-export function grandePorte() {
+export function grandePorte(S = 1, sansRelief = false) {
   graine = 777;
-  const W = 1024, H = 1480, [c, ctx] = toile(W, H), [cH, h] = toile(W, H);
+  const W = 1024, H = 1480, [c, ctx] = toile(W * S, H * S), [cH, h] = toile(W * S, H * S);
+  ctx.scale(S, S); h.scale(S, S);
   h.fillStyle = "#808080"; h.fillRect(0, 0, W, H);
   // planches verticales : bois de cèdre sous une peinture vert-bleu écaillée
   const NP = 12, LP = W / NP;
@@ -263,7 +264,7 @@ export function grandePorte() {
     ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(x - 2, 0, 4, H);
   }
   // peinture : couche vert-bleu qui s'en va par plaques (surtout en bas, là où on touche et où l'eau remonte)
-  const [cP, p] = toile(W, H);
+  const [cP, p] = toile(W * S, H * S); p.scale(S, S);
   p.fillStyle = "#1d4a47"; p.fillRect(0, 0, W, H);
   taches(p, W, H, 60, 40, 160, "rgba(40,96,90,A)", 0.2, 0.5);
   taches(p, W, H, 40, 30, 120, "rgba(10,30,30,A)", 0.2, 0.5);
@@ -273,7 +274,7 @@ export function grandePorte() {
     p.beginPath(); for (let a = 0; a < 6.28; a += 0.5) { const q = 0.6 + r() * 0.5; p.lineTo(x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q); } p.fill();
   }
   p.globalCompositeOperation = "source-over";
-  ctx.drawImage(cP, 0, 0);
+  ctx.drawImage(cP, 0, 0, W, H);
   // couture centrale (les deux vantaux) et cadre
   ctx.fillStyle = "#080503"; ctx.fillRect(W / 2 - 5, 0, 10, H); h.fillStyle = "#000"; h.fillRect(W / 2 - 5, 0, 10, H);
   // clous : bordure + losanges en résille (étoile à 8 branches au centre de chaque vantail)
@@ -309,6 +310,7 @@ export function grandePorte() {
   let g = ctx.createLinearGradient(0, H - 260, 0, H); g.addColorStop(0, "rgba(20,12,6,0)"); g.addColorStop(1, "rgba(20,12,6,0.7)"); ctx.fillStyle = g; ctx.fillRect(0, H - 260, W, 260);
   taches(ctx, W, H, 30, 10, 60, "rgba(110,55,20,A)", 0.1, 0.35);
   grain(ctx, W, H, 30000, 0.14);
+  if (sansRelief) return { canvas: c };
   const t = tex(c, true, false), n = normales(cH, 4); n.wrapS = n.wrapT = THREE.ClampToEdgeWrapping;
   return { map: t, normalMap: n };
 }

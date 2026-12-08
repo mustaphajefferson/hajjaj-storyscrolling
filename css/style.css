@@ -2,6 +2,7 @@
 @font-face { font-family: "Bodoni Moda"; src: url("../assets/fonts/bodoni-moda.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "Rakkas"; src: url("../assets/fonts/rakkas-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; font-display: swap; }
 @font-face { font-family: "Rakkas"; src: url("../assets/fonts/rakkas-latin.woff2") format("woff2"); unicode-range: U+0000-00FF; font-display: swap; }
+@font-face { font-family: "Alfa Slab One"; src: url("../assets/fonts/alfa-slab-one-latin.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 
 :root { --texte: #e6e1d8; --doux: rgba(230,225,216,.62); }
@@ -63,7 +64,7 @@ body.focus .haut, body.focus .aide { opacity: 0; pointer-events: none; }
 .fin-sur, .fin-dates, .fin-retour { pointer-events: none; }
 .fin-retour { pointer-events: auto; }
 .fin-sur { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
-.fin-titre { font-family: "Bodoni Moda", serif; font-weight: 400; font-size: clamp(44px, 6vw, 96px); line-height: 1; text-transform: uppercase; }
+.fin-titre { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: clamp(30px, 4.2vw, 64px); line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; }
 .fin-dates { font-size: 16px; }
 .fin-cta { margin-top: 12px; padding: 14px 34px; border-radius: 40px; background: #c0262d; color: #fff3e2; text-decoration: none; font-size: 15px; letter-spacing: .04em; }
 .fin-retour { margin-top: 18px; font-size: 13px; opacity: .65; }
@@ -103,3 +104,4 @@ body.focus .progression { opacity: 0; }
 /* PROVISOIRE : lien vers la page cassettes */
 .cassette-lien { position: fixed; left: 40px; bottom: 26px; z-index: 5; color: var(--texte); opacity: .55; transition: opacity .3s, transform .3s; }
 .cassette-lien:hover { opacity: 1; transform: translateY(-2px); }
+.transition-k { position: fixed; inset: 0; z-index: 20; pointer-events: none; }

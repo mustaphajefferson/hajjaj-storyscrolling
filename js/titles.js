@@ -22,9 +22,10 @@ function textureTitre(T) {
   ctx.fillText(T.ar, W / 2, 600);
   ctx.direction = "ltr";
   // le français
-  let f = 170; ctx.font = `400 ${f}px "Bodoni Moda"`;
-  while (ctx.measureText(T.fr).width > W * 0.9) { f -= 6; ctx.font = `400 ${f}px "Bodoni Moda"`; }
-  ctx.fillText(T.fr, W / 2, 900);
+  // ligne latine : slab d'affiche (étiquettes de conserves, enseignes peintes), plus de Bodoni
+  let f = 150; ctx.font = `400 ${f}px "Alfa Slab One"`; if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
+  while (ctx.measureText(T.fr).width > W * 0.86) { f -= 6; ctx.font = `400 ${f}px "Alfa Slab One"`; }
+  ctx.fillText(T.fr, W / 2, 900); if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   // sous-titre
   ctx.font = `400 58px "Manrope"`; ctx.globalAlpha = 0.85;
   ctx.fillText(T.sous, W / 2, 1060);
@@ -80,7 +81,7 @@ const frag = /* glsl */`
   }`;
 
 export async function creerTitres(scene) {
-  await Promise.all([document.fonts.load('400 100px "Rakkas"', "عندي"), document.fonts.load('400 100px "Bodoni Moda"'), document.fonts.load('400 58px "Manrope"')]);
+  await Promise.all([document.fonts.load('400 100px "Rakkas"', "عندي"), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 58px "Manrope"')]);
   const titres = [];
   TITRES.forEach((T, i) => {
     const { tex, ratio } = textureTitre(T);

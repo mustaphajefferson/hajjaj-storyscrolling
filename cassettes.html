@@ -7,7 +7,7 @@
   <link rel="icon" href="data:,">
   <title>Cassettes · Hassan Hajjaj · My Rock Stars</title>
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/cassettes.css?v=2">
+  <link rel="stylesheet" href="css/cassettes.css?v=3">
   <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=28" } }</script>
 </head>
 <body>
@@ -15,11 +15,11 @@
   <canvas id="hud" aria-hidden="true"></canvas>
 
   <a class="k-logo" href="index.html" aria-label="Retour au couloir">HAJJAJ</a>
-  <p class="k-haut">Choisissez une cassette. <a href="index.html">Retour au couloir</a></p>
-  <p class="k-bas">Hassan Hajjaj photographie en musique.<br>Chaque cassette est une boucle provisoire,<br>en attendant la création sonore d'Acid Arab.</p>
+  <p class="k-haut">Choisissez une cassette, puis écoutez-la. <a href="index.html">Retour au couloir</a></p>
   <button class="k-menu" type="button" aria-label="Menu">····</button>
-  <p class="k-lecture" id="lecture" aria-live="polite"></p>
+  <button class="k-play" id="play" type="button" aria-label="Écouter / arrêter"><i></i><span></span></button>
+  <div class="k-voile" id="voile" aria-hidden="true"><svg viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="1" width="26" height="16" rx="2" vector-effect="non-scaling-stroke"/><circle cx="9" cy="8" r="2.6" vector-effect="non-scaling-stroke"/><circle cx="19" cy="8" r="2.6" vector-effect="non-scaling-stroke"/><path d="M7 17l2-4h10l2 4" vector-effect="non-scaling-stroke"/></svg></div>
 
-  <script type="module" src="js/cassettes.js?v=2"></script>
+  <script type="module" src="js/cassettes.js?v=3"></script>
 </body>
 </html>
