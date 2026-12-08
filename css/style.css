@@ -4,7 +4,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--nuit); }
 /* ---------- polices (fichiers locaux) ---------- */
-@font-face { font-family: "Aref Ruqaa"; src: url(../assets/fonts/aref-ruqaa-arabic-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-arabic-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 @font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
@@ -21,6 +21,12 @@ html { background: var(--nuit); }
 .feuille { display: block; width: 100%; height: auto; will-change: transform; transform-origin: 90% 90%;
   filter: drop-shadow(1.2px 0 0 #111) drop-shadow(-1.2px 0 0 #111) drop-shadow(0 1.2px 0 #111) drop-shadow(0 -1.2px 0 #111); }
 
+/* objets 3D */
+.palmier { position: absolute; left: -1%; bottom: 0; height: 80%; aspect-ratio: 0.72; z-index: 3; }
+.socle { position: absolute; right: 9%; bottom: 7%; height: 42%; aspect-ratio: 360 / 682; z-index: 4; }
+.socle::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -4%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 5, 10, .55), transparent); z-index: -1; }
+.canette { width: 100%; height: 100%; display: block; cursor: pointer; }
+
 /* centre : oiseaux + titre */
 .centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; pointer-events: none; }
 .oiseaux { position: relative; width: min(62%, 120vh * 0.62); aspect-ratio: 625.37 / 371.28; }
@@ -32,7 +38,7 @@ html { background: var(--nuit); }
 
 .titre { display: flex; flex-direction: column; align-items: center; margin-top: .6%; font-weight: normal; }
 /* nom de l'expo en arabe, métal doré un peu en relief : 3 couches superposées */
-.titre-ar { display: grid; font-family: "Aref Ruqaa", serif; font-weight: 700; font-size: clamp(34px, 6.4vw, 96px); line-height: 1.25; }
+.titre-ar { display: grid; font-family: "Reem Kufi", sans-serif; font-weight: 700; font-size: clamp(32px, 5.6vw, 84px); line-height: 1.3; }
 .titre-ar > span { grid-area: 1 / 1; }
 .ar-ombre { color: #6b420c; /* l'épaisseur du métal */
   text-shadow: 0 1px 0 #6b420c, 0 2px 0 #5a3608, 0 3px 0 #4a2c06, 0 4px 0 #3b2305, 0 5px 0 #2c1a03, 0 6px 0 #2c1a03, 0 10px 16px rgba(20, 5, 5, .55); }
@@ -66,6 +72,8 @@ body { height: 100vh; overflow: hidden; }
 .is-loading .shelf, .is-loading .fabric { visibility: hidden; }
 
 @media (max-aspect-ratio: 1/1) {
+  .palmier { height: 48%; left: -6%; }
+  .socle { height: auto; width: 24%; right: 6%; bottom: 4%; }
   .oiseaux { width: 92%; }
   .titre-fr { font-size: 10px; letter-spacing: .22em; }
 }

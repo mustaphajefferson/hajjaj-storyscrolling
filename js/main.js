@@ -20,7 +20,8 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
    ========================================================= */
 function loadImg(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
 
-function cylinderFrames(img, N = 72, maxW = 120) {
+// prépare un objet cylindrique : texture déroulée + fonction qui dessine une vue à l'angle phi
+function cylinder(img, maxW = 120, miroir = false) {  // miroir : dos = étiquette retournée, sans raccord (pour les gros objets)
   const w = Math.min(maxW, img.width), h = Math.round(img.height * w / img.width);
   const srcC = document.createElement("canvas"); srcC.width = w; srcC.height = h;
   const sx = srcC.getContext("2d"); sx.drawImage(img, 0, 0, w, h);
@@ -32,16 +33,14 @@ function cylinderFrames(img, N = 72, maxW = 120) {
     for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 40) { if (l < 0) l = x; r = x; }
     if (l >= 0 && r - l > 2) tx.drawImage(srcC, l + 1, y, r - l - 2, 1, 0, y, w, 1);
   }
-  const frames = [];
-  for (let f = 0; f < N; f++) {
-    const phi = (f / N) * TAU;
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const x = c.getContext("2d");
+  function render(x, phi) {  // x : contexte d'un canvas de w × h
+    x.globalCompositeOperation = "source-over";
+    x.clearRect(0, 0, w, h);
     for (let i = 0; i < w; i++) {
       const s = ((i + 0.5) / w) * 2 - 1;
       let th = Math.asin(clamp(s, -1, 1)) + phi;
       th = ((th + Math.PI) % TAU + TAU) % TAU - Math.PI;
-      const u = Math.abs(th) <= Math.PI / 2 ? (Math.sin(th) + 1) / 2 : (Math.sin(th - Math.sign(th) * Math.PI) + 1) / 2;
+      const u = miroir || Math.abs(th) <= Math.PI / 2 ? (Math.sin(th) + 1) / 2 : (Math.sin(th - Math.sign(th) * Math.PI) + 1) / 2;
       x.drawImage(tex, Math.min(w - 1, u * w), 0, 1, h, i, 0, 1, h);
     }
     x.globalCompositeOperation = "destination-in"; x.drawImage(srcC, 0, 0);
@@ -51,6 +50,17 @@ function cylinderFrames(img, N = 72, maxW = 120) {
     g.addColorStop(0.32, "rgba(255,255,255,.28)"); g.addColorStop(0.42, "rgba(255,255,255,0)");
     g.addColorStop(0.8, "rgba(0,0,30,.18)"); g.addColorStop(1, "rgba(0,0,30,.6)");
     x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "source-over";
+  }
+  return { w, h, render };
+}
+
+// petits pots des cases : 72 vues précalculées (petites, donc peu de mémoire)
+function cylinderFrames(img, N = 72, maxW = 120) {
+  const cyl = cylinder(img, maxW), frames = [];
+  for (let f = 0; f < N; f++) {
+    const c = document.createElement("canvas"); c.width = cyl.w; c.height = cyl.h;
+    cyl.render(c.getContext("2d"), (f / N) * TAU);
     frames.push(c);
   }
   return frames;
@@ -165,7 +175,117 @@ function updateCompo(dt) {
 let entreeFinie = false;
 
 /* =========================================================
-   4. LANCEMENT
+   4. LES OBJETS 3D DE LA COMPO
+   - La grosse canette : même technique que les pots, mais la vue est calculée
+     à la volée (aucune image stockée) dans son propre canvas, 30 i/s.
+   - Le palmier : dessiné en code (aucun fichier) : tronc en anneaux ombrés,
+     palmes en vraie 3D (chaque palme a un angle autour du tronc, on les projette,
+     les palmes du fond sont dessinées avant le tronc, celles de devant après).
+   ========================================================= */
+const canCv = $("#canette"), canCtx = canCv.getContext("2d");
+const CAN = { cyl: null, phase: 0, speed: 0.12, boost: 0 };
+canCv.addEventListener("pointerenter", () => { CAN.boost = Math.max(CAN.boost, 1.5); });
+canCv.addEventListener("click", () => { CAN.boost = 6; gsap.fromTo(canCv, { y: 0 }, { y: -30, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }); });
+
+function layoutCanette(img) {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const want = Math.round(canCv.clientWidth * dpr);
+  if (!CAN.cyl || CAN.cyl.w !== Math.min(want, img.width)) CAN.cyl = cylinder(img, want, true);
+  canCv.width = CAN.cyl.w; canCv.height = CAN.cyl.h;
+}
+function drawCanette(dt) {
+  CAN.boost *= 0.97;
+  CAN.phase += CAN.speed * (1 + CAN.boost * 3) * dt * motion;
+  CAN.cyl.render(canCtx, CAN.phase * TAU);
+}
+
+const palmCv = $("#palmier"), palmCtx = palmCv.getContext("2d");
+const PALM = { rot: 0, w: 0, h: 0, dpr: 1, fronds: [] };
+for (let i = 0; i < 11; i++) PALM.fronds.push({ a: (i / 11) * TAU + rand(-0.15, 0.15), len: rand(0.85, 1.05), lift: rand(0.25, 0.5), ph: rand(0, TAU) });
+let palmBoost = 0;
+palmCv.addEventListener("pointerenter", () => { palmBoost = 1; });
+
+function layoutPalmier() {
+  PALM.dpr = Math.min(devicePixelRatio || 1, 1.5);
+  PALM.w = palmCv.clientWidth; PALM.h = palmCv.clientHeight;
+  palmCv.width = Math.round(PALM.w * PALM.dpr); palmCv.height = Math.round(PALM.h * PALM.dpr);
+}
+
+function drawPalmier(t) {
+  const x = palmCtx, { w, h } = PALM;
+  x.setTransform(PALM.dpr, 0, 0, PALM.dpr, 0, 0);
+  x.clearRect(0, 0, w, h);
+  const sway = Math.sin(t * 0.8) * 0.04 + Math.sin(t * 2.1) * 0.01 * (1 + palmBoost * 4);
+  // tronc : courbe de la base vers la couronne
+  const bx = w * 0.42, by = h, topX = w * 0.55 + sway * w, topY = h * 0.34;
+  const cx1 = w * 0.30, cy1 = h * 0.62;
+  const pt = (s) => [(1 - s) * (1 - s) * bx + 2 * (1 - s) * s * cx1 + s * s * topX, (1 - s) * (1 - s) * by + 2 * (1 - s) * s * cy1 + s * s * topY];
+  const R = w * 0.052, S = 22;
+  const L = Math.min(w, h * 0.55) * 0.62; // longueur des palmes
+  // palmes : points 3D projetés (caméra un peu au-dessus)
+  const fronds = PALM.fronds.map((f) => {
+    const a = f.a + PALM.rot;
+    const droop = 0.9 + Math.sin(t * 1.3 + f.ph) * 0.06 * (1 + palmBoost * 3);
+    const pts = [];
+    for (let k = 0; k <= 16; k++) {
+      const s = k / 16, r = L * f.len * s;
+      const y = L * f.len * (f.lift * s - droop * s * s);  // monte puis retombe
+      const X = r * Math.cos(a), Z = r * Math.sin(a);
+      pts.push([topX + X, topY - y + Z * 0.32, Z]);
+    }
+    // largeur visible : la palme vue de face est large, vue par la tranche est fine
+    const side = Math.abs(Math.sin(a)) * 0.6 + 0.4;
+    return { pts, z: Math.sin(a), side, a };
+  }).sort((p, q) => p.z - q.z);
+
+  const drawFrond = (f) => {
+    const { pts, side, z } = f;
+    const g = Math.round(110 + z * 35);
+    x.fillStyle = `rgb(${Math.round(30 + z * 10)}, ${g}, ${Math.round(45 + z * 10)})`;
+    x.strokeStyle = "#111"; x.lineWidth = 1.4; x.lineJoin = "round";
+    // folioles en dents de scie de chaque côté de la nervure
+    const left = [], right = [];
+    for (let k = 1; k < pts.length; k++) {
+      const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
+      const dx = x1 - x0, dy = y1 - y0, n = Math.hypot(dx, dy) || 1;
+      const px = -dy / n, py = dx / n, s = k / pts.length;
+      const wid = L * 0.16 * Math.pow(Math.sin(Math.PI * Math.min(1, s * 1.1)), 0.8) * side;
+      const tip = k % 2 ? 1 : 0.35;               // dent / creux
+      left.push([x1 + px * wid * tip + dx * 0.6, y1 + py * wid * tip + Math.abs(wid) * 0.35 * tip]);
+      right.push([x1 - px * wid * tip + dx * 0.6, y1 - py * wid * tip + Math.abs(wid) * 0.35 * tip]);
+    }
+    x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
+    left.forEach(([a, b]) => x.lineTo(a, b));
+    for (let k = right.length - 1; k >= 0; k--) x.lineTo(right[k][0], right[k][1]);
+    x.closePath(); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); pts.forEach(([a, b]) => x.lineTo(a, b));
+    x.strokeStyle = "rgba(10,40,10,.8)"; x.lineWidth = 1.2; x.stroke();
+  };
+
+  fronds.filter((f) => f.z < 0).forEach(drawFrond);
+  // tronc : anneaux ombrés, du bas vers le haut
+  for (let k = 0; k < S; k++) {
+    const s0 = k / S, s1 = (k + 1) / S;
+    const [x0, y0] = pt(s0), [x1, y1] = pt(s1);
+    const r0 = R * (1.25 - s0 * 0.45), r1 = R * (1.25 - s1 * 0.45);
+    const gr = x.createLinearGradient(x0 - r0, 0, x0 + r0, 0);
+    gr.addColorStop(0, "#4a2a12"); gr.addColorStop(0.35, "#b9824a"); gr.addColorStop(0.55, "#8d5a2b"); gr.addColorStop(1, "#3b200c");
+    x.fillStyle = gr; x.strokeStyle = "#111"; x.lineWidth = 1.3;
+    x.beginPath();
+    x.moveTo(x0 - r0, y0); x.lineTo(x1 - r1 * 1.12, y1 + 2); x.lineTo(x1 + r1 * 1.12, y1 + 2); x.lineTo(x0 + r0, y0);
+    x.closePath(); x.fill(); x.stroke();
+  }
+  // noix de coco
+  [[-0.5, 0.2], [0.45, 0.35], [0, 0.55]].forEach(([dx, dy], i) => {
+    const a = PALM.rot + i * 2.1, zz = Math.sin(a);
+    x.beginPath(); x.arc(topX + Math.cos(a) * R * 1.1 + dx * 2, topY + R * (0.6 + dy) + zz * 3, R * 0.62, 0, TAU);
+    x.fillStyle = "#5b3410"; x.fill(); x.strokeStyle = "#111"; x.lineWidth = 1.3; x.stroke();
+  });
+  fronds.filter((f) => f.z >= 0).forEach(drawFrond);
+}
+
+/* =========================================================
+   5. LANCEMENT
    ========================================================= */
 let started = false;
 const motion = reduce ? 0.2 : 1;
@@ -175,6 +295,8 @@ const motion = reduce ? 0.2 : 1;
   frames = cylinderFrames(img);
   buildShelf();
   layoutCompo();
+  layoutCanette(img); layoutPalmier();
+  window.__img = img;
   await document.fonts.ready;
   document.body.classList.remove("is-loading");
 
@@ -191,13 +313,15 @@ const motion = reduce ? 0.2 : 1;
     .from(oG, { x: () => -innerWidth * 0.45, y: 60, rotation: -25, opacity: 0, duration: 1.6, ease: "expo.out" }, 0.5)
     .from(oD, { x: () => innerWidth * 0.45, y: 60, rotation: 25, opacity: 0, duration: 1.6, ease: "expo.out" }, 0.5)
     .fromTo(titreAr, { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 1.2, ease: "power3.inOut" }, 1.4)  // de droite à gauche, comme on lit l'arabe
+    .from(palmCv, { scaleY: 0, transformOrigin: "50% 100%", duration: 1.4, ease: "expo.out" }, 0.4)
+    .from(canCv, { y: -120, opacity: 0, duration: 1.1, ease: "power3.out" }, 0.9)
     .from(".titre-fr", { opacity: 0, letterSpacing: "0.8em", duration: 1.2, ease: "power2.out" }, 1.9);
   // un reflet passe sur le métal toutes les 6 secondes
   gsap.fromTo(reflet, { "--reflet": "160%" }, { "--reflet": "-160%", duration: 1.6, ease: "power2.inOut", repeat: -1, repeatDelay: 4.5, delay: 3 });
   started = true;
 })();
 
-addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); layoutCompo(); }, 200); });
+addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); layoutCompo(); layoutCanette(window.__img); layoutPalmier(); }, 200); });
 
 /* boucle : pots redessinés à 30 i/s max ; le reste = simples transformations */
 let acc30 = 1;
@@ -209,6 +333,8 @@ gsap.ticker.add((time, dtMs) => {
     c.boost *= 0.97;
     c.phase += c.speed * (1 + c.boost * 4) * dt * motion;
   }
-  if (acc30 >= 1 / 31) { acc30 = 0; drawPots(); }
+  palmBoost *= 0.98;
+  PALM.rot += (0.12 + palmBoost * 0.5) * dt * motion;   // le palmier tourne lentement sur lui-même
+  if (acc30 >= 1 / 31) { drawPots(); drawCanette(acc30); drawPalmier(fondClock * motion); acc30 = 0; }
   updateCompo(dt);
 });
