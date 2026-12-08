@@ -1,7 +1,8 @@
 /* =========================================================
    Hassan Hajjaj — My Rock Stars
    Le cadre d'étagères : petites cases tout autour de l'écran, un pot en pseudo-3D par case.
-   Au centre, le fond de disques de goat : chaque anneau est séparé et tourne dans son sens.
+   Derrière, le fond de disques de goat : chaque anneau est séparé et tourne dans son sens.
+   Au milieu, le tableau : son cadre recoloré, le motif rouge qui défile dedans, la photo au centre.
    ========================================================= */
 
 const OBJET = "assets/objets/pot-bechar.webp";   // l'objet des cases (changera selon les parties)
@@ -215,7 +216,45 @@ function drawFond() {
 }
 
 /* =========================================================
-   4. LANCEMENT
+   4. LE TABLEAU DU MILIEU
+   Le motif rouge est une tuile sans raccord : on le fait glisser en continu
+   dans le sens de ses bandes (un plan plus grand d'une tuile, décalé modulo la tuile).
+   ========================================================= */
+const tableau = $("#tableau"), motifPlan = $("#motifPlan"), photo = $("#photo");
+const MOTIF = { tuile: 420, vx: 22, vy: -14, x: 0, y: 0, boost: 0 };   // px/s, le long des bandes
+let survolTableau = false;
+tableau.addEventListener("pointerenter", () => { survolTableau = true; });
+tableau.addEventListener("pointerleave", () => { survolTableau = false; });
+
+function layoutTableau() {
+  const box = tableau.parentElement;
+  const ratio = 576.09 / 845.79;
+  const h = Math.min(box.clientHeight * 0.86, box.clientWidth * 0.82 / ratio);
+  tableau.style.height = h + "px";
+  MOTIF.tuile = Math.round(h * 0.62);
+  motifPlan.style.setProperty("--tuile", MOTIF.tuile + "px");
+  const inner = motifPlan.parentElement;
+  motifPlan.style.width = inner.clientWidth + 2 * MOTIF.tuile + "px";
+  motifPlan.style.height = inner.clientHeight + 2 * MOTIF.tuile + "px";
+}
+
+function updateTableau(dt) {
+  MOTIF.boost += ((survolTableau ? 1 : 0) - MOTIF.boost) * 0.05;
+  const k = (1 + MOTIF.boost * 3) * motion * MOTIF.tuile / 420;
+  MOTIF.x += MOTIF.vx * k * dt; MOTIF.y += MOTIF.vy * k * dt;
+  const T = MOTIF.tuile, mx = ((MOTIF.x % T) + T) % T, my = ((MOTIF.y % T) + T) % T;
+  motifPlan.style.transform = `translate3d(${mx - T}px, ${my - T}px, 0)`;
+  // le tableau s'incline vers la souris ; l'acrobate garde son équilibre
+  const nx = mouse.x > 0 ? clamp(mouse.x / innerWidth - 0.5, -0.5, 0.5) : 0, ny = mouse.y > 0 ? clamp(mouse.y / innerHeight - 0.5, -0.5, 0.5) : 0;
+  tilt.x += (nx - tilt.x) * 0.06; tilt.y += (ny - tilt.y) * 0.06;
+  gsap.set(tableau, { rotationY: tilt.x * 14, rotationX: -tilt.y * 10 });
+  const sway = Math.sin(fondClock * 1.3) * 1.4 + Math.sin(fondClock * 3.1) * 0.4 - tilt.x * 4;
+  gsap.set(photo, { rotation: sway * motion, x: tilt.x * 18, z: 40 });
+}
+const tilt = { x: 0, y: 0 };
+
+/* =========================================================
+   5. LANCEMENT
    ========================================================= */
 let started = false;
 const motion = reduce ? 0.2 : 1;
@@ -235,6 +274,7 @@ addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.client
   frames = cylinderFrames(img);
   buildShelf();
   layoutFond();
+  layoutTableau();
   document.body.classList.remove("is-loading");
 
   // les cases s'ouvrent une à une, dans le sens des aiguilles d'une montre, et les pots tombent dedans
@@ -249,10 +289,16 @@ addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.client
     gsap.to(A, { alpha: 1, duration: 0.35, delay: 0.3 + i * 0.13, ease: "power1.in" });
     gsap.to(A, { entree: 0, duration: 2.2, delay: 0.3 + i * 0.13, ease: "expo.out" });
   });
+  // le tableau arrive : il bascule vers nous, le motif s'ouvre depuis le centre, l'acrobate tombe sur sa caisse
+  gsap.set(photo, { xPercent: -50, yPercent: -50, left: "50%", top: "50%" });
+  photo.style.transform = "";
+  gsap.from(tableau, { rotationX: 75, scale: 0.6, autoAlpha: 0, duration: 1.4, delay: 1.1, ease: "back.out(1.3)" });
+  gsap.fromTo(motifPlan.parentElement, { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)", duration: 1.2, delay: 1.6, ease: "power3.inOut" });
+  gsap.from(photo, { yPercent: -160, autoAlpha: 0, duration: 1.1, delay: 2.2, ease: "bounce.out", immediateRender: true });
   started = true;
 })();
 
-addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); if (DISQ) layoutFond(); }, 200); });
+addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); if (DISQ) layoutFond(); layoutTableau(); }, 200); });
 
 /* boucle : pots et anneaux tournent en permanence ; près de la souris, ça s'emballe */
 gsap.ticker.add((time, dtMs) => {
@@ -276,4 +322,5 @@ gsap.ticker.add((time, dtMs) => {
     A.rot = A.idle + A.entree;
   }
   drawFond();
+  updateTableau(dt);
 });

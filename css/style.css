@@ -7,6 +7,15 @@ html { background: var(--nuit); }
 .fabric { position: fixed; inset: var(--case); overflow: hidden; background: #171724; z-index: 1; }
 .fabric canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
+/* ---------- le tableau du milieu ---------- */
+.scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; perspective: 1400px; pointer-events: none; }
+.tableau { position: relative; aspect-ratio: 576.09 / 845.79; height: 86%; transform-style: preserve-3d; pointer-events: auto;
+  filter: drop-shadow(0 18px 30px rgba(10, 8, 20, .55)); }
+.tableau-motif { position: absolute; inset: 3% 3.6%; overflow: hidden; border-radius: 2%; }
+.motif-plan { position: absolute; left: 0; top: 0; background: url(../assets/cadre/motif-rouge.svg) 0 0 / var(--tuile, 420px) repeat; will-change: transform; }
+.tableau-photo { position: absolute; left: 50%; top: 50%; height: 74%; transform: translate(-50%, -50%); transform-origin: 50% 100%; will-change: transform; }
+.tableau-cadre { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
 /* ---------- le cadre d'étagères ---------- */
 .shelf { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .case { position: absolute; background: var(--nuit); perspective: 500px; pointer-events: auto; }
