@@ -8,7 +8,7 @@ import { COULOIR, PAIRES, TITRES, FIL, SALON, ETAGERE } from "./data.js";
 
 const Y_OEIL = 1.62;
 export const Z_DEPART = COULOIR.debut - 3;
-export const Z_ARRIVEE = COULOIR.porte - 8;
+export const Z_ARRIVEE = COULOIR.porte + 2;
 
 // trajectoire : légers balancements pour que ça ne soit pas un rail parfaitement droit
 const pts = [];

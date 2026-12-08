@@ -10,6 +10,7 @@ import { creerEau } from "./water.js";
 import { creerOeuvres } from "./paintings.js";
 import { creerParticules } from "./particles.js";
 import { creerTitres } from "./titles.js";
+import { creerFin } from "./fin.js";
 import { creerFil } from "./cloth.js";
 import { creerVinyle } from "./vinyl.js";
 import { creerEtagere } from "./shelf.js";
@@ -100,6 +101,7 @@ function allerA(z) {
   scrollTo({ top: lo * maxScroll(), behavior: "smooth" });
 }
 $("#logo").addEventListener("click", (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); });
+creerFin($("#fin"));
 $("#retour").addEventListener("click", () => { $("#fin").classList.remove("visible"); scrollTo({ top: 0, behavior: "instant" }); setEtat(ETAT.WALKING); });
 
 /* ---------- étiquette au survol + barre de progression en pois ---------- */
@@ -244,7 +246,7 @@ function boucle() {
   majChapitre(z);
 
   // passage de la porte lumineuse → la fin
-  if (etat === ETAT.WALKING && z < COULOIR.porte - 4 && scrollY / maxScroll() > 0.985) { setEtat(ETAT.FINAL); $("#fin").classList.add("visible"); }
+  if (etat === ETAT.WALKING && z < COULOIR.porte + 3.5 && scrollY / maxScroll() > 0.975) { setEtat(ETAT.FINAL); $("#fin").classList.add("visible"); }
   if (etat === ETAT.FINAL && scrollY / maxScroll() < 0.95) { setEtat(ETAT.WALKING); $("#fin").classList.remove("visible"); }
 
   renderer.render(scene, camera);

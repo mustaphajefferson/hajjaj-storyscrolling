@@ -54,12 +54,18 @@ body.tient #scene { cursor: grabbing; }
 body.focus .haut, body.focus .aide { opacity: 0; pointer-events: none; }
 
 /* fin, derrière le rideau */
-.fin { position: fixed; inset: 0; z-index: 7; background: #f3e3c9; color: #2a1d14; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
-.fin.visible { opacity: 1; visibility: visible; transition: opacity 1.4s; }
+.fin { position: fixed; inset: 0; z-index: 7; background: #07060b; color: #efe4d2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
+.fin.visible { opacity: 1; visibility: visible; transition: opacity .7s; }
+.fin-toile { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+.fin > *:not(.fin-toile) { position: relative; z-index: 1; }
+.fin-place { height: min(46vh, 430px); pointer-events: none; }
+.visuellement-cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.fin-sur, .fin-dates, .fin-retour { pointer-events: none; }
+.fin-retour { pointer-events: auto; }
 .fin-sur { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
 .fin-titre { font-family: "Bodoni Moda", serif; font-weight: 400; font-size: clamp(44px, 6vw, 96px); line-height: 1; text-transform: uppercase; }
 .fin-dates { font-size: 16px; }
-.fin-cta { margin-top: 12px; padding: 14px 34px; border-radius: 40px; background: #7d1620; color: #f3e3c9; text-decoration: none; font-size: 15px; letter-spacing: .04em; }
+.fin-cta { margin-top: 12px; padding: 14px 34px; border-radius: 40px; background: #c0262d; color: #fff3e2; text-decoration: none; font-size: 15px; letter-spacing: .04em; }
 .fin-retour { margin-top: 18px; font-size: 13px; opacity: .65; }
 
 /* grain très léger + vignette */

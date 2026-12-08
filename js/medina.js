@@ -82,7 +82,7 @@ export function creerCouloir(scene, renderer) {
         reb.position.set(cote * (W / 2 - 0.09), h, zm); g.add(reb);
       }
       // gouttière à la jonction
-      if (r() < 0.5) { const tuyau = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, h, 8), new THREE.MeshStandardMaterial({ color: 0x5b5d5a, roughness: 0.6, metalness: 0.4 })); tuyau.position.set(cote * (W / 2 - 0.06), h / 2, z - 0.05); g.add(tuyau); }
+      if (r() < 0.5 && !occupe(cote, z - 0.05, 4.5)) { const tuyau = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, h, 8), new THREE.MeshStandardMaterial({ color: 0x5b5d5a, roughness: 0.6, metalness: 0.4 })); tuyau.position.set(cote * (W / 2 - 0.06), h / 2, z - 0.05); g.add(tuyau); }
       facades.push({ cote, z0: z, z1: z - len, h });
       z -= len;
     }

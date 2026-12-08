@@ -8,26 +8,26 @@ import { TITRES, TITRES_INVERSES } from "./data.js";
 import { Z_DEPART } from "./camera.js";
 
 const LARGEUR = 6.3;      // m (le couloir fait 7 m)
-const Y = 1.85;           // centre du titre, à peine au-dessus des yeux
+const Y = 2.0;           // centre du titre, à peine au-dessus des yeux
 const TRANCHES = 7, PAS = 0.022;
 
 function textureTitre(T) {
-  const W = 2400, H = 1450;
+  const W = 2400, H = 1250;
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const ctx = c.getContext("2d");
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff";
   // l'arabe, énorme
   let t = 560; ctx.font = `400 ${t}px "Rakkas"`; ctx.direction = "rtl";
   while (ctx.measureText(T.ar).width > W * 0.96) { t -= 10; ctx.font = `400 ${t}px "Rakkas"`; }
-  ctx.fillText(T.ar, W / 2, 700);
+  ctx.fillText(T.ar, W / 2, 600);
   ctx.direction = "ltr";
   // le français
   let f = 170; ctx.font = `400 ${f}px "Bodoni Moda"`;
   while (ctx.measureText(T.fr).width > W * 0.9) { f -= 6; ctx.font = `400 ${f}px "Bodoni Moda"`; }
-  ctx.fillText(T.fr, W / 2, 1050);
+  ctx.fillText(T.fr, W / 2, 900);
   // sous-titre
   ctx.font = `400 58px "Manrope"`; ctx.globalAlpha = 0.85;
-  ctx.fillText(T.sous, W / 2, 1230);
+  ctx.fillText(T.sous, W / 2, 1060);
   const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
   return { tex, ratio: W / H };
 }

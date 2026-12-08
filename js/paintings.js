@@ -131,7 +131,7 @@ export function creerOeuvres(scene, loader, renderer) {
       const lampe = lampeTableau(0.62); lampe.position.set(0, CENTRE_Y + HAUT / 2 + 0.3, 0.4); g.add(lampe);
 
       it.cible = tirage; it.cibles = [tirage]; it.matImg = matImg;
-      it.lampe = ajouterLampe(g, new THREE.Vector3(0, CENTRE_Y + HAUT / 2 + 1.9, 1.7), new THREE.Vector3(0, CENTRE_Y - 0.1, 0), 1);
+      it.lampe = ajouterLampe(g, new THREE.Vector3(0, CENTRE_Y + HAUT / 2 + 1.9, 1.7), new THREE.Vector3(0, CENTRE_Y - 0.1, 0), 0.7);
       it.maj = (dt) => {
         matImg.emissiveIntensity = it.survol * 0.06;
         it.lampe.bonus = it.survol;
