@@ -4,7 +4,8 @@
    BRÛLENT et se désagrègent. Le volume vient de tranches empilées (fausse extrusion), et le bassin
    les reflète. L'arabe est dessiné par le navigateur (formes liées correctes), pas en géométrie. */
 import * as THREE from "three";
-import { TITRES } from "./data.js";
+import { TITRES, TITRES_INVERSES } from "./data.js";
+import { Z_DEPART } from "./camera.js";
 
 const LARGEUR = 6.3;      // m (le couloir fait 7 m)
 const Y = 1.85;           // centre du titre, à peine au-dessus des yeux
@@ -68,9 +69,14 @@ const frag = /* glsl */`
     col = mix(col, braise, b);
     float alpha = a * max(vis, b * 0.9);
     if (alpha < 0.01) discard;
+  #ifdef INVERSE
+    // tranche de face en « négatif » : elle inverse ce qu'il y a derrière (blending 1-dst)
+    gl_FragColor = vec4(vec3(alpha * (1.0 - b)) + braise * b * alpha * 0.5, alpha);
+  #else
     gl_FragColor = vec4(col, alpha);
     #include <colorspace_fragment>
     #include <fog_fragment>
+  #endif
   }`;
 
 export async function creerTitres(scene) {
@@ -89,17 +95,24 @@ export async function creerTitres(scene) {
           uSombre: { value: k === 0 ? 1 : 0.42 - k * 0.04 }, uGraine: { value: i * 13.7 },
         }]),
       });
+      if (TITRES_INVERSES && k === 0) {
+        mat.defines = { INVERSE: "" };
+        mat.blending = THREE.CustomBlending; mat.blendEquation = THREE.AddEquation;
+        mat.blendSrc = THREE.OneMinusDstColorFactor; mat.blendDst = THREE.OneMinusSrcColorFactor;
+      }
       const m = new THREE.Mesh(geo, mat);
       m.position.z = -k * PAS; m.renderOrder = 10 - k;
       g.add(m); mats.push(mat);
     }
-    titres.push({ z: T.z, g, mats });
+    titres.push({ z: T.z, g, mats, intro: !!T.intro });
   });
 
   function maj(camZ, t) {
     for (const T of titres) {
       const d = camZ - T.z;                                         // distance restante (négative = traversé)
-      const app = THREE.MathUtils.smoothstep(21 - d, 0, 6.5);        // invisible au loin, apparaît vers 21 → 14,5 m
+      const app = T.intro
+        ? THREE.MathUtils.smoothstep(Z_DEPART - camZ, 0.3, 2.8)    // titre de l'expo : dès les premiers centimètres de scroll
+        : THREE.MathUtils.smoothstep(21 - d, 0, 6.5);              // invisible au loin, apparaît vers 21 → 14,5 m
       const disp = THREE.MathUtils.smoothstep(8 - d, 0, 5.5);        // brûle avant qu'on y arrive (8 m → 2,5 m)
       T.g.visible = app > 0.001 && disp < 0.999;
       for (const m of T.mats) { m.uniforms.uApp.value = app; m.uniforms.uDisp.value = disp; m.uniforms.uTemps.value = t; }

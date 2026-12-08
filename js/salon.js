@@ -22,7 +22,7 @@ function texNeon() {
 export function creerSalon(scene) {
   const S = SALON;
   const g = groupeMur(scene, S.cote, S.z);
-  const it = { type: "salon", ...S, groupe: g, survol: 0, k: 0, hauteurVue: 3.8, interactif: true, titre: "Le salon Andy Wahloo", sous: "Poufs en pneus · thé · néon" };
+  const it = { type: "salon", ...S, groupe: g, survol: 0, k: 0, hauteurVue: 3.1, interactif: true, titre: "Le salon Andy Wahloo", sous: "Poufs en pneus · thé · néon" };
   const cibles = [];
   const ajoute = (m, part) => { m.userData = { station: it, part }; cibles.push(m); return m; };
   const mat = (nom, rx, ry) => { const t = motif(nom); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }); };
@@ -68,12 +68,12 @@ export function creerSalon(scene) {
   const { t, ratio } = texNeon();
   const NL = 2.3;
   const neon = ajoute(new THREE.Mesh(new THREE.PlaneGeometry(NL, NL / ratio), new THREE.MeshBasicMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })), "neon");
-  neon.position.set(0, 3.35, 0.03); g.add(neon);
-  const lueur = new THREE.PointLight(0xff2d9a, 3, 4.5, 1.6); lueur.position.set(0, 3.1, 0.6); g.add(lueur);
+  neon.position.set(0, 2.05, 0.03); g.add(neon);
+  const lueur = new THREE.PointLight(0xff2d9a, 1.2, 4, 1.6); lueur.position.set(0, 2.0, 0.6); g.add(lueur);
   // petites fixations du néon
-  for (const x of [-0.9, 0, 0.9]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.06, 6), argent); f.rotation.x = Math.PI / 2; f.position.set(x, 3.62, 0.02); g.add(f); }
+  for (const x of [-0.9, 0, 0.9]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.06, 6), argent); f.rotation.x = Math.PI / 2; f.position.set(x, 2.32, 0.02); g.add(f); }
 
-  it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.75, 0.5); g.add(it.cible);
+  it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.3, 0.5); g.add(it.cible);
   it.cibles = cibles;
   it.lampe = ajouterLampe(g, new THREE.Vector3(0, 3.0, 2.4), new THREE.Vector3(0, 0.3, 0.7), 0.35);
   texteMur(g, { date: "Andy Wahloo", titre: "Le salon", technique: ["Pneus, caisses, natte, wax", "Cliquez : poufs, théière, néon"], paragraphes: ["Texte provisoire. Pour son café-bar Andy Wahloo, Hajjaj meuble avec ce qu'on jette : pneus devenus poufs, caisses de soda en tables, plaques de rue en plateaux. « Andy Wahloo » : « je n'ai rien », en darija."] }, 2.6, 2.0)
@@ -98,7 +98,7 @@ export function creerSalon(scene) {
     let on = 1;
     if (gresil > 0) on = Math.random() < 0.5 ? 0.25 : 1;
     if (coupure > 0) on = coupure > 0.9 ? 0 : Math.random() < 0.6 ? 0.1 : 1;
-    neon.material.opacity = 0.35 + 0.65 * on; lueur.intensity = 3 * on;
+    neon.material.opacity = (0.35 + 0.65 * on) * 0.6; lueur.intensity = 1.2 * on;
     // poufs : ressort amorti
     for (const p of poufs) { p.v += -p.e * 120 * dt; p.v *= Math.exp(-dt * 5); p.e += p.v * dt; p.p.scale.set(1 - p.e * 0.3, 1 + p.e, 1 - p.e * 0.3); }
     // théière qui sert

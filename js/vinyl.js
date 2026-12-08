@@ -74,9 +74,17 @@ function texturePochette(style, i) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
-// le disque de goat : un phénakistiscope à 13 images. Affiché en tournant par crans de 1/13 de tour,
-// il fait l'effet stroboscopique : les figures s'animent sur place (plus vite si on scratche, à l'envers si on recule).
-const IMAGES = 13, CRAN = (Math.PI * 2) / IMAGES;
+// les disques de goat : des phénakistiscopes. Affichés en tournant par crans de 1/N de tour (N = nombre
+// d'images), ils font l'effet stroboscopique : les figures s'animent sur place (plus vite si on scratche,
+// à l'envers si on recule). La platine est VIDE à l'arrivée : un disque n'y entre qu'une fois choisi.
+const DISQUES = {
+  gnawa: { src: "assets/objets/phenakistiscope.webp", n: 13 },
+  dub: { src: "assets/objets/disque-4.webp", n: 8 },
+  hiphop: { src: "assets/objets/disque-3.webp", n: 16 },
+  chaabi: { src: "assets/objets/disque-2.webp", n: 16 },
+  acid: { src: "assets/objets/disque-5.webp", n: 16 },
+};
+const cran = (st) => (Math.PI * 2) / (DISQUES[st] || DISQUES.gnawa).n;
 
 export function creerVinyle(scene, loader) {
   const V = VINYLE;
@@ -90,10 +98,14 @@ export function creerVinyle(scene, loader) {
   const socle = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.22, 0.08), noyer); socle.position.set(0.08, 0.02, 0.04); base.add(socle);
   const plateau = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 64), alu); plateau.rotation.x = Math.PI / 2; plateau.position.z = 0.1; base.add(plateau);
   const styles = Object.keys(STYLES);
-  const texPhena = loader.load("assets/objets/phenakistiscope.webp"); texPhena.colorSpace = THREE.SRGBColorSpace; texPhena.anisotropy = 8;
-  let styleCourant = "gnawa";
-  const disque = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 96), new THREE.MeshStandardMaterial({ map: texPhena, roughness: 0.75, metalness: 0, transparent: true }));
-  disque.position.z = Z_DISQUE; base.add(disque);
+  const tex = {};
+  const texDisque = (st) => {
+    if (!tex[st]) { const t = loader.load((DISQUES[st] || DISQUES.gnawa).src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; tex[st] = t; }
+    return tex[st];
+  };
+  let styleCourant = null, CRAN = cran("gnawa");
+  const disque = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 96), new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, transparent: true }));
+  disque.position.z = Z_DISQUE; disque.visible = false; base.add(disque);
   const axe = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.04, 12), alu); axe.rotation.x = Math.PI / 2; axe.position.z = Z_DISQUE + 0.02; base.add(axe);
   // boutons et voyant
   for (const [x, y] of [[-0.55, -0.5], [-0.42, -0.5]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 24), alu); b.rotation.x = Math.PI / 2; b.position.set(x, y, 0.09); base.add(b); }
@@ -145,12 +157,12 @@ export function creerVinyle(scene, loader) {
   const local = (ray) => { base.updateMatrixWorld(); inv.copy(base.matrixWorld).invert(); rl.copy(ray).applyMatrix4(inv); return rl.intersectPlane(plan, p); };
 
   it.saisir = (hit, ray) => {
-    initAudio().then((a) => { if (a.ctx.state === "suspended") a.ctx.resume(); if (!a.charge) { a.charge = true; mettreDisque(styleCourant); } });
+    initAudio().then((a) => { if (a.ctx.state === "suspended") a.ctx.resume(); if (!a.charge && styleCourant) { a.charge = true; mettreDisque(styleCourant); } });
     const part = hit.object.userData.part;
     if (part === "pochette") { if (!vol) choisir(hit.object); return true; }
     if (vol) return true;
     if (part === "bras") { prisBras = true; posee = false; return true; }
-    if (part === "disque" && local(ray)) {
+    if (part === "disque" && disque.visible && local(ray)) {
       prisDisque = true; angleMain = Math.atan2(p.y, p.x); angleDisqueSaisi = rot - angleMain; omegaMain = 0; tPrec = performance.now(); return true;
     }
     return false;
@@ -168,7 +180,7 @@ export function creerVinyle(scene, loader) {
   it.lacher = () => {
     if (prisBras) {
       prisBras = false;
-      posee = rayon(cibleBras) < R_DISQUE - 0.01;
+      posee = disque.visible && rayon(cibleBras) < R_DISQUE - 0.01;
       if (!posee) cibleBras = A_REPOS;
       else while (rayon(cibleBras) < 0.2) cibleBras += 0.01;     // pas sur l'étiquette : on recule sur le premier sillon libre
     }
@@ -181,12 +193,17 @@ export function creerVinyle(scene, loader) {
     const st = poch.userData.style;
     vol = { style: st, t: 0 };
     depart.set(poch.userData.x, poch.userData.y0 + 0.05, 0.08);
-    volant.material.map = texPhena; volant.material.needsUpdate = true;
+    volant.material.map = texDisque(st); volant.material.needsUpdate = true;
+    vol.cran = cran(st);
+    disque.visible = false;          // l'ancien disque repart (la platine se vide avant l'arrivée du nouveau)
     posee = false; cibleBras = A_REPOS;
     pochettes.forEach((m) => (m.userData.choisie = m === poch));
   }
   function atterrir() {
     styleCourant = vol.style; vol = null; volant.visible = false;
+    disque.material.map = texDisque(styleCourant); disque.material.needsUpdate = true; disque.visible = true;
+    CRAN = cran(styleCourant);
+    if (audio) audio.charge = true;
     mettreDisque(styleCourant);
     cibleBras = A_REPOS; while (rayon(cibleBras) > R_DISQUE - 0.05) cibleBras -= 0.01;
     posee = true;
@@ -206,7 +223,7 @@ export function creerVinyle(scene, loader) {
       const sortie = depart.clone(); sortie.y += a * 0.32;
       volant.position.copy(sortie).lerp(arrivee, b); volant.position.z += Math.sin(b * Math.PI) * 0.6;
       const e = THREE.MathUtils.lerp(0.3, 1, b); volant.scale.set(e, e, 1);
-      volant.rotation.z = Math.round(-t * 6 / CRAN) * CRAN;
+      volant.rotation.z = Math.round(-t * 6 / vol.cran) * vol.cran;
       if (vol.t >= 1) atterrir();
     }
     it.lampe.bonus = it.survol;
@@ -225,7 +242,7 @@ export function creerVinyle(scene, loader) {
       omega += (-OMEGA0 - omega) * (1 - Math.exp(-dt * 3.5));      // le moteur relance
       rot += omega * dt;
     }
-    disque.rotation.z = Math.round(rot / CRAN) * CRAN;      // stroboscope
+    disque.rotation.z = Math.round(rot / CRAN) * CRAN;      // stroboscope (crans propres au disque posé)
     // le son
     if (audio && audio.pret) {
       const vit = -omega / OMEGA0;

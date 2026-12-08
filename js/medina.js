@@ -6,7 +6,7 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { COULOIR, PAIRES, FIL, MOTO, SALON, VINYLE, ETAGERE, TITRES } from "./data.js";
+import { COULOIR, PAIRES, FIL, SALON, VINYLE, ETAGERE } from "./data.js";
 import { enduit, bandeau, paves, porte, fenetre, affiche, enseigne, creneaux, flaque } from "./medina-textures.js";
 import { textureHalo } from "./textures.js";
 import { motif } from "./cloth.js";
@@ -17,7 +17,7 @@ const entre = (a, b) => a + r() * (b - a);
 
 // zones occupées par les œuvres et les installations, par côté (on n'y met ni porte ni enseigne)
 function occupe(cote, z, marge) {
-  const st = [...PAIRES.flatMap((p) => [{ cote: -1, z: p.z }, { cote: 1, z: p.z }]), FIL, MOTO, SALON, VINYLE, ETAGERE];
+  const st = [...PAIRES.flatMap((p) => [{ cote: -1, z: p.z }, { cote: 1, z: p.z }]), FIL, SALON, VINYLE, ETAGERE];
   return st.some((s) => s.cote === cote && Math.abs(s.z - z) < marge);
 }
 
@@ -47,7 +47,7 @@ export function creerCouloir(scene, renderer) {
   ciel.position.set(0, 0, zc); g.add(ciel);
 
   /* ---------- clair de lune : une lumière froide, rasante, venue d'en haut à gauche ---------- */
-  const lune = new THREE.DirectionalLight(0x9fb4e6, 0.1); lune.position.set(4, 10, -6); lune.target.position.set(0, 0, 0); g.add(lune, lune.target);
+  const lune = new THREE.DirectionalLight(0x9fb4e6, 0.05); lune.position.set(4, 10, -6); lune.target.position.set(0, 0, 0); g.add(lune, lune.target);
 
   /* ---------- façades ---------- */
   const enduits = [enduit(0), enduit(1)];
@@ -101,7 +101,7 @@ export function creerCouloir(scene, renderer) {
 
   /* ---------- portes, fenêtres, affiches, enseignes ---------- */
   const halo = textureHalo(), texFlaque = flaque();
-  const matFlaque = new THREE.MeshBasicMaterial({ map: texFlaque, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const matFlaque = new THREE.MeshBasicMaterial({ map: texFlaque, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const surMur = (obj, cote, z, y, dz = 0.01) => { obj.position.set(cote * (W / 2 - dz), y, z); obj.rotation.y = -cote * Math.PI / 2; g.add(obj); return obj; };
   const lumieres = [];      // éléments qui scintillent
   let iP = 0, iF = 0, iA = 0, iE = 0, iAuv = 0;
@@ -120,7 +120,7 @@ export function creerCouloir(scene, renderer) {
           const barre = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.03, 0.03), new THREE.MeshStandardMaterial({ color: 0x3a2516 })); barre.position.set(0, -0.43, 0.87); auv.add(barre);
         } else {
           // applique (lanterne) avec sa flaque de lumière
-          const lant = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.16), new THREE.MeshBasicMaterial({ color: 0xffc070, toneMapped: false }));
+          const lant = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.16), new THREE.MeshBasicMaterial({ color: 0x8a6a40 }));
           lant.position.set(cote * (W / 2 - 0.2), 3.0, z + 0.95); g.add(lant);
           const chapeau = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.12, 4), new THREE.MeshStandardMaterial({ color: 0x2a2420 })); chapeau.position.set(lant.position.x, 3.19, lant.position.z); g.add(chapeau);
           const fl = surMur(new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), matFlaque), cote, z + 0.95, 2.6, 0.02);
@@ -137,7 +137,7 @@ export function creerCouloir(scene, renderer) {
       const hm = hauteurA(cote, z);
       if (hm > 5.6 && r() < 0.55) {
         const allumee = r() < 0.5;
-        surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), allumee ? new THREE.MeshBasicMaterial({ map: fenetre(true, iF++), color: 0x8a8a8a }) : new THREE.MeshStandardMaterial({ map: fenetre(false, iF++), roughness: 0.8 })), cote, z + entre(-1, 1), entre(4.3, Math.min(hm - 0.8, 5.6)), 0.012);
+        surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), allumee ? new THREE.MeshBasicMaterial({ map: fenetre(true, iF++), color: 0x4a4a4a }) : new THREE.MeshStandardMaterial({ map: fenetre(false, iF++), roughness: 0.8 })), cote, z + entre(-1, 1), entre(4.3, Math.min(hm - 0.8, 5.6)), 0.012);
       }
       // enseigne en drapeau
       if (!occupe(cote, z, 2.4) && r() < 0.35) {
@@ -149,36 +149,30 @@ export function creerCouloir(scene, renderer) {
     }
   }
 
-  /* ---------- fils électriques, guirlandes d'ampoules, linge ---------- */
-  const noirFil = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.6 });
-  const ampoules = [], couleursAmp = [0xffd59a, 0xffd59a, 0xffd59a, 0xff4060, 0x60ff90, 0x6aa0ff, 0xffe040];
-  for (let z = debut - 4; z > zFond + 4; z -= entre(6, 9)) {
-    // une guirlande qui traverse la ruelle en biais
-    const a = new THREE.Vector3(-W / 2 + 0.05, entre(4.6, 5.6), z), b = new THREE.Vector3(W / 2 - 0.05, entre(4.6, 5.6), z - entre(-2.5, 2.5));
-    const pts = catenaire(a, b, entre(0.5, 1.0), 40);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.007, 4), noirFil));
-    const n = Math.floor(a.distanceTo(b) / 0.42);
-    for (let i = 1; i < n; i++) { const p = new THREE.CatmullRomCurve3(pts).getPoint(i / n); p.y -= 0.05; ampoules.push({ p, c: couleursAmp[Math.floor(r() * couleursAmp.length)], ph: r() * 6 }); }
-    // l'éclat des ampoules sur les murs, aux deux bouts
-    for (const [pt, cote] of [[a, -1], [b, 1]]) { const fl = surMur(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), matFlaque), cote, pt.z, pt.y - 0.6, 0.02); lumieres.push({ o: fl, ph: r() * 6 }); }
-    // fils électriques en plus, le long des murs et en travers
-    if (r() < 0.7) { const c1 = new THREE.Vector3(-W / 2 + 0.05, entre(5.8, 6.6), z - 1), c2 = new THREE.Vector3(W / 2 - 0.05, entre(5.8, 6.6), z - entre(2, 5)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(catenaire(c1, c2, entre(0.3, 0.7))), 24, 0.006, 4), noirFil)); }
+  /* ---------- fils électriques : des faisceaux qui traversent la ruelle et courent le long des murs ---------- */
+  const noirFil = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.6 });
+  const fil = (pts, ep = 0.007) => g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.max(8, pts.length), ep, 4), noirFil));
+  for (let z = debut - 3; z > zFond + 3; z -= entre(4, 8)) {
+    // un faisceau de 2 à 4 fils, d'un mur à l'autre, flèches différentes
+    const n = 2 + Math.floor(r() * 3), ya = entre(4.4, 6.4), yb = entre(4.4, 6.4), dz = entre(-3, 3);
+    for (let k = 0; k < n; k++) {
+      const a2 = new THREE.Vector3(-W / 2 + 0.04, ya + k * 0.07, z + k * 0.05), b2 = new THREE.Vector3(W / 2 - 0.04, yb + k * 0.05, z + dz);
+      fil(catenaire(a2, b2, entre(0.25, 0.9), 24), entre(0.005, 0.01));
+    }
+    // un fil qui descend vers une porte ou un compteur
+    if (r() < 0.4) { const cote = r() < 0.5 ? -1 : 1, x = cote * (W / 2 - 0.03); fil([new THREE.Vector3(x, ya, z), new THREE.Vector3(x, ya - 0.6, z - 0.1), new THREE.Vector3(x, 2.9, z - 0.2)], 0.006); const boite = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.22), new THREE.MeshStandardMaterial({ color: 0x6b6b66, roughness: 0.7 })); boite.position.set(cote * (W / 2 - 0.03), 2.75, z - 0.2); g.add(boite); }
   }
-  for (const cote of [-1, 1]) { const a = new THREE.Vector3(cote * (W / 2 - 0.04), 4.9, debut), b = new THREE.Vector3(cote * (W / 2 - 0.04), 4.9, zFond); const pts = []; for (let z = debut; z > zFond; z -= 2.5) pts.push(...catenaire(new THREE.Vector3(a.x, 4.9, z), new THREE.Vector3(a.x, 4.9, z - 2.5), 0.12, 6).slice(0, -1)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length, 0.008, 4), noirFil)); }
-  const imAmp = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false }), ampoules.length);
-  const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  ampoules.forEach((A, i) => { m4.makeTranslation(A.p.x, A.p.y, A.p.z); imAmp.setMatrixAt(i, m4); imAmp.setColorAt(i, col.setHex(A.c).multiplyScalar(0.9)); });
-  g.add(imAmp);
-  const gp = new THREE.BufferGeometry(); gp.setAttribute("position", new THREE.Float32BufferAttribute(ampoules.flatMap((A) => [A.p.x, A.p.y, A.p.z]), 3));
-  gp.setAttribute("color", new THREE.Float32BufferAttribute(ampoules.flatMap((A) => col.setHex(A.c).toArray()), 3));
-  const lueurs = new THREE.Points(gp, new THREE.PointsMaterial({ map: halo, size: 0.55, vertexColors: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false }));
-  g.add(lueurs);
+  for (const cote of [-1, 1]) for (const hy of [4.9, 5.25]) {
+    const x = cote * (W / 2 - 0.04), pts = [];
+    for (let z = debut; z > zFond; z -= 2.5) pts.push(...catenaire(new THREE.Vector3(x, hy, z), new THREE.Vector3(x, hy, z - 2.5), 0.1 + r() * 0.08, 6).slice(0, -1));
+    fil(pts, 0.008);
+  }
 
   // linge qui sèche, très haut
   const linge = [];
   const matsLinge = ["wax", "kente", "natte", "rouge"].map((n) => { const t = motif(n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.6, 0.9); return t; });
   const UNIS = [0xe6007e, 0xffd400, 0x1d3fbb, 0xf4f2ee, 0x49b33a, 0xff7a00];
-  for (const zl of [-22, -56, -80, -104]) {
+  for (const zl of [-8, -38, -70, -94, -118]) {
     const a = new THREE.Vector3(-W / 2 + 0.05, 6.1, zl), b = new THREE.Vector3(W / 2 - 0.05, 6.3, zl - 1.5);
     const pts = catenaire(a, b, 0.35, 20), courbe = new THREE.CatmullRomCurve3(pts);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(courbe, 20, 0.005, 4), noirFil));
@@ -238,7 +232,7 @@ export function creerCouloir(scene, renderer) {
   const lumiereFond = new THREE.PointLight(0xffd6a0, 40, 26, 1.6); lumiereFond.position.set(0, 3, zFond - 3); g.add(lumiereFond);
   // deux lanternes de part et d'autre de la porte, et leur lumière peinte sur le mur
   for (const s of [-1, 1]) {
-    const lant = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.34, 0.2), new THREE.MeshBasicMaterial({ color: 0xffc070, toneMapped: false })); lant.position.set(s * (RA + 0.85), 3.3, zFond + 0.2); g.add(lant);
+    const lant = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.34, 0.2), new THREE.MeshBasicMaterial({ color: 0x8a6a40 })); lant.position.set(s * (RA + 0.85), 3.3, zFond + 0.2); g.add(lant);
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), matFlaque); fl.position.set(s * (RA + 0.85), 3.0, zFond + 0.03); g.add(fl);
   }
   const eclaire = new THREE.PointLight(0xffb060, 2.5, 9, 1.8); eclaire.position.set(0, 4.5, zFond + 2.5); g.add(eclaire);
@@ -248,7 +242,6 @@ export function creerCouloir(scene, renderer) {
     ciel.position.z = camZ;
     voile.material.uniforms.uTemps.value = t;
     voile.material.uniforms.uOuvert.value = THREE.MathUtils.smoothstep(zFond + 6 - camZ, 0, 5.5);
-    lueurs.material.opacity = 0.3 + 0.05 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
     // le linge bouge dans la brise (seulement celui qui est proche)
     for (const Lg of linge) {
       if (Math.abs(Lg.pl.position.z - camZ) > 30) continue;

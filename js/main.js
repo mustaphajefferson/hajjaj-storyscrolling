@@ -13,7 +13,6 @@ import { creerTitres } from "./titles.js";
 import { creerFil } from "./cloth.js";
 import { creerVinyle } from "./vinyl.js";
 import { creerEtagere } from "./shelf.js";
-import { creerMoto } from "./moto.js";
 import { creerSalon } from "./salon.js";
 import { creerFlottants } from "./floating.js";
 import { initLumieres, majLumieres } from "./lights.js";
@@ -47,8 +46,8 @@ const camera = new THREE.PerspectiveCamera(fovPour(innerWidth / innerHeight), in
 
 // lumière d'ambiance : très faible, bleutée ; + une « lanterne » chaude qui nous précède
 // (très faible : les murs restent noirs entre les œuvres, seuls les halos des lampes éclairent)
-scene.add(new THREE.HemisphereLight(0x6678b8, 0x2a1a0c, 0.1));
-const lanterne = new THREE.PointLight(0xffd9a8, 1.6, 10, 1.6);
+scene.add(new THREE.HemisphereLight(0x6678b8, 0x2a1a0c, 0.05));
+const lanterne = new THREE.PointLight(0xffd9a8, 0.9, 9, 1.6);
 scene.add(lanterne);
 initLumieres(scene);
 
@@ -67,7 +66,7 @@ const cam = creerCameraCtrl(camera);
 // les stations (œuvres, tissus, projecteur, platine, étagère) sont créées une fois les polices chargées
 let stations = [], cibles = [], flottants = { maj() {} };
 function creerStations() {
-  stations = [...creerOeuvres(scene, loader, renderer), creerFil(scene), creerMoto(scene),
+  stations = [...creerOeuvres(scene, loader, renderer), creerFil(scene),
     creerSalon(scene), creerVinyle(scene, loader), creerEtagere(scene, loader)];
   flottants = creerFlottants(scene, loader, mobile ? 18 : 30);
   cibles = stations.flatMap((s) => s.cibles);
