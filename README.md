@@ -15,3 +15,8 @@ Projet étudiant LISAA, site non officiel. On construit brique par brique, à pa
 - `assets/compo/` : `oiseaux.svg`, `feuille.svg`, `motif-rouge.svg` (tuile sans son fond rouge foncé ; l'original est dans `source-motif-rouge.svg`).
 - `assets/fonts/` : Reem Kufi (arabe et latin), en local.
 - Code : `index.html`, `css/style.css`, `js/main.js`, et GSAP dans `vendor/`.
+
+## Se pencher sur une œuvre (8 déc.)
+- Caméra au milieu du couloir : mur intérieur à gauche, mur extérieur à droite, œuvres sur les deux.
+- Clic sur une œuvre : l'anneau l'amène à côté, la caméra se tourne vers elle (90°) et « zoome » (perspective × ZOOM) ; la souris oriente toujours la vue. Clic à côté / Échap / molette = on recule.
+- Murs : couleur unie, segments coupés en haut/bas, joint de 0,3 px entre segments, pas de sol/plafond 3D (le fond de .fabric les remplace). Sinon Chrome efface des morceaux de mur de près.

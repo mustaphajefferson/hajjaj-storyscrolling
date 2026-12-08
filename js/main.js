@@ -127,7 +127,7 @@ function drawPots() {
 
 /* =========================================================
    3. LA GALERIE RONDE (d'après la vidéo de référence de goat)
-   Un couloir circulaire : mur extérieur avec les œuvres, mur intérieur, sol, plafond.
+   Un couloir circulaire : mur extérieur avec les œuvres, mur intérieur ; le fond fait sol et plafond.
    La caméra est fixe dans le couloir et regarde le mur des œuvres en biais ;
    c'est l'anneau entier qui tourne : on peut avancer sans fin, ça boucle.
    Tout est en CSS 3D (aucune librairie) : l'anneau ne bouge que par une rotation.
@@ -144,15 +144,15 @@ const SALLES = [   // placeholders de sections, à remplacer
 ];
 const PAR_SALLE = 4;                         // œuvres par salle
 const fabric = $("#fabric"), galerie = $("#galerie"), camera = $("#camera"), anneau = $("#anneau");
-const legTitre = $("#legTitre"), zoom = $("#zoom"), zoomOeuvre = $("#zoomOeuvre");
-const G = { P: 700, Ro: 2400, Ri: 1500, rc: 1850, H: 900, look: 16, pas: 0 };
+const legTitre = $("#legTitre");
+const G = { P: 700, Ro: 2400, Ri: 1500, rc: 1950, H: 900 };
 const items = [];   // { angle (deg), salle, el }
 
 function buildGalerie() {
   const fw = fabric.clientWidth, fh = fabric.clientHeight;
   // tailles en px du monde 3D, proportionnelles à l'écran
   const u = Math.max(fw, fh * 1.4) / 1300;
-  Object.assign(G, { P: fw * 0.5, Ro: 2400 * u, Ri: 1500 * u, rc: 1700 * u, H: fh * 1.1 });
+  Object.assign(G, { P: fw * 0.42, Ro: 2400 * u, Ri: 1500 * u, rc: 1950 * u, H: fh * 1.1 });  // caméra au milieu du couloir : on voit les deux murs
   galerie.style.setProperty("--P", G.P + "px");
   fabric.style.setProperty("--H", G.H + "px");
   anneau.innerHTML = ""; items.length = 0;
@@ -163,36 +163,46 @@ function buildGalerie() {
   };
   // murs en segments
   const NO = 48, NI = 32;   // peu de segments : assez pour la courbe, léger pour la carte graphique
-  const wo = 2 * Math.PI * G.Ro / NO + 2, wi = 2 * Math.PI * G.Ri / NI + 2;
-  for (let k = 0; k < NO; k++) pan("ext", wo, `rotateY(${(k / NO) * 360}deg) translateZ(${-G.Ro}px)`);
-  for (let k = 0; k < NI; k++) pan("int", wi, `rotateY(${(k / NI) * 360}deg) translateZ(${-G.Ri}px) rotateY(180deg)`);
-  // sol et plafond : deux disques
-  const D = 2 * G.Ro + 40;
-  pan("sol", D, `translateY(${G.H / 2}px) rotateX(90deg)`, `height:${D}px;top:${-D / 2}px`);
-  pan("plafond", D, `translateY(${-G.H / 2}px) rotateX(-90deg)`, `height:${D}px;top:${-D / 2}px`);
-  // les œuvres : chaque salle = un panneau-titre + PAR_SALLE œuvres
+  // Contournements de bugs d'affichage de Chrome (des morceaux de mur disparaissaient de près) :
+  // - les segments voisins ne se touchent pas (joint de JOINT px),
+  // - chaque segment est coupé en 2 (haut / bas),
+  // - couleur unie (voir style.css).
+  const JOINT = 0.3;
+  const wo = 2 * G.Ro * Math.tan(Math.PI / NO) - JOINT, wi = 2 * G.Ri * Math.tan(Math.PI / NI) - JOINT;
+  for (const r of ["haut", "bas"]) {
+    for (let k = 0; k < NO; k++) pan("ext " + r, wo, `rotateY(${(k / NO) * 360}deg) translateZ(${-G.Ro}px)`);
+    for (let k = 0; k < NI; k++) pan("int " + r, wi, `rotateY(${(k / NI) * 360}deg) translateZ(${-G.Ri}px) rotateY(180deg)`);
+  }
+  // pas de sol ni de plafond en 3D (les très grands plans faisaient des erreurs d'affichage de près) :
+  // le fond de .fabric (dégradé plafond → sol) les remplace, et c'est plus léger.
+  // les œuvres : chaque salle = un panneau-titre + PAR_SALLE œuvres sur le mur extérieur,
+  // et des œuvres plus petites sur le mur intérieur, décalées d'un demi-pas
   const total = SALLES.length * (PAR_SALLE + 1), step = 360 / total;
-  const ow = G.H * 0.32, oh = ow / 0.78;
-  let n = 0;
+  const ow = G.H * 0.3, oh = ow / 0.78, iw = ow * 0.7, ih = iw / 0.78;
+  let n = 0, num = 0;
+  const oeuvre = (a, S, si, mur) => {
+    const o = document.createElement("div"); o.className = "oeuvre";
+    const [w, h] = mur === "ext" ? [ow, oh] : [iw, ih];
+    const tr = mur === "ext" ? `rotateY(${a}deg) translateZ(${-G.Ro + 6}px)` : `rotateY(${a}deg) translateZ(${-G.Ri - 6}px) rotateY(180deg)`;
+    o.style.cssText = `width:${w}px;height:${h}px;left:${-w / 2}px;top:${-h * 0.58}px;background:${S.couleur};transform:${tr}`;
+    const nn = String(++num).padStart(2, "0");
+    o.innerHTML = `<div class="ph"><b>${nn}</b><small>Placeholder</small></div><div class="cartel"><b>Hassan Hajjaj</b>Œuvre ${nn} · ${S.titre}</div>`;
+    const it = { angle: a, salle: si, el: o, type: "oeuvre", mur, h };
+    o.addEventListener("click", (e) => { e.stopPropagation(); focus.it === it ? reculer() : approcher(it); });
+    frag.appendChild(o); items.push(it);
+  };
   SALLES.forEach((S, si) => {
-    // panneau de salle
     const a0 = -(n++) * step;
     const sal = document.createElement("div"); sal.className = "salle";
     sal.style.cssText = `width:${ow * 1.05}px;height:${oh * 0.9}px;left:${-ow * 0.525}px;top:${-oh * 0.5}px;transform:rotateY(${a0}deg) translateZ(${-G.Ro + 2}px)`;
     sal.innerHTML = `<b>${S.titre}</b><small>${S.sous}</small>`;
     frag.appendChild(sal);
     items.push({ angle: a0, salle: si, el: sal, type: "salle" });
+    oeuvre(a0 - step / 2, S, si, "int");
     for (let k = 0; k < PAR_SALLE; k++) {
       const a = -(n++) * step;
-      const niche = document.createElement("div"); niche.className = "niche";
-      niche.style.cssText = `width:${ow * 1.5}px;left:${-ow * 0.75}px;transform:rotateY(${a}deg) translateZ(${-G.Ro + 1}px)`;
-      const o = document.createElement("div"); o.className = "oeuvre";
-      o.style.cssText = `width:${ow}px;height:${oh}px;left:${-ow / 2}px;top:${-oh * 0.58}px;background:${S.couleur};transform:rotateY(${a}deg) translateZ(${-G.Ro + 6}px)`;
-      const num = String(si * PAR_SALLE + k + 1).padStart(2, "0");
-      o.innerHTML = `<div class="ph"><b>${num}</b><small>Placeholder</small></div><div class="cartel"><b>Hassan Hajjaj</b>Œuvre ${num} · ${S.titre}</div>`;
-      o.addEventListener("click", (e) => { e.stopPropagation(); ouvrir(o); });
-      frag.append(niche, o);
-      items.push({ angle: a, salle: si, el: o, type: "oeuvre" });
+      oeuvre(a, S, si, "ext");
+      oeuvre(a - step / 2, S, si, "int");
     }
   });
   anneau.appendChild(frag);
@@ -202,32 +212,45 @@ function buildGalerie() {
 /* se déplacer : molette / trackpad / tactile / flèches clavier / boutons. Infini : l'angle n'est jamais borné. */
 const walk = { pos: 0, cible: 0, v: 0 };
 const PX_PAR_DEG = 14;                         // sensibilité de la molette
-addEventListener("wheel", (e) => { if (!zoom.hidden) return; walk.cible += (e.deltaY + e.deltaX) / PX_PAR_DEG; }, { passive: true });
+addEventListener("wheel", (e) => { if (focus.it) reculer(); walk.cible += (e.deltaY + e.deltaX) / PX_PAR_DEG; }, { passive: true });
 let touchY = null;
 addEventListener("touchstart", (e) => { touchY = e.touches[0].clientY + e.touches[0].clientX; }, { passive: true });
-addEventListener("touchmove", (e) => { if (touchY == null) return; const v = e.touches[0].clientY + e.touches[0].clientX; walk.cible += (touchY - v) / 6; touchY = v; }, { passive: true });
-const allerA = (dir) => { const s = G.step; walk.cible = (Math.round(walk.cible / s) + dir) * s; };
-$("#prec").addEventListener("click", () => allerA(-1));
-$("#suiv").addEventListener("click", () => allerA(1));
+addEventListener("touchmove", (e) => { if (touchY == null) return; const v = e.touches[0].clientY + e.touches[0].clientX; if (focus.it) reculer(); walk.cible += (touchY - v) / 6; touchY = v; }, { passive: true });
+const allerA = (dir) => { if (focus.it) reculer(); const s = G.step; walk.cible = (Math.round(walk.cible / s) + dir) * s; };
+$("#prec").addEventListener("click", (e) => { e.stopPropagation(); allerA(-1); });
+$("#suiv").addEventListener("click", (e) => { e.stopPropagation(); allerA(1); });
 addEventListener("keydown", (e) => {
-  if (e.key === "Escape") fermer();
-  if (!zoom.hidden) return;
+  if (e.key === "Escape") reculer();
   if (e.key === "ArrowRight" || e.key === "ArrowDown") allerA(1);
   if (e.key === "ArrowLeft" || e.key === "ArrowUp") allerA(-1);
 });
-// au repos, on se cale doucement sur l'œuvre la plus proche
 let derniereMolette = 0;
 addEventListener("wheel", () => { derniereMolette = performance.now(); }, { passive: true });
 
-/* ouvrir une œuvre (plus tard : photo HD, mini-jeu, interaction…) */
-function ouvrir(o) {
-  zoomOeuvre.innerHTML = o.innerHTML; zoomOeuvre.style.background = o.style.background;
-  zoom.hidden = false;
-  gsap.fromTo(zoomOeuvre, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "expo.out" });
+/* se pencher sur une œuvre : l'anneau amène l'œuvre à côté de nous, la caméra se tourne
+   vers elle et s'avance ; la vue reste liée à la souris. Clic à côté / Échap / molette = on recule. */
+const focus = { it: null, k: 0, cote: 1, camX: 0 };
+const ZOOM = 2.4;   // téléobjectif quand on se penche
+function approcher(it) {
+  focus.it = it; fabric.classList.add("penche");
+  focus.cote = it.mur === "ext" ? 1 : -1;            // mur extérieur à droite, intérieur à gauche
+  // on reste à bonne distance du mur (de trop près, Chrome affiche mal les murs) et on « zoome » avec l'objectif :
+  // à k = 1, la perspective est ZOOM fois plus longue → l'œuvre remplit ~70 % de la hauteur
+  const dist = G.P * it.h / (fabric.clientHeight * 0.72 / ZOOM);
+  focus.camX = it.mur === "ext" ? G.Ro - dist : G.Ri + dist;
+  const w = -90 - it.angle;                            // angle de l'anneau qui met l'œuvre juste à côté
+  const cible = w + Math.round((walk.pos - w) / 360) * 360;
+  gsap.to(walk, { pos: cible, cible, duration: 1.4, ease: "power3.inOut", overwrite: true });   // l'anneau arrive en même temps que la caméra
+  gsap.to(focus, { k: 1, duration: 1.4, ease: "power3.inOut", overwrite: true });
 }
-function fermer() { if (zoom.hidden) return; gsap.to(zoomOeuvre, { scale: 0.8, opacity: 0, duration: 0.25, onComplete: () => (zoom.hidden = true) }); }
-zoom.addEventListener("click", fermer);
-$("#legEntrer").addEventListener("click", () => { const it = items.find((i) => i.type === "oeuvre" && i.salle === salleCourante); if (it) { walk.cible = -it.angle + Math.round((walk.cible + it.angle) / 360) * 360; } });
+function reculer() {
+  if (!focus.it) return;
+  gsap.killTweensOf(walk); fabric.classList.remove("penche");
+  focus.it = null;
+  gsap.to(focus, { k: 0, duration: 1.1, ease: "power3.inOut", overwrite: true });
+}
+fabric.addEventListener("click", (e) => { if (!e.target.closest(".oeuvre, button")) reculer(); });
+$("#legEntrer").addEventListener("click", (e) => { e.stopPropagation(); const it = items.find((i) => i.type === "oeuvre" && i.mur === "ext" && i.salle === salleCourante); if (it) approcher(it); });
 
 const mouse = { x: -9999, y: -9999 };
 addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
@@ -236,16 +259,22 @@ let salleCourante = -1, fondClock = 0;
 
 function updateGalerie(dt) {
   // aimantation douce sur l'œuvre la plus proche quand on ne scrolle plus
-  if (performance.now() - derniereMolette > 450 && Math.abs(walk.cible - walk.pos) < G.step * 0.6) {
+  if (!focus.it && focus.k < 0.01 && performance.now() - derniereMolette > 450 && Math.abs(walk.cible - walk.pos) < G.step * 0.6) {
     const snap = Math.round(walk.cible / G.step) * G.step;
     walk.cible += (snap - walk.cible) * Math.min(1, dt * 3);
   }
-  walk.pos += (walk.cible - walk.pos) * Math.min(1, dt * 5);
+  if (!gsap.isTweening(walk)) walk.pos += (walk.cible - walk.pos) * Math.min(1, dt * 5);
   const nx = mouse.x > 0 ? clamp(mouse.x / innerWidth - 0.5, -0.5, 0.5) : 0, ny = mouse.y > 0 ? clamp(mouse.y / innerHeight - 0.5, -0.5, 0.5) : 0;
   look.x += (nx - look.x) * 0.05; look.y += (ny - look.y) * 0.05;
   const bob = Math.sin(fondClock * 1.2) * 0.25 * motion;                 // très léger balancement de marche
   const marche = clamp(Math.abs(walk.cible - walk.pos) / 8, 0, 1);
-  camera.style.transform = `translateZ(${G.P}px) rotateX(${-look.y * 8 + bob * marche}deg) rotateY(${G.look + look.x * 14}deg) translateX(${-G.rc}px)`;
+  const k = focus.k, camX = G.rc + ((focus.it ? focus.camX : focus.lastX || G.rc) - G.rc) * k;
+  if (focus.it) focus.lastX = focus.camX;
+  const yaw = focus.cote * 90 * k + look.x * (14 - k * 8);           // on se tourne vers l'œuvre ; la souris oriente toujours la vue
+  const pitch = -look.y * (8 - k * 3) + bob * marche;
+  const P = G.P * (1 + (ZOOM - 1) * k);
+  if (P !== G.Pvue) { galerie.style.perspective = P + "px"; G.Pvue = P; }
+  camera.style.transform = `translateZ(${P}px) rotateX(${pitch}deg) rotateY(${yaw}deg) translateX(${-camX}px)`;
   anneau.style.transform = `rotateY(${walk.pos}deg)`;
   // légende : la salle de l'œuvre la plus proche du centre de l'écran (vérifié 5 fois par seconde)
   legT += dt;
