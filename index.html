@@ -8,8 +8,8 @@
   <title>Hassan Hajjaj · My Rock Stars — Musée de la musique</title>
   <link rel="preload" href="assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=28">
-  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=28", "cannon-es": "./vendor/cannon-es.min.js?v=28" } }</script>
+  <link rel="stylesheet" href="css/style.css?v=29">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=29", "cannon-es": "./vendor/cannon-es.min.js?v=29" } }</script>
 </head>
 <body class="chargement">
   <!-- la scène 3D -->
@@ -25,6 +25,8 @@
   </header>
   <p class="aide" id="aide">Faites défiler pour entrer</p>
   <button class="son" type="button" aria-label="Son (bientôt)"><i></i><i></i><i></i><i></i></button>
+  <!-- PROVISOIRE : accès à la page cassettes (choix de la musique) -->
+  <a class="cassette-lien" href="cassettes.html" aria-label="Choisir la musique (cassettes)" title="Cassettes"><svg viewBox="0 0 28 18" width="28" height="18" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="1" width="26" height="16" rx="2"/><circle cx="9" cy="8" r="2.6"/><circle cx="19" cy="8" r="2.6"/><path d="M7 17l2-4h10l2 4"/></svg></a>
 
   <!-- quand on s'est approché : le texte est écrit sur le mur ; ici, juste le bouton pour reculer -->
   <section class="fiche" id="fiche" aria-hidden="true">
@@ -43,7 +45,7 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="chargeur" id="chargeur"><span id="pct">0</span></div>
 
-  <script src="vendor/gsap.min.js?v=28"></script>
-  <script type="module" src="js/main.js?v=28"></script>
+  <script src="vendor/gsap.min.js?v=29"></script>
+  <script type="module" src="js/main.js?v=29"></script>
 </body>
 </html>

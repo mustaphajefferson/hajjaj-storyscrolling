@@ -93,3 +93,7 @@ body:not(.chargement) .chargeur { opacity: 0; visibility: hidden; }
 .aide { bottom: 36px; }
 body.focus .progression { opacity: 0; }
 @media (max-width: 760px) { .progression { gap: 3px; } .progression i { width: 4px; height: 4px; } }
+
+/* PROVISOIRE : lien vers la page cassettes */
+.cassette-lien { position: fixed; left: 40px; bottom: 26px; z-index: 5; color: var(--texte); opacity: .55; transition: opacity .3s, transform .3s; }
+.cassette-lien:hover { opacity: 1; transform: translateY(-2px); }

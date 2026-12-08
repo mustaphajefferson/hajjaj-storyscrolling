@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:,">
+  <title>Cassettes · Hassan Hajjaj · My Rock Stars</title>
+  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/cassettes.css?v=1">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=28" } }</script>
+</head>
+<body>
+  <canvas id="gl" aria-label="Colonne de cassettes en 3D : faites défiler, survolez, cliquez pour écouter"></canvas>
+  <canvas id="hud" aria-hidden="true"></canvas>
+
+  <a class="k-logo" href="index.html" aria-label="Retour au couloir">HAJJAJ</a>
+  <p class="k-haut">Choisissez une cassette. <a href="index.html">Retour au couloir</a></p>
+  <p class="k-bas">Hassan Hajjaj photographie en musique.<br>Chaque cassette est une boucle provisoire,<br>en attendant la création sonore d'Acid Arab.</p>
+  <button class="k-menu" type="button" aria-label="Menu">····</button>
+  <p class="k-lecture" id="lecture" aria-live="polite"></p>
+
+  <script type="module" src="js/cassettes.js?v=1"></script>
+</body>
+</html>
