@@ -38,6 +38,7 @@ function carte(i) {
 export function creerCartes(scene) {
   const S = CARTES;
   const { g, it } = station(scene, S, { type: "cartes", titre: "Cartes postales", sous: "Larache · Londres · cliquez pour lire", hauteurVue: 2.3, cible: [0, 1.85, 0.2], lampe: [[0, 4.9, 1.8], [0, 1.95, 0.05]], force: 0.42 });
+  it.noter([[-0.95, 2.3, 0.1, "Larache : un port de pêche sur l'Atlantique, au nord du Maroc"], [0.9, 1.6, 0.1, "Londres, 1973 : il a 12 ans et ne parle pas anglais"], [-1.1, 1.05, 0.05, "Timbres marocains et britanniques"]]);
   const cartes = [];
   const pos = [[-0.95, 2.3, 0.08], [-0.25, 2.45, -0.05], [0.5, 2.3, 0.06], [-0.6, 1.62, -0.04], [0.15, 1.7, 0.03], [0.9, 1.6, -0.07], [-1.15, 1.0, 0.05]];
   const geo = new THREE.PlaneGeometry(0.6, 0.4);
@@ -68,6 +69,7 @@ export function creerCartes(scene) {
 export function creerValise(scene) {
   const S = VALISE;
   const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.6, plonge: 0.35, cible: [0, 0.75, 0.6], lampe: [[0, 3.4, 2.2], [0, 0.6, 0.6]], force: 0.6 });
+  it.noter([[0.45, 0.32, 0.95, "Malle en bois cerclée de fer : le bagage des familles qui émigrent"], [-0.2, 0.62, 0.66, "Du wax plié : les tissus du pays, emportés"], [0.25, 0.66, 0.55, "Une photo de famille"], [-0.25, 1.0, 0.36, "Étiquettes : Larache, le ferry de Tanger, Londres"]]);
   const cuir = toile(512, 256, (c, W, H) => { c.fillStyle = "#7a3b1c"; c.fillRect(0, 0, W, H); usure(c, W, H, 300, 0.12); c.fillStyle = "#4a2410"; c.fillRect(0, H * 0.45, W, 14); });
   const mc = new THREE.MeshStandardMaterial({ map: cuir, roughness: 0.6 });
   const W = 0.9, D = 0.55, Hb = 0.2, ep = 0.02;
@@ -94,7 +96,7 @@ export function creerValise(scene) {
   const doublure = motif("kente"); doublure.wrapS = doublure.wrapT = THREE.RepeatWrapping;
   const plaque = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), [mc, mc, new THREE.MeshStandardMaterial({ map: etiq, roughness: 0.6 }), new THREE.MeshStandardMaterial({ map: doublure, roughness: 0.9 }), mc, mc]), "valise");
   plaque.position.set(0, 0.03, D / 2); couv.add(plaque);
-  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["1973 : la famille quitte Larache pour Londres, avec ce qu'elle peut emporter.", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 1.5);
+  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["1973 : la famille quitte Larache pour Londres, avec ce qu'elle peut emporter.", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 0.55);
   let ferme = 0, cible = 0;
   it.saisir = () => { cible = cible ? 0 : 1; if (cible) setTimeout(() => { note(80, { duree: 0.2, gain: 0.3 }); souffle(0.08, { freq: 800, gain: 0.2 }); }, 650); return true; };
   it.maj = (dt, t, camZ) => {
@@ -119,6 +121,7 @@ function faceBaffle(i) {
 export function creerSono(scene) {
   const S = SONO;
   const { g, it } = station(scene, S, { type: "sono", titre: "Sound system", sous: "Londres · cliquez pour lancer le dub", hauteurVue: 2.9, cible: [0, 1.4, 0.5], force: 0.6 });
+  it.noter([[0, 1.95, 0.64, "Un « set » : des caisses de basses empilées, à la jamaïcaine"], [-0.5, 0.45, 0.66, "Les basses du dub : on les sent dans le ventre"]]);
   const noir = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.7 });
   const cone = new THREE.MeshStandardMaterial({ color: 0x262626, roughness: 0.8 });
   const pile = [[-0.5, 0, 0.9, 0.9, 0], [0.5, 0, 0.9, 0.9, 1], [-0.45, 0.9, 0.8, 0.7, 2], [0.45, 0.9, 0.8, 0.7, 3], [0, 1.6, 1.4, 0.55, 0]];

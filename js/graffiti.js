@@ -55,6 +55,7 @@ export function creerGraffiti(scene) {
   const ctx = tex.userData.ctx;
   const mur = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92 })), "mur");
   mur.position.set(0, 0.25 + LH / 2, 0.02); g.add(mur);
+  it.noter([[-0.6, 0.18, 0.5, "Bombes aérosol : l'outil des graffeurs du hip-hop"]]);
   // les bombes, debout par terre devant le mur
   const geoB = new THREE.CylinderGeometry(0.033, 0.033, 0.2, 18);
   const tete = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.03, 10), new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.4 }));

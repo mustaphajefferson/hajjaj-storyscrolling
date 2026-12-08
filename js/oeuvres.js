@@ -1,7 +1,7 @@
 /* « Toutes les œuvres » : les tirages pincés sur un fil à linge. La molette (ou le doigt) fait glisser
    le fil de gauche à droite ; les tirages se balancent selon la vitesse. Clic = le tirage en grand,
    avec son texte. Pour ceux qui veulent juste voir les photos. Tout en transform (une seule boucle). */
-import { OEUVRES } from "./data.js?v=35";
+import { OEUVRES } from "./data.js?v=36";
 
 const piste = document.querySelector(".o-piste");
 const items = OEUVRES.map((o, i) => {
@@ -49,3 +49,6 @@ function ouvrir(o) {
 }
 function fermer() { zoom.classList.remove("ouvert"); zoom.setAttribute("aria-hidden", "true"); }
 zoom.addEventListener("click", fermer);
+
+// retour vers la ruelle : fondu au noir, et on y entre directement (#ruelle, sans l'accueil)
+document.querySelector(".o-retour").addEventListener("click", (e) => { e.preventDefault(); const h = e.currentTarget.href; document.body.classList.add("sortie"); setTimeout(() => (location.href = h), 520); });

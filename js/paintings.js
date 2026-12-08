@@ -87,11 +87,12 @@ export function texteMur(g, { date, titre, technique, paragraphes }, largeurElem
   const blocs = [];
   if (!TEXTE_MUR) return blocs;
   const gauche = textureBloc([
-    { texte: date, taille: 34, couleur: "#a9a398", apres: 30 },
-    { texte: titre, police: "Alfa Slab One", taille: 70, interligne: 1.15, couleur: "#e9e3d7", majuscules: true, apres: 34 },
-    ...technique.map((t) => ({ texte: t, taille: 34, couleur: "#a9a398", interligne: 1.4 })),
+    { texte: date, taille: 40, poids: 600, couleur: "#bdb6aa", apres: 30 },
+    { texte: titre, police: "Alfa Slab One", taille: 84, interligne: 1.12, couleur: "#f1ebdf", majuscules: true, apres: 34 },
+    ...technique.map((t) => ({ texte: t, taille: 40, poids: 500, couleur: "#bdb6aa", interligne: 1.4 })),
   ], 760);
-  const droite = textureBloc(paragraphes.map((p, i) => ({ texte: p, taille: 34, couleur: "#c7c1b5", interligne: 1.6, apres: 26, lettrine: i === 0 })), 820);
+  // gros corps de texte (on le lit de loin, quand on s'est approché) : moins de mots par ligne
+  const droite = textureBloc(paragraphes.map((p, i) => ({ texte: p, taille: 50, poids: 500, couleur: "#ddd7cb", interligne: 1.5, apres: 30, lettrine: i === 0 })), 820);
   const LG = 1.35, LD = 1.45;
   for (const [tex, larg, sens] of [[gauche, LG, -1], [droite, LD, 1]]) {
     const h = larg / tex.ratio;
@@ -100,7 +101,7 @@ export function texteMur(g, { date, titre, technique, paragraphes }, largeurElem
       vertexShader: vertEcrit, fragmentShader: fragEcrit, transparent: true, depthWrite: false, toneMapped: false }));
     m.visible = false;
     // en haut aligné avec le haut de l'élément, comme une mise en page de livre
-    m.position.set(sens * (largeurElement / 2 + 0.38 + larg / 2), centreY + HAUT * 0.42 - h / 2, 0.012);
+    m.position.set(sens * (largeurElement / 2 + 0.28 + larg / 2), centreY + HAUT * 0.42 - h / 2, 0.012);
     g.add(m); blocs.push(m);
   }
   return blocs;

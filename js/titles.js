@@ -11,7 +11,7 @@ const LARGEUR = 6.3;      // m (le couloir fait 7 m)
 const Y = 2.0;           // centre du titre, à peine au-dessus des yeux
 const TRANCHES = 7, PAS = 0.022;
 
-function textureTitre(T) {
+export function textureTitre(T) {
   const W = 2400, H = 1250;
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const ctx = c.getContext("2d");
@@ -33,13 +33,13 @@ function textureTitre(T) {
   return { tex, ratio: W / H };
 }
 
-const vert = /* glsl */`
+export const vertTitre = /* glsl */`
   varying vec2 vUv;
   #include <fog_pars_vertex>
   void main() { vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
   }`;
-const frag = /* glsl */`
+export const fragTitre = /* glsl */`
   uniform sampler2D map; uniform float uApp, uDisp, uTemps, uSombre, uGraine, uGras; uniform vec2 uSouris;
   varying vec2 vUv;
   #include <fog_pars_fragment>
@@ -49,10 +49,10 @@ const frag = /* glsl */`
   float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * n(p); p *= 2.07; a *= 0.5; } return v; }
   void main() {
     float a = texture2D(map, vUv).a;
-    // survol : les lettres s'épaississent (on « grossit » le tracé autour de la souris), comme un passage en gras
-    float gr = uGras * (1.0 - smoothstep(0.08, 0.42, length((vUv - uSouris) * vec2(1.9, 1.0))));
+    // survol : tout le titre passe en gras, légèrement (le tracé s'épaissit d'un cheveu)
+    float gr = uGras;
     if (gr > 0.01) {
-      float r = gr * 0.0065;
+      float r = gr * 0.0022;
       for (int k = 0; k < 8; k++) { float ang = float(k) * 0.785; a = max(a, texture2D(map, vUv + vec2(cos(ang), sin(ang) * 1.9) * r).a); }
       a = max(a, texture2D(map, vUv + vec2(r * 0.5, 0.0)).a);
     }
@@ -97,7 +97,7 @@ export async function creerTitres(scene) {
     const mats = [];
     for (let k = TRANCHES - 1; k >= 0; k--) {
       const mat = new THREE.ShaderMaterial({
-        vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
+        vertexShader: vertTitre, fragmentShader: fragTitre, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
           map: { value: tex }, uApp: { value: 0 }, uDisp: { value: 0 }, uTemps: { value: 0 },
           uSombre: { value: k === 0 ? 1.0 : 0.5 - k * 0.04 }, uGraine: { value: i * 13.7 }, uGras: { value: 0 }, uSouris: { value: new THREE.Vector2(0.5, 0.5) },

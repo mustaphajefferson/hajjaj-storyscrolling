@@ -56,6 +56,7 @@ export function creerBoombox(scene, ouvrirMusique) {
     "Le poste qu'on porte sur l'épaule : la musique de la rue, du hip-hop au reggae. Les compilations s'échangeaient sur cassette.",
     "Hajjaj photographie toujours en musique : « Je mets un morceau et je photographie en rythme. »",
     "Cliquez sur le poste pour ouvrir ses cassettes et choisir la musique de la visite." ] }, 1.0, 1.2);
+  it.noter([[0, 0.9, 0.55, "Le ghetto-blaster : le son nomade du hip-hop des années 80"], [0.5, 0.7, 0.72, "Cassettes : les mixtapes qu'on s'échangeait"], [-0.4, 0.3, 0.74, "Une caisse de soda, son tabouret préféré"]]);
   const rouge = new THREE.MeshStandardMaterial({ color: 0xc8202a, roughness: 0.55 });
   // caisse rouge debout (ajourée)
   const caisse = new THREE.Group(); caisse.position.set(0, 0, 0.45); g.add(caisse);

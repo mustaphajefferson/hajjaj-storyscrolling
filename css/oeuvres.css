@@ -2,7 +2,7 @@
 @font-face { font-family: "Alfa Slab One"; src: url("../assets/fonts/alfa-slab-one-latin.woff2") format("woff2"); font-display: swap; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
-body { background: radial-gradient(ellipse at 50% 30%, #1d1a22 0%, #0c0b10 70%); color: #efe7d6; font-family: "Manrope", system-ui, sans-serif; }
+body { animation: o-entree .8s ease-out both; background: radial-gradient(ellipse at 50% 30%, #1d1a22 0%, #0c0b10 70%); color: #efe7d6; font-family: "Manrope", system-ui, sans-serif; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .o-haut { position: fixed; left: 0; right: 0; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; padding: 30px 40px; }
 .o-haut h1 { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: clamp(26px, 3vw, 46px); text-transform: uppercase; line-height: 1; }
@@ -33,3 +33,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .o-zoom figcaption p + p { margin-top: 12px; }
 .o-fermer { display: block; margin-top: 24px; font-size: 12px; opacity: .6; }
 @media (max-width: 760px) { .o-haut { padding: 20px; } .o-retour span { display: none; } .o-piste { gap: 40px; } .o-papier img { height: 46vh; } .o-zoom figure { flex-direction: column; gap: 18px; } .o-zoom img { max-width: 90vw; height: auto; max-height: 56vh; } }
+
+@keyframes o-entree { from { opacity: 0; } }
+body.sortie { opacity: 0; transition: opacity .5s; }

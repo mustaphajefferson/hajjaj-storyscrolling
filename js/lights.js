@@ -45,6 +45,6 @@ export function majLumieres(camZ, dt) {
     if (!l) { s.intensity = 0; continue; }
     s.userData.f = Math.min(1, (s.userData.f || 0) + dt * 0.8);
     s.position.copy(l.wp); s.target.position.copy(l.wc); s.angle = l.angle;
-    s.intensity = 70 * l.force * l.lumiere * (1 + l.bonus * 0.25) * s.userData.f * s.userData.f;
+    s.intensity = 52 * l.force * l.lumiere * (1 + l.bonus * 0.25) * s.userData.f * s.userData.f;
   }
 }

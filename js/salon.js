@@ -46,6 +46,7 @@ export function creerSalon(scene) {
   });
   // table basse = caisse de soda rouge renversée + plateau
   const rouge = new THREE.MeshStandardMaterial({ color: 0xd2232a, roughness: 0.5 });
+  it.notes = [[0, 2.05, 0.05, "Néon « عندي والو » : « je n'ai rien », le nom de sa marque"], [0.05, 0.5, 0.95, "Théière en métal et verres : le thé à la menthe"], [-0.9, 0.46, 0.35, "Banquette en wax : le salon marocain, version pop"]].map(([x, y, z, t]) => ({ p: new THREE.Vector3(x, y, z), u: x < 0 ? 0.3 : 0.7, t }));
   const caisse = new THREE.Group(); caisse.position.set(0.05, 0, 0.95); g.add(caisse);
   for (const [w, h, d, x, y, z] of [[0.62, 0.03, 0.44, 0, 0.36, 0], [0.03, 0.36, 0.44, -0.3, 0.18, 0], [0.03, 0.36, 0.44, 0.3, 0.18, 0], [0.62, 0.36, 0.03, 0, 0.18, -0.205], [0.62, 0.36, 0.03, 0, 0.18, 0.205], [0.62, 0.03, 0.03, 0, 0.1, 0.21]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rouge); b.position.set(x, y, z); caisse.add(b); }
   const argent = new THREE.MeshStandardMaterial({ color: 0xd6d6d6, metalness: 1, roughness: 0.2 });

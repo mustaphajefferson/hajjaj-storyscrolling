@@ -51,6 +51,7 @@ export function station(scene, S, { type, titre, sous, hauteurVue = 3, interacti
   it.lampe = ajouterLampe(g, new THREE.Vector3(...lp), new THREE.Vector3(...lc), force, angle);
   it.saisir = () => false; it.glisser = () => {}; it.lacher = () => {};
   it.texte = (txt, largeur, centreY = 1.9) => { it.textes = texteMur(g, txt, largeur, centreY); };
+  it.noter = (L) => { it.notes = L.map(([x, y, z, t]) => ({ p: new THREE.Vector3(x, y, z), u: x < 0 ? 0.3 : 0.7, t })); };
   it.base = (dt) => { ecrireTextes(it, dt); it.lampe.bonus = it.survol; };
   return { g, it };
 }

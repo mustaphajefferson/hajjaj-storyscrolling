@@ -227,7 +227,7 @@ const fiche = $("#fiche"), eclat = document.querySelector(".eclat");
 let scrollGarde = 0;
 /* ---------- annotations : quand on regarde une photo de près, des points sur ses détails ---------- */
 const calqueNotes = document.createElement("div"); calqueNotes.className = "notes"; calqueNotes.setAttribute("aria-hidden", "true"); document.body.appendChild(calqueNotes);
-let notesDe = null; const pNote = new THREE.Vector3();
+let notesDe = null, notesT = 0; const pNote = new THREE.Vector3();
 function majNotes() {
   const f = etat === ETAT.VIEWING ? cam.etat.focus : null;
   const montre = f?.notes?.length && cam.etat.k > 0.97 && cam.etat.zoom < 0.05;
@@ -236,7 +236,10 @@ function majNotes() {
     (f?.notes || []).forEach((n, i) => { const d = document.createElement("div"); d.className = "note " + (n.u < 0.5 ? "g" : "d"); d.style.setProperty("--i", i); d.innerHTML = `<i></i><span>${n.t}</span>`; calqueNotes.appendChild(d); n.el = d; });
   }
   calqueNotes.classList.toggle("visible", !!montre);
-  if (!montre) return;
+  // à l'arrivée, toutes les explications ; puis il ne reste que les points (survol = l'explication)
+  if (!montre) { notesT = 0; calqueNotes.classList.remove("repos"); return; }
+  if (!notesT) notesT = performance.now();
+  calqueNotes.classList.toggle("repos", performance.now() - notesT > 4500 + f.notes.length * 250);
   for (const n of f.notes) {
     pNote.copy(n.p); f.groupe.localToWorld(pNote); pNote.project(camera);
     n.el.style.transform = `translate(${((pNote.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-pNote.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px)`;
@@ -371,7 +374,7 @@ function boucle() {
     await accueil.parti;
     enPause = false; audio();
     document.body.classList.remove("accueil-actif", "verrou");
-    await new Promise((r) => setTimeout(r, 700));         // les rangées commencent à s'écarter
+    await new Promise((r) => setTimeout(r, 1300));        // la lumière baisse, puis les rangées s'écartent
   }
   setEtat(ETAT.INTRO);
   document.body.classList.remove("chargement");
@@ -408,7 +411,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=35"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=36"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner
@@ -423,6 +426,8 @@ function fermerMusique() {
 document.querySelector(".cassette-lien")?.addEventListener("click", (e) => { e.preventDefault(); ouvrirMusique(e.clientX, e.clientY); });
 if (location.hash === "#musique") charge.then(() => setTimeout(() => ouvrirMusique(), 900));
 
+// vers « Toutes les œuvres » : fondu au noir avant de changer de page
+document.querySelector(".toutes")?.addEventListener("click", (e) => { e.preventDefault(); const h = e.currentTarget.href; document.body.classList.add("sortie"); setTimeout(() => (location.href = h), 560); });
 // le son : on peut le couper à tout moment, partout (couloir et « Ma musique »)
 document.querySelector(".son").addEventListener("click", (e) => {
   const b = e.currentTarget, m = !estMuet(); couperSon(m);
