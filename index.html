@@ -6,27 +6,33 @@
   <title>Hassan Hajjaj — My Rock Stars</title>
   <meta name="description" content="Hassan Hajjaj, My Rock Stars. Musée de la musique, Philharmonie de Paris, 22 sept. 2026 – 25 avr. 2027.">
   <meta http-equiv="Cache-Control" content="no-cache">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body class="is-loading">
 
-  <!-- LE FOND : les disques de goat, chaque anneau tourne dans son sens -->
+  <!-- LA COMPO DE GOAT : rouge, motif rouge qui glisse, feuilles aux coins, deux oiseaux, titre -->
   <div class="fabric" id="fabric">
-    <canvas id="disques"></canvas>
-    <!-- LE TABLEAU : le cadre de goat au milieu, le motif rouge qui défile dedans, la photo au centre -->
-    <div class="scene" id="scene">
-      <div class="tableau" id="tableau">
-        <div class="tableau-motif"><div class="motif-plan" id="motifPlan"></div></div>
-        <img class="tableau-cadre" src="assets/cadre/cadre.svg" alt="">
-        <img class="tableau-photo" id="photo" src="assets/photos/acrobate.webp" alt="">
+    <div class="motif-plan" id="motifPlan"></div>
+    <div class="coin tl"><img class="feuille" src="assets/compo/feuille.svg" alt=""></div>
+    <div class="coin tr"><img class="feuille" src="assets/compo/feuille.svg" alt=""></div>
+    <div class="coin bl"><img class="feuille" src="assets/compo/feuille.svg" alt=""></div>
+    <div class="coin br"><img class="feuille" src="assets/compo/feuille.svg" alt=""></div>
+    <div class="centre">
+      <div class="oiseaux" id="oiseaux">
+        <div class="oiseau g"><img src="assets/compo/oiseaux.svg" alt=""></div>
+        <div class="oiseau d"><img src="assets/compo/oiseaux.svg" alt=""></div>
       </div>
+      <h1 class="titre">
+        <span class="titre-ar" lang="ar" dir="rtl"><span class="ar-ombre" aria-hidden="true">نجوم الروك ديالي</span><span class="ar-or">نجوم الروك ديالي</span><span class="ar-reflet" aria-hidden="true">نجوم الروك ديالي</span></span>
+        <span class="titre-fr"><span class="orn">۞</span> Hassan Hajjaj <span class="sep">·</span> My Rock Stars <span class="orn">۞</span></span>
+      </h1>
     </div>
   </div>
 
   <!-- LE CADRE D'ÉTAGÈRES : des cases tout autour de l'écran, un objet par case -->
   <div class="shelf" id="shelf" aria-hidden="true"></div>
 
-<script src="vendor/gsap.min.js?v=12"></script>
-<script src="js/main.js?v=12"></script>
+<script src="vendor/gsap.min.js?v=15"></script>
+<script src="js/main.js?v=15"></script>
 </body>
 </html>
