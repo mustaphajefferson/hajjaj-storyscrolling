@@ -69,7 +69,7 @@ export function creerEtagere(scene, loader) {
   it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.55, 0); g.add(it.cible);
   it.cibles = [im, ...meuble.children];
   meuble.children.forEach((c) => (c.userData.station = it));
-  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 4.4, 1.7), new THREE.Vector3(0, 1.3, 0), 1);
+  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.2, 1.7), new THREE.Vector3(0, 1.9, 0), 1);
   texteMur(g, { date: "Bechar El Kheir", titre: "Épicerie", technique: ["Attrapez un pot, lancez-le,", "ou tapez dedans", "Visuel provisoire"], paragraphes: ["Texte provisoire. Canettes, conserves, boîtes de thé : les objets du quotidien marocain deviennent les cadres de ses portraits, répétés comme une étagère de souk."] }, LARG, 1.35)
     .forEach((m) => { m.position.y -= 0.35; (it.textes ||= []).push(m); });
 

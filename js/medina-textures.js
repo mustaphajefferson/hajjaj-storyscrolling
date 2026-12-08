@@ -246,3 +246,69 @@ export function flaque() {
   ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
   return tex(c, true, false);
 }
+
+/* ---------- la grande porte du bab : deux vantaux en bois cloutés, peints puis usés ----------
+   Couvre toute l'ouverture de l'arc (u : gauche → droite, v : bas → haut). 1024 × 1480. */
+export function grandePorte() {
+  graine = 777;
+  const W = 1024, H = 1480, [c, ctx] = toile(W, H), [cH, h] = toile(W, H);
+  h.fillStyle = "#808080"; h.fillRect(0, 0, W, H);
+  // planches verticales : bois de cèdre sous une peinture vert-bleu écaillée
+  const NP = 12, LP = W / NP;
+  for (let i = 0; i < NP; i++) {
+    const x = i * LP, t = 0.85 + r() * 0.3;
+    ctx.fillStyle = `rgb(${Math.round(58 * t)},${Math.round(36 * t)},${Math.round(22 * t)})`; ctx.fillRect(x, 0, LP, H);
+    for (let k = 0; k < 40; k++) { ctx.strokeStyle = `rgba(20,10,4,${0.15 + r() * 0.25})`; ctx.lineWidth = 1 + r() * 2; const xx = x + r() * LP; ctx.beginPath(); ctx.moveTo(xx, 0); ctx.bezierCurveTo(xx + (r() - 0.5) * 12, H * 0.3, xx + (r() - 0.5) * 12, H * 0.7, xx + (r() - 0.5) * 8, H); ctx.stroke(); }
+    h.fillStyle = "#3a3a3a"; h.fillRect(x - 2, 0, 4, H);
+    ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(x - 2, 0, 4, H);
+  }
+  // peinture : couche vert-bleu qui s'en va par plaques (surtout en bas, là où on touche et où l'eau remonte)
+  const [cP, p] = toile(W, H);
+  p.fillStyle = "#1d4a47"; p.fillRect(0, 0, W, H);
+  taches(p, W, H, 60, 40, 160, "rgba(40,96,90,A)", 0.2, 0.5);
+  taches(p, W, H, 40, 30, 120, "rgba(10,30,30,A)", 0.2, 0.5);
+  p.globalCompositeOperation = "destination-out";
+  for (let k = 0; k < 260; k++) {
+    const y = H * Math.pow(r(), 0.55), x = r() * W, rx = 6 + r() * 46 * (y / H + 0.3), ry = rx * (0.4 + r() * 0.8);
+    p.beginPath(); for (let a = 0; a < 6.28; a += 0.5) { const q = 0.6 + r() * 0.5; p.lineTo(x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q); } p.fill();
+  }
+  p.globalCompositeOperation = "source-over";
+  ctx.drawImage(cP, 0, 0);
+  // couture centrale (les deux vantaux) et cadre
+  ctx.fillStyle = "#080503"; ctx.fillRect(W / 2 - 5, 0, 10, H); h.fillStyle = "#000"; h.fillRect(W / 2 - 5, 0, 10, H);
+  // clous : bordure + losanges en résille (étoile à 8 branches au centre de chaque vantail)
+  const clou = (x, y, R = 11) => {
+    let g = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, 1, x, y, R);
+    g.addColorStop(0, "#e8c98a"); g.addColorStop(0.45, "#8a6a3a"); g.addColorStop(1, "#2a1d10");
+    ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.beginPath(); ctx.arc(x + 3, y + 4, R, 0, 7); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+    g = h.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, "#fff"); g.addColorStop(1, "#808080"); h.fillStyle = g; h.beginPath(); h.arc(x, y, R, 0, 7); h.fill();
+  };
+  for (const [x0, x1] of [[40, W / 2 - 36], [W / 2 + 36, W - 40]]) {
+    for (let y = 380; y < H - 30; y += 46) { clou(x0, y); clou(x1, y); }
+    for (let x = x0; x <= x1; x += 46) { clou(x, H - 40); clou(x, 640); clou(x, 1060); }
+    // résille de losanges entre 640 et 1060
+    const cx = (x0 + x1) / 2, cy = 850, R = (x1 - x0) / 2 - 30;
+    for (let k = 0; k < 4; k++) { const a0 = k * Math.PI / 2 + Math.PI / 4; for (let s = 0; s <= 6; s++) { const a = a0 + (s / 6) * (Math.PI / 2); clou(cx + Math.cos(a) * R * 0.85, cy + Math.sin(a) * R * 0.85, 9); } }
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; for (let s = 1; s <= 4; s++) clou(cx + Math.cos(a) * s * R * 0.19, cy + Math.sin(a) * s * R * 0.19, s === 4 ? 12 : 8); }
+    clou(cx, cy, 20);
+    // en haut, rayons de clous qui suivent l'arc
+    for (let k = 0; k < 9; k++) { const a = Math.PI + (k / 8) * Math.PI; for (let s = 1; s <= 3; s++) clou(W / 2 + Math.cos(a) * s * 120 * (x0 < W / 2 ? 1 : 1), 380 + Math.sin(a) * s * 90, 8); }
+  }
+  // petite porte (khoukha) dans le vantail gauche
+  ctx.strokeStyle = "#060403"; ctx.lineWidth = 6; ctx.strokeRect(120, 1080, 300, 360); h.strokeStyle = "#202020"; h.lineWidth = 6; h.strokeRect(120, 1080, 300, 360);
+  // heurtoirs : deux anneaux de fer
+  for (const x of [W / 2 - 90, W / 2 + 90]) {
+    ctx.lineWidth = 12; ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.beginPath(); ctx.arc(x + 4, 770, 48, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "#3a332b"; ctx.beginPath(); ctx.arc(x, 764, 48, 0, 7); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(200,180,150,0.5)"; ctx.beginPath(); ctx.arc(x - 2, 760, 46, Math.PI * 1.1, Math.PI * 1.6); ctx.stroke();
+    h.lineWidth = 12; h.strokeStyle = "#e0e0e0"; h.beginPath(); h.arc(x, 764, 48, 0, 7); h.stroke();
+    clou(x, 712, 16);
+  }
+  // salissures en bas, rouille, grain
+  let g = ctx.createLinearGradient(0, H - 260, 0, H); g.addColorStop(0, "rgba(20,12,6,0)"); g.addColorStop(1, "rgba(20,12,6,0.7)"); ctx.fillStyle = g; ctx.fillRect(0, H - 260, W, 260);
+  taches(ctx, W, H, 30, 10, 60, "rgba(110,55,20,A)", 0.1, 0.35);
+  grain(ctx, W, H, 30000, 0.14);
+  const t = tex(c, true, false), n = normales(cH, 4); n.wrapS = n.wrapT = THREE.ClampToEdgeWrapping;
+  return { map: t, normalMap: n };
+}

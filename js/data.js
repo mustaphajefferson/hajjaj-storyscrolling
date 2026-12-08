@@ -33,7 +33,7 @@ export const ETAGERE = { z: -100, cote: -1 };      // étagère de pots (physiqu
 // (-100 droite : emplacement libre)
 
 // Titres en couleurs inversées (essai : la face avant inverse ce qu'il y a derrière)
-export const TITRES_INVERSES = true;
+export const TITRES_INVERSES = false;
 
 // Texte écrit sur le mur à côté des œuvres et des objets (s'écrit quand on s'approche)
 export const TEXTE_MUR = true;

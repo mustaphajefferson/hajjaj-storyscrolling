@@ -6,7 +6,7 @@ import { FIL } from "./data.js";
 import { groupeMur, texteMur, ecrireTextes } from "./paintings.js";
 import { ajouterLampe } from "./lights.js";
 
-const NX = 9, NY = 30, LB = 0.5, HB = 2.6, ECART = 0.12, Y_FIL = 3.85, Z_FIL = 0.32;
+const NX = 9, NY = 30, LB = 0.5, HB = 2.6, ECART = 0.12, Y_FIL = 3.35, Z_FIL = 0.32;
 
 // ---------- motifs ----------
 function toile(dessin) { const c = document.createElement("canvas"); c.width = c.height = 1024; dessin(c.getContext("2d"), 1024); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
@@ -138,7 +138,7 @@ export function creerFil(scene) {
     }
   }
 
-  it.cible = new THREE.Object3D(); it.cible.position.set(0, 2.3, 0); g.add(it.cible);
+  it.cible = new THREE.Object3D(); it.cible.position.set(0, 2.05, 0); g.add(it.cible);
   it.cibles = cibles;
   it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.6, 1.9), new THREE.Vector3(0, 2.4, 0.2), 1.05);
   texteMur(g, { date: "Fil à linge", titre: "Tissus", technique: ["Wax, kente, natte en plastique", "et le motif rouge", "Tirez sur les bandes"], paragraphes: ["Texte provisoire. Hajjaj coud lui-même les fonds de ses portraits et les tenues de ses modèles : wax, nattes, faux logos de luxe, tissus du marché."] }, total + 0.6, 2.3)

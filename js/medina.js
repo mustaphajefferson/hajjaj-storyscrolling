@@ -7,7 +7,7 @@
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
 import { COULOIR, PAIRES, FIL, SALON, VINYLE, ETAGERE } from "./data.js";
-import { enduit, bandeau, paves, porte, fenetre, affiche, enseigne, creneaux, flaque } from "./medina-textures.js";
+import { enduit, bandeau, paves, porte, fenetre, affiche, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js";
 import { textureHalo } from "./textures.js";
 import { motif } from "./cloth.js";
 
@@ -199,7 +199,7 @@ export function creerCouloir(scene, renderer) {
   mur.holes.push(new THREE.Path(arcForme(RA, YC).getPoints(48)));
   const geoMur = new THREE.ShapeGeometry(mur, 32);
   { const uv = geoMur.attributes.uv, pos = geoMur.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 6, pos.getY(i) / 8); }
-  const murFond = new THREE.Mesh(geoMur, new THREE.MeshStandardMaterial({ map: enduits[0].map, normalMap: enduits[0].normalMap, color: 0xd29456, roughness: 0.95 }));
+  const murFond = new THREE.Mesh(geoMur, new THREE.MeshStandardMaterial({ map: enduits[0].map, normalMap: enduits[0].normalMap, color: 0x8a6440, roughness: 0.95 }));
   murFond.position.set(0, 0, zFond); g.add(murFond);
   // bandeau de zellige autour de l'arc
   const cz = document.createElement("canvas"); cz.width = cz.height = 256; const zx = cz.getContext("2d");
@@ -209,39 +209,54 @@ export function creerCouloir(scene, renderer) {
   const anneau = arcForme(RA + 0.45, YC); anneau.holes.push(new THREE.Path(arcForme(RA, YC).getPoints(48)));
   const geoAn = new THREE.ShapeGeometry(anneau, 32); { const uv = geoAn.attributes.uv, pos = geoAn.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) * 2, pos.getY(i) * 2); }
   const zel = new THREE.Mesh(geoAn, new THREE.MeshStandardMaterial({ map: tz, roughness: 0.35 })); zel.position.set(0, 0, zFond + 0.02); g.add(zel);
-  // placeholder : voile de lumière dans l'arc
-  const geoVoile = new THREE.ShapeGeometry(arcForme(RA, YC), 32);
-  { const uv = geoVoile.attributes.uv, pos = geoVoile.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / OW + 0.5, pos.getY(i) / (YC + RA)); }
-  const voile = new THREE.Mesh(geoVoile, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, uniforms: { uTemps: { value: 0 }, uOuvert: { value: 0 } },
-    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-    fragmentShader: `uniform float uTemps, uOuvert; varying vec2 vUv;
-      void main(){ float bande = 0.5 + 0.5 * sin(vUv.x * 40.0 + sin(vUv.y * 3.0 + uTemps * 0.6) * 2.0);
-        gl_FragColor = vec4(vec3(1.0, 0.86, 0.66), (0.55 + 0.25 * bande) * (1.0 - uOuvert)); }`,
-  }));
-  voile.position.set(0, 0, zFond - 0.05); g.add(voile);
+  // la grande porte : deux vantaux cloutés qui s'ouvrent vers l'intérieur quand on arrive
+  const texPorte = grandePorte();
+  const matPorte = new THREE.MeshStandardMaterial({ map: texPorte.map, normalMap: texPorte.normalMap, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.8, metalness: 0.05 });
+  const HP = YC + RA, x0p = Math.cos(-Math.PI * 0.18) * RA;
+  const vantaux = [-1, 1].map((sg) => {
+    const sh = new THREE.Shape();
+    const aBas = sg < 0 ? Math.PI * 1.18 : -Math.PI * 0.18;
+    sh.moveTo(0, 0); sh.lineTo(0, YC + RA);
+    sh.absarc(0, YC, RA, Math.PI / 2, aBas, sg > 0);
+    sh.lineTo(sg * x0p, 0); sh.closePath();
+    const geo = new THREE.ShapeGeometry(sh, 24);
+    const uv = geo.attributes.uv, pos = geo.attributes.position;
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, pos.getX(k) / (2 * RA) + 0.5, pos.getY(k) / HP);
+    geo.translate(-sg * x0p, 0, 0);                    // pivot sur le gond
+    const piv = new THREE.Group(); piv.position.set(sg * x0p, 0, zFond - 0.06); g.add(piv);
+    const m = new THREE.Mesh(geo, matPorte); piv.add(m);
+    // épaisseur du vantail (chant sombre)
+    const chant = new THREE.Mesh(new THREE.BoxGeometry(0.1, YC + RA * 0.6, 0.12), new THREE.MeshStandardMaterial({ color: 0x1a120b, roughness: 0.9 }));
+    chant.position.set(-sg * x0p, (YC + RA * 0.6) / 2, -0.06); piv.add(chant);
+    return { piv, sg };
+  });
+  // fil de lumière entre les deux vantaux (porte entrouverte)
+  const fente = new THREE.Mesh(new THREE.PlaneGeometry(0.035, YC + RA - 0.1), new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: 0.55, toneMapped: false, fog: false }));
+  fente.position.set(0, (YC + RA) / 2 - 0.05, zFond - 0.2); g.add(fente);
   // derrière : lumière chaude
   const cg = document.createElement("canvas"); cg.width = 8; cg.height = 256;
   const cx = cg.getContext("2d"), gr = cx.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, "#fff3dc"); gr.addColorStop(0.6, "#f0d2a6"); gr.addColorStop(1, "#c99b6a");
+  gr.addColorStop(0, "#1a110a"); gr.addColorStop(0.55, "#4a2f1a"); gr.addColorStop(1, "#7a5232");
   cx.fillStyle = gr; cx.fillRect(0, 0, 8, 256);
   const tg = new THREE.CanvasTexture(cg); tg.colorSpace = THREE.SRGBColorSpace;
   const prof = zFond - fin;
   const sas = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, HM, prof), new THREE.MeshBasicMaterial({ map: tg, side: THREE.BackSide, fog: false }));
   sas.position.set(0, HM / 2, zFond - prof / 2 - 0.1); g.add(sas);
-  const lumiereFond = new THREE.PointLight(0xffd6a0, 40, 26, 1.6); lumiereFond.position.set(0, 3, zFond - 3); g.add(lumiereFond);
+  const lumiereFond = new THREE.PointLight(0xffc080, 5, 18, 1.8); lumiereFond.position.set(0, 3, zFond - 3); g.add(lumiereFond);
   // deux lanternes de part et d'autre de la porte, et leur lumière peinte sur le mur
   for (const s of [-1, 1]) {
     const lant = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.34, 0.2), new THREE.MeshBasicMaterial({ color: 0x8a6a40 })); lant.position.set(s * (RA + 0.85), 3.3, zFond + 0.2); g.add(lant);
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), matFlaque); fl.position.set(s * (RA + 0.85), 3.0, zFond + 0.03); g.add(fl);
   }
-  const eclaire = new THREE.PointLight(0xffb060, 2.5, 9, 1.8); eclaire.position.set(0, 4.5, zFond + 2.5); g.add(eclaire);
+  const eclaire = new THREE.PointLight(0xffb060, 1.5, 10, 1.8); eclaire.position.set(0, 4.5, zFond + 2.5); g.add(eclaire);
 
   function maj(camZ, t) {
     ciel.material.uniforms.uT.value = t;
     ciel.position.z = camZ;
-    voile.material.uniforms.uTemps.value = t;
-    voile.material.uniforms.uOuvert.value = THREE.MathUtils.smoothstep(zFond + 6 - camZ, 0, 5.5);
+    { const o = THREE.MathUtils.smoothstep(zFond + 7 - camZ, 0, 6);    // s'ouvre quand on approche
+      const a = 0.035 + o * 1.25 + Math.sin(t * 0.7) * 0.006;
+      for (const V of vantaux) V.piv.rotation.y = V.sg < 0 ? a : -a;
+      fente.material.opacity = 0.55 * (1 - o); }
     // le linge bouge dans la brise (seulement celui qui est proche)
     for (const Lg of linge) {
       if (Math.abs(Lg.pl.position.z - camZ) > 30) continue;

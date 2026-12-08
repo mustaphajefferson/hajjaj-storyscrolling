@@ -152,7 +152,7 @@ export function creerVinyle(scene, loader) {
   // état
   const rayon = (a) => Math.hypot(PIVOT.x + Math.cos(a) * (L_BRAS + 0.06), PIVOT.y + Math.sin(a) * (L_BRAS + 0.06));
   let angleBras = A_REPOS, cibleBras = A_REPOS, posee = false, prisBras = false;
-  let rot = 0, omega = -OMEGA0, prisDisque = false, angleMain = 0, omegaMain = 0, tPrec = 0, angleDisqueSaisi = 0;
+  let demarrage = 99, rot = 0, omega = 0, prisDisque = false, angleMain = 0, omegaMain = 0, tPrec = 0, angleDisqueSaisi = 0;
   const inv = new THREE.Matrix4(), rl = new THREE.Ray(), plan = new THREE.Plane(new THREE.Vector3(0, 0, 1), -Z_DISQUE), p = new THREE.Vector3();
   const local = (ray) => { base.updateMatrixWorld(); inv.copy(base.matrixWorld).invert(); rl.copy(ray).applyMatrix4(inv); return rl.intersectPlane(plan, p); };
 
@@ -203,6 +203,7 @@ export function creerVinyle(scene, loader) {
     styleCourant = vol.style; vol = null; volant.visible = false;
     disque.material.map = texDisque(styleCourant); disque.material.needsUpdate = true; disque.visible = true;
     CRAN = cran(styleCourant);
+    rot = 0; omega = 0; demarrage = 0;       // posé à l'arrêt, puis le moteur le lance doucement
     if (audio) audio.charge = true;
     mettreDisque(styleCourant);
     cibleBras = A_REPOS; while (rayon(cibleBras) > R_DISQUE - 0.05) cibleBras -= 0.01;
@@ -223,7 +224,7 @@ export function creerVinyle(scene, loader) {
       const sortie = depart.clone(); sortie.y += a * 0.32;
       volant.position.copy(sortie).lerp(arrivee, b); volant.position.z += Math.sin(b * Math.PI) * 0.6;
       const e = THREE.MathUtils.lerp(0.3, 1, b); volant.scale.set(e, e, 1);
-      volant.rotation.z = Math.round(-t * 6 / vol.cran) * vol.cran;
+      volant.rotation.z = 0;                 // immobile pendant le vol : il ne tourne qu'une fois posé
       if (vol.t >= 1) atterrir();
     }
     it.lampe.bonus = it.survol;
@@ -239,7 +240,11 @@ export function creerVinyle(scene, loader) {
       if (performance.now() - tPrec > 60) omegaMain *= Math.exp(-dt * 20);
       rot = angleMain + angleDisqueSaisi; omega = omegaMain;
     } else {
-      omega += (-OMEGA0 - omega) * (1 - Math.exp(-dt * 3.5));      // le moteur relance
+      demarrage += dt;
+      const vise = disque.visible ? -OMEGA0 : 0;
+      // juste posé : il démarre lentement et accélère petit à petit (≈ 4 s) ; sinon le moteur relance vite
+      const kM = demarrage < 4.5 ? 0.25 + demarrage * 0.18 : 3.5;
+      omega += (vise - omega) * (1 - Math.exp(-dt * kM));
       rot += omega * dt;
     }
     disque.rotation.z = Math.round(rot / CRAN) * CRAN;      // stroboscope (crans propres au disque posé)

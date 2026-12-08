@@ -75,7 +75,7 @@ export function ecrireTextes(it, dt) {
   if (!it.textes) return;
   const cible = it.k > 0.6 ? 1 : 0;
   it.ecrit = it.ecrit || 0;
-  it.ecrit = cible ? Math.min(1, it.ecrit + dt * 0.32) : Math.max(0, it.ecrit - dt * 1.5);
+  it.ecrit = cible ? Math.min(1, it.ecrit + dt * 0.19) : Math.max(0, it.ecrit - dt * 1.5);
   it.textes.forEach((m, i) => {
     const p = THREE.MathUtils.clamp(it.ecrit * 1.5 - i * 0.45, 0, 1);
     m.material.uniforms.uP.value = p; m.visible = p > 0;
