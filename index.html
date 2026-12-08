@@ -6,47 +6,34 @@
   <title>Hassan Hajjaj — My Rock Stars</title>
   <meta name="description" content="Hassan Hajjaj, My Rock Stars. Musée de la musique, Philharmonie de Paris, 22 sept. 2026 – 25 avr. 2027.">
   <meta http-equiv="Cache-Control" content="no-cache">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body class="is-loading">
 
-  <!-- TEST : LA BOUTIQUE-SOUK EN 3D (on est au milieu de la pièce, le scroll fait le tour) -->
+  <!-- LA GALERIE RONDE : un couloir circulaire infini dans lequel on se balade au scroll -->
   <div class="fabric" id="fabric">
-    <div class="souk" id="souk">
+    <div class="galerie" id="galerie">
       <div class="camera" id="camera">
-        <div class="piece" id="piece">
-          <!-- mur 1 : l'épicerie, étagères de pots qui tournent -->
-          <div class="mur mur-epicerie" data-i="0">
-            <canvas class="etageres" id="etageres"></canvas>
-          </div>
-          <!-- mur 2 : le portrait, dans un cadre de pots, sur papier peint motif rouge -->
-          <div class="mur mur-portrait" data-i="1">
-            <div class="cadre-pots"><div class="portrait"><img src="assets/souk/acrobate.webp" alt=""></div></div>
-          </div>
-          <!-- mur 3 : les tapis suspendus -->
-          <div class="mur mur-tapis" data-i="2">
-            <div class="tapis t1" style="--img:url(../assets/souk/ndebele.webp)"></div>
-            <div class="tapis t2" style="--img:url(../assets/souk/wax.webp)"></div>
-            <div class="tapis t3" style="--img:url(../assets/souk/motif.webp)"></div>
-          </div>
-          <!-- mur 4 : les oiseaux -->
-          <div class="mur mur-oiseaux" data-i="3">
-            <img class="m-oiseaux" src="assets/compo/oiseaux.svg" alt="">
-            <img class="m-feuille f1" src="assets/compo/feuille.svg" alt="">
-            <img class="m-feuille f2" src="assets/compo/feuille.svg" alt="">
-          </div>
-          <div class="sol"></div>
-          <div class="plafond"><div class="etoile"></div></div>
-        </div>
+        <div class="anneau" id="anneau"></div>
       </div>
     </div>
+    <div class="legende" id="legende">
+      <span class="leg-sur">Vous passez devant</span>
+      <span class="leg-titre" id="legTitre">—</span>
+      <button class="leg-entrer" id="legEntrer">Entrer dans la salle →</button>
+    </div>
+    <div class="nav">
+      <p class="aide">Cliquez sur une œuvre pour l'ouvrir<br>Échap ou clic à côté pour revenir</p>
+      <button class="fleche" id="prec" aria-label="Œuvre précédente">←</button>
+      <button class="fleche" id="suiv" aria-label="Œuvre suivante">→</button>
+    </div>
+    <div class="zoom" id="zoom" hidden><div class="zoom-oeuvre" id="zoomOeuvre"></div></div>
   </div>
-  <div class="scroll-space"></div>
 
   <!-- LE CADRE D'ÉTAGÈRES : des cases tout autour de l'écran, un objet par case -->
   <div class="shelf" id="shelf" aria-hidden="true"></div>
 
-<script src="vendor/gsap.min.js?v=17"></script>
-<script src="js/main.js?v=17"></script>
+<script src="vendor/gsap.min.js?v=18"></script>
+<script src="js/main.js?v=18"></script>
 </body>
 </html>

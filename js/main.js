@@ -1,7 +1,7 @@
 /* =========================================================
    Hassan Hajjaj — My Rock Stars
    Le cadre d'étagères : petites cases tout autour de l'écran, un pot en pseudo-3D par case.
-   Au milieu (TEST) : la boutique-souk en 3D, dont on fait le tour au scroll.
+   Au milieu : la galerie ronde infinie, dans laquelle on se balade au scroll.
    ========================================================= */
 
 const OBJET = "assets/objets/pot-bechar.webp";   // l'objet des cases (changera selon les parties)
@@ -126,84 +126,140 @@ function drawPots() {
 }
 
 /* =========================================================
-   3. TEST : LA BOUTIQUE-SOUK EN 3D
-   Une vraie pièce en CSS 3D (aucune librairie, aucune 3D lourde) : 4 murs, un sol, un plafond.
-   On est debout au milieu. Le scroll fait tourner la caméra d'un mur à l'autre,
-   avec une pause face à chaque mur ; la souris fait regarder un peu autour.
-   Seul le mur de l'épicerie a un canvas animé, redessiné seulement quand il est visible.
+   3. LA GALERIE RONDE (d'après la vidéo de référence de goat)
+   Un couloir circulaire : mur extérieur avec les œuvres, mur intérieur, sol, plafond.
+   La caméra est fixe dans le couloir et regarde le mur des œuvres en biais ;
+   c'est l'anneau entier qui tourne : on peut avancer sans fin, ça boucle.
+   Tout est en CSS 3D (aucune librairie) : l'anneau ne bouge que par une rotation.
+   Pour l'instant les œuvres sont des PLACEHOLDERS ; plus tard : photos, rangées
+   de canettes 3D, juke-box, mini-jeux…
    ========================================================= */
-const fabric = $("#fabric"), souk = $("#souk"), camera = $("#camera");
-const etag = $("#etageres"), etagCtx = etag.getContext("2d");
-const tapis = [...document.querySelectorAll(".tapis")], mOiseaux = $(".m-oiseaux");
+const SALLES = [   // placeholders de sections, à remplacer
+  { titre: "Andy Wahloo", sous: "Salle 1", couleur: "#d33544" },
+  { titre: "My Rock Stars", sous: "Salle 2", couleur: "#1d3fbb" },
+  { titre: "Kesh Angels", sous: "Salle 3", couleur: "#1e8c45" },
+  { titre: "Le studio", sous: "Salle 4", couleur: "#e6007e" },
+  { titre: "Gnawa", sous: "Salle 5", couleur: "#ff7a00" },
+  { titre: "Ton tour de poser", sous: "Salle 6 · billetterie", couleur: "#006669" },
+];
+const PAR_SALLE = 4;                         // œuvres par salle
+const fabric = $("#fabric"), galerie = $("#galerie"), camera = $("#camera"), anneau = $("#anneau");
+const legTitre = $("#legTitre"), zoom = $("#zoom"), zoomOeuvre = $("#zoomOeuvre");
+const G = { P: 700, Ro: 2400, Ri: 1500, rc: 1850, H: 900, look: 16, pas: 0 };
+const items = [];   // { angle (deg), salle, el }
+
+function buildGalerie() {
+  const fw = fabric.clientWidth, fh = fabric.clientHeight;
+  // tailles en px du monde 3D, proportionnelles à l'écran
+  const u = Math.max(fw, fh * 1.4) / 1300;
+  Object.assign(G, { P: fw * 0.5, Ro: 2400 * u, Ri: 1500 * u, rc: 1700 * u, H: fh * 1.1 });
+  galerie.style.setProperty("--P", G.P + "px");
+  fabric.style.setProperty("--H", G.H + "px");
+  anneau.innerHTML = ""; items.length = 0;
+  const frag = document.createDocumentFragment();
+  const pan = (cls, w, tr, extra = "") => {
+    const d = document.createElement("div"); d.className = "pan " + cls;
+    d.style.cssText = `width:${w}px;left:${-w / 2}px;transform:${tr};${extra}`; frag.appendChild(d); return d;
+  };
+  // murs en segments
+  const NO = 48, NI = 32;   // peu de segments : assez pour la courbe, léger pour la carte graphique
+  const wo = 2 * Math.PI * G.Ro / NO + 2, wi = 2 * Math.PI * G.Ri / NI + 2;
+  for (let k = 0; k < NO; k++) pan("ext", wo, `rotateY(${(k / NO) * 360}deg) translateZ(${-G.Ro}px)`);
+  for (let k = 0; k < NI; k++) pan("int", wi, `rotateY(${(k / NI) * 360}deg) translateZ(${-G.Ri}px) rotateY(180deg)`);
+  // sol et plafond : deux disques
+  const D = 2 * G.Ro + 40;
+  pan("sol", D, `translateY(${G.H / 2}px) rotateX(90deg)`, `height:${D}px;top:${-D / 2}px`);
+  pan("plafond", D, `translateY(${-G.H / 2}px) rotateX(-90deg)`, `height:${D}px;top:${-D / 2}px`);
+  // les œuvres : chaque salle = un panneau-titre + PAR_SALLE œuvres
+  const total = SALLES.length * (PAR_SALLE + 1), step = 360 / total;
+  const ow = G.H * 0.32, oh = ow / 0.78;
+  let n = 0;
+  SALLES.forEach((S, si) => {
+    // panneau de salle
+    const a0 = -(n++) * step;
+    const sal = document.createElement("div"); sal.className = "salle";
+    sal.style.cssText = `width:${ow * 1.05}px;height:${oh * 0.9}px;left:${-ow * 0.525}px;top:${-oh * 0.5}px;transform:rotateY(${a0}deg) translateZ(${-G.Ro + 2}px)`;
+    sal.innerHTML = `<b>${S.titre}</b><small>${S.sous}</small>`;
+    frag.appendChild(sal);
+    items.push({ angle: a0, salle: si, el: sal, type: "salle" });
+    for (let k = 0; k < PAR_SALLE; k++) {
+      const a = -(n++) * step;
+      const niche = document.createElement("div"); niche.className = "niche";
+      niche.style.cssText = `width:${ow * 1.5}px;left:${-ow * 0.75}px;transform:rotateY(${a}deg) translateZ(${-G.Ro + 1}px)`;
+      const o = document.createElement("div"); o.className = "oeuvre";
+      o.style.cssText = `width:${ow}px;height:${oh}px;left:${-ow / 2}px;top:${-oh * 0.58}px;background:${S.couleur};transform:rotateY(${a}deg) translateZ(${-G.Ro + 6}px)`;
+      const num = String(si * PAR_SALLE + k + 1).padStart(2, "0");
+      o.innerHTML = `<div class="ph"><b>${num}</b><small>Placeholder</small></div><div class="cartel"><b>Hassan Hajjaj</b>Œuvre ${num} · ${S.titre}</div>`;
+      o.addEventListener("click", (e) => { e.stopPropagation(); ouvrir(o); });
+      frag.append(niche, o);
+      items.push({ angle: a, salle: si, el: o, type: "oeuvre" });
+    }
+  });
+  anneau.appendChild(frag);
+  G.step = step;
+}
+
+/* se déplacer : molette / trackpad / tactile / flèches clavier / boutons. Infini : l'angle n'est jamais borné. */
+const walk = { pos: 0, cible: 0, v: 0 };
+const PX_PAR_DEG = 14;                         // sensibilité de la molette
+addEventListener("wheel", (e) => { if (!zoom.hidden) return; walk.cible += (e.deltaY + e.deltaX) / PX_PAR_DEG; }, { passive: true });
+let touchY = null;
+addEventListener("touchstart", (e) => { touchY = e.touches[0].clientY + e.touches[0].clientX; }, { passive: true });
+addEventListener("touchmove", (e) => { if (touchY == null) return; const v = e.touches[0].clientY + e.touches[0].clientX; walk.cible += (touchY - v) / 6; touchY = v; }, { passive: true });
+const allerA = (dir) => { const s = G.step; walk.cible = (Math.round(walk.cible / s) + dir) * s; };
+$("#prec").addEventListener("click", () => allerA(-1));
+$("#suiv").addEventListener("click", () => allerA(1));
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") fermer();
+  if (!zoom.hidden) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") allerA(1);
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp") allerA(-1);
+});
+// au repos, on se cale doucement sur l'œuvre la plus proche
+let derniereMolette = 0;
+addEventListener("wheel", () => { derniereMolette = performance.now(); }, { passive: true });
+
+/* ouvrir une œuvre (plus tard : photo HD, mini-jeu, interaction…) */
+function ouvrir(o) {
+  zoomOeuvre.innerHTML = o.innerHTML; zoomOeuvre.style.background = o.style.background;
+  zoom.hidden = false;
+  gsap.fromTo(zoomOeuvre, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "expo.out" });
+}
+function fermer() { if (zoom.hidden) return; gsap.to(zoomOeuvre, { scale: 0.8, opacity: 0, duration: 0.25, onComplete: () => (zoom.hidden = true) }); }
+zoom.addEventListener("click", fermer);
+$("#legEntrer").addEventListener("click", () => { const it = items.find((i) => i.type === "oeuvre" && i.salle === salleCourante); if (it) { walk.cible = -it.angle + Math.round((walk.cible + it.angle) / 360) * 360; } });
+
 const mouse = { x: -9999, y: -9999 };
 addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-const ROOM = { P: 600, D: 900, H: 900 };
-let fondClock = 0;
+const look = { x: 0, y: 0 };
+let salleCourante = -1, fondClock = 0;
 
-function layoutSouk() {
-  const fw = fabric.clientWidth, fh = fabric.clientHeight;
-  ROOM.P = fw * 0.36; ROOM.D = Math.max(fw, fh * 1.2) * 0.72; ROOM.H = fh * ROOM.D / ROOM.P * 0.74; // grand angle : on voit sol, plafond et murs voisins
-  const r = document.documentElement.style;
-  souk.style.setProperty("--P", ROOM.P + "px");
-  fabric.style.setProperty("--D", ROOM.D + "px"); fabric.style.setProperty("--H", ROOM.H + "px");
-  // étagères de l'épicerie
-  const W = Math.round(ROOM.D * 2), H = Math.round(ROOM.H), dpr = Math.min(devicePixelRatio || 1, 1.25);
-  etag.width = Math.round(W * dpr); etag.height = Math.round(H * dpr);
-  ETAG.dpr = dpr; ETAG.W = W; ETAG.H = H;
-  ETAG.pots = [];
-  const rows = 4, top = H * 0.1, rowH = (H * 0.84) / rows;
-  for (let r0 = 0; r0 < rows; r0++) {
-    const ph = rowH * 0.62, pw = ph * 0.53, n = Math.floor((W * 0.92) / (pw * 1.35));
-    for (let k = 0; k < n; k++) ETAG.pots.push({ x: W * 0.04 + (k + 0.5) * (W * 0.92 / n), y: top + (r0 + 1) * rowH - rowH * 0.12, h: ph,
-      phase: rand(0, 1), speed: rand(0.1, 0.22) * (Math.random() < 0.5 ? -1 : 1) });
+function updateGalerie(dt) {
+  // aimantation douce sur l'œuvre la plus proche quand on ne scrolle plus
+  if (performance.now() - derniereMolette > 450 && Math.abs(walk.cible - walk.pos) < G.step * 0.6) {
+    const snap = Math.round(walk.cible / G.step) * G.step;
+    walk.cible += (snap - walk.cible) * Math.min(1, dt * 3);
   }
-  ETAG.rows = rows; ETAG.top = top; ETAG.rowH = rowH;
-}
-const ETAG = { pots: [] };
-
-function drawEtageres(dt) {
-  const x = etagCtx, { W, H, dpr, rows, top, rowH } = ETAG;
-  x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  x.clearRect(0, 0, W, H);
-  // planches
-  for (let r0 = 0; r0 < rows; r0++) {
-    const y = top + (r0 + 1) * rowH - rowH * 0.12;
-    x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(W * 0.02, y, W * 0.96, rowH * 0.09);
-    const g = x.createLinearGradient(0, y - rowH * 0.02, 0, y + rowH * 0.07);
-    g.addColorStop(0, "#e9c25a"); g.addColorStop(1, "#9c6f1c");
-    x.fillStyle = g; x.fillRect(W * 0.02, y - rowH * 0.02, W * 0.96, rowH * 0.06);
-  }
-  for (const p of ETAG.pots) {
-    p.phase += p.speed * dt * motion;
-    const f = frames[Math.floor((((p.phase % 1) + 1) % 1) * frames.length)];
-    const pw = p.h * (f.width / f.height);
-    x.drawImage(f, p.x - pw / 2, p.y - rowH * 0.02 - p.h, pw, p.h);
-  }
-}
-
-// scroll : un mur par quart de tour, avec une pause face à chaque mur
-let scrollP = 0, smP = 0;
-function lireScroll() { const max = document.documentElement.scrollHeight - innerHeight; scrollP = max > 0 ? scrollY / max : 0; }
-addEventListener("scroll", lireScroll, { passive: true });
-const look = { x: 0, y: 0 }, cam = { intro: 0 };
-
-function updateSouk(dt) {
-  smP += (scrollP - smP) * Math.min(1, dt * 4);
-  const s = smP * 4, i = Math.floor(s), f = s - i;
-  const step = (v) => { const t = clamp((v - 0.3) / 0.7, 0, 1); return t * t * (3 - 2 * t); };
-  const yaw = 90 * (i + step(f)) + cam.intro;
+  walk.pos += (walk.cible - walk.pos) * Math.min(1, dt * 5);
   const nx = mouse.x > 0 ? clamp(mouse.x / innerWidth - 0.5, -0.5, 0.5) : 0, ny = mouse.y > 0 ? clamp(mouse.y / innerHeight - 0.5, -0.5, 0.5) : 0;
   look.x += (nx - look.x) * 0.05; look.y += (ny - look.y) * 0.05;
-  const t = fondClock * motion;
-  const breathe = Math.sin(t * 0.6) * 0.6;
-  camera.style.transform = `translateZ(${ROOM.P}px) rotateX(${-look.y * 14 + breathe * 0.5}deg) rotateY(${yaw + look.x * 22}deg)`;
-  // mur visible ? (pour ne redessiner l'épicerie que quand on la voit)
-  const yw = ((yaw % 360) + 360) % 360;
-  ETAG.visible = yw < 80 || yw > 280;
-  // tapis qui se balancent, oiseaux qui flottent
-  tapis.forEach((el, k) => { el.style.transform = `rotateX(${Math.sin(t * 1.1 + k * 1.3) * 3}deg) rotateZ(${Math.sin(t * 0.8 + k) * 0.8}deg)`; });
-  mOiseaux.style.transform = `translate(-50%, ${-55 + Math.sin(t * 1.4) * 2}%) scale(${1 + Math.sin(t * 0.9) * 0.015})`;
+  const bob = Math.sin(fondClock * 1.2) * 0.25 * motion;                 // très léger balancement de marche
+  const marche = clamp(Math.abs(walk.cible - walk.pos) / 8, 0, 1);
+  camera.style.transform = `translateZ(${G.P}px) rotateX(${-look.y * 8 + bob * marche}deg) rotateY(${G.look + look.x * 14}deg) translateX(${-G.rc}px)`;
+  anneau.style.transform = `rotateY(${walk.pos}deg)`;
+  // légende : la salle de l'œuvre la plus proche du centre de l'écran (vérifié 5 fois par seconde)
+  legT += dt;
+  if (legT > 0.2) {
+    legT = 0;
+    const cx = innerWidth / 2; let best = null, bd = 1e9;
+    for (const it of items) { const r = it.el.getBoundingClientRect(); if (!r.width) continue; const d = Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; best = it; } }
+    if (best && best.salle !== salleCourante) {
+      salleCourante = best.salle;
+      gsap.fromTo(legTitre, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", onStart: () => (legTitre.textContent = SALLES[best.salle].titre) });
+    }
+  }
 }
+let legT = 1;
 
 /* =========================================================
    4. LANCEMENT
@@ -215,21 +271,22 @@ const motion = reduce ? 0.2 : 1;
   const img = await loadImg(OBJET);
   frames = cylinderFrames(img);
   buildShelf();
-  layoutSouk();
-  lireScroll();
+  buildGalerie();
+  await document.fonts.ready;
   document.body.classList.remove("is-loading");
   cases.forEach((c) => { c.scaleIn = 0; c.drop = 1.2; });
   gsap.from(cases.map((c) => c.box), { rotationX: -95, duration: 0.7, ease: "back.out(1.4)", stagger: 0.012 });
   cases.forEach((c, i) => gsap.to(c, { drop: 0, scaleIn: 1, duration: 0.8, ease: "power2.out", delay: 0.35 + i * 0.012 }));
-  // entrée : on arrive dans la pièce en pivotant, depuis le noir
-  gsap.fromTo(souk, { opacity: 0 }, { opacity: 1, duration: 1.4, delay: 0.4, ease: "power1.out" });
-  gsap.fromTo(cam, { intro: -70 }, { intro: 0, duration: 2.6, delay: 0.4, ease: "expo.out" });
+  // entrée : on arrive dans le couloir en avançant
+  walk.pos = -G.step * 3;
+  gsap.fromTo(galerie, { opacity: 0 }, { opacity: 1, duration: 1.2, delay: 0.3 });
+  gsap.from([".legende", ".nav"], { opacity: 0, y: 20, duration: 0.8, delay: 1.6, stagger: 0.15 });
   started = true;
 })();
 
-addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); layoutSouk(); lireScroll(); }, 200); });
+addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); buildGalerie(); }, 200); });
 
-/* boucle : pots du cadre et de l'épicerie à 30 i/s max ; la pièce = simples transformations */
+/* boucle : pots du cadre à 30 i/s max ; la galerie = une seule rotation CSS */
 let acc30 = 1;
 gsap.ticker.add((time, dtMs) => {
   if (!started) return;
@@ -239,6 +296,6 @@ gsap.ticker.add((time, dtMs) => {
     c.boost *= 0.97;
     c.phase += c.speed * (1 + c.boost * 4) * dt * motion;
   }
-  updateSouk(dt);
-  if (acc30 >= 1 / 31) { drawPots(); if (ETAG.visible) drawEtageres(acc30); acc30 = 0; }
+  updateGalerie(dt);
+  if (acc30 >= 1 / 31) { drawPots(); acc30 = 0; }
 });

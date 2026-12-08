@@ -8,56 +8,57 @@ html { background: var(--nuit); }
 @font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
-/* ---------- TEST : la boutique-souk en 3D (CSS 3D, aucune librairie) ---------- */
-.fabric { position: fixed; inset: var(--case); overflow: hidden; background: #1a0c08; z-index: 1; }
-.souk { position: absolute; inset: 0; perspective: var(--P, 600px); }
-.camera, .piece { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
-.mur, .sol, .plafond { position: absolute; backface-visibility: hidden; }
-.mur { width: calc(var(--D) * 2); height: var(--H); left: calc(var(--D) * -1); top: calc(var(--H) / -2); overflow: hidden; }
-.mur[data-i="0"] { transform: translateZ(calc(var(--D) * -1)); }
-.mur[data-i="1"] { transform: rotateY(-90deg) translateZ(calc(var(--D) * -1)); }
-.mur[data-i="2"] { transform: rotateY(-180deg) translateZ(calc(var(--D) * -1)); }
-.mur[data-i="3"] { transform: rotateY(-270deg) translateZ(calc(var(--D) * -1)); }
-.sol, .plafond { width: calc(var(--D) * 2); height: calc(var(--D) * 2); left: calc(var(--D) * -1); top: calc(var(--D) * -1); }
-.sol { transform: translateY(calc(var(--H) / 2)) rotateX(90deg);
-  /* natte tressée rouge / vert / crème */
-  background: repeating-linear-gradient(45deg, #b8242f 0 18px, #f1e3b5 18px 22px, #1f7a3f 22px 40px, #f1e3b5 40px 44px),
-              #b8242f; background-blend-mode: normal; box-shadow: inset 0 0 160px rgba(0,0,0,.6); }
-.plafond { transform: translateY(calc(var(--H) / -2)) rotateX(-90deg);
-  /* poutres en cèdre */
-  background: repeating-linear-gradient(90deg, #37271b 0 60px, #5a3d22 60px 70px, #2a1d13 70px 120px); box-shadow: inset 0 0 200px rgba(0,0,0,.8); }
-.etoile { position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  background: conic-gradient(from 22.5deg, #e6b23a 0 12.5%, #1d6d6f 0 25%, #e6b23a 0 37.5%, #1d6d6f 0 50%, #e6b23a 0 62.5%, #1d6d6f 0 75%, #e6b23a 0 87.5%, #1d6d6f 0);
-  clip-path: polygon(50% 0, 61% 26%, 85% 15%, 74% 39%, 100% 50%, 74% 61%, 85% 85%, 61% 74%, 50% 100%, 39% 74%, 15% 85%, 26% 61%, 0 50%, 26% 39%, 15% 15%, 39% 26%); }
+/* ---------- polices ---------- */
+@font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
-/* mur 1 : épicerie */
-.mur-epicerie { background: linear-gradient(180deg, #0f4f52, #08383a); }
-.etageres { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* mur 2 : portrait */
-.mur-portrait { background: url(../assets/souk/motif.webp) 0 0 / 26% auto repeat; }
-.cadre-pots { position: absolute; left: 50%; top: 50%; height: 78%; aspect-ratio: 0.78; transform: translate(-50%, -50%); padding: 4.5%;
-  background: url(../assets/objets/pot-bechar.webp) 0 0 / auto 8.2% repeat, #12313a; box-shadow: 0 30px 60px rgba(0,0,0,.6), 0 0 0 6px #12313a; }
-.portrait { position: relative; width: 100%; height: 100%; overflow: hidden; background: #f3e9cf url(../assets/souk/ndebele.webp) center / cover; box-shadow: inset 0 0 0 5px #12313a; }
-.portrait img { position: absolute; left: 50%; bottom: 0; height: 96%; transform: translateX(-50%); }
-/* mur 3 : tapis suspendus */
-.mur-tapis { background: linear-gradient(180deg, #d8b88a, #b98f5c); }
-.mur-tapis::before { content: ""; position: absolute; left: 0; right: 0; top: 10%; height: 2.2%; background: linear-gradient(180deg, #6b4a2b, #3a2614); box-shadow: 0 6px 10px rgba(0,0,0,.4); }
-.tapis { position: absolute; top: 12%; width: 27%; height: 70%; background: var(--img) center / cover; transform-origin: 50% 0;
-  box-shadow: 0 20px 40px rgba(0,0,0,.45); will-change: transform; }
-.tapis::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5%; height: 5%;
-  background: repeating-linear-gradient(90deg, #f1e3b5 0 3px, transparent 3px 9px); }
-.tapis.t1 { left: 4%; } .tapis.t2 { left: 36.5%; } .tapis.t3 { left: 69%; }
-/* mur 4 : oiseaux */
-.mur-oiseaux { background: #d33544 url(../assets/souk/motif.webp) 0 0 / 30% auto repeat; }
-.m-oiseaux { position: absolute; left: 50%; top: 50%; width: 62%; transform: translate(-50%, -55%); will-change: transform; }
-.m-feuille { position: absolute; width: 16%; filter: drop-shadow(2px 0 0 #111) drop-shadow(-2px 0 0 #111) drop-shadow(0 2px 0 #111) drop-shadow(0 -2px 0 #111); }
-.m-feuille.f1 { left: 3%; bottom: 4%; transform: scaleX(-1); }
-.m-feuille.f2 { right: 3%; bottom: 4%; }
-/* ombre vers les coins de la pièce */
-.mur::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(0,0,0,.5), transparent 18%, transparent 82%, rgba(0,0,0,.5)), linear-gradient(180deg, rgba(0,0,0,.35), transparent 15%, transparent 85%, rgba(0,0,0,.45)); }
+/* ---------- la galerie ronde (CSS 3D, aucune librairie) ---------- */
+body { height: 100vh; overflow: hidden; }
+.fabric { position: fixed; inset: var(--case); overflow: hidden; z-index: 1;
+  background: linear-gradient(180deg, #1b1f3b 0%, #1b1f3b 45%, #2a2a31 55%, #2a2a31 100%); font-family: "Reem Kufi", sans-serif; }
+.galerie { position: absolute; inset: 0; perspective: var(--P, 700px); perspective-origin: 50% 46%; }
+.camera, .anneau { position: absolute; left: 50%; top: 46%; width: 0; height: 0; transform-style: preserve-3d; }
+.pan { position: absolute; backface-visibility: hidden; }
+/* mur extérieur (les œuvres) et mur intérieur */
+.pan.ext, .pan.int { top: calc(var(--H) / -2); height: var(--H); }
+.pan.ext { background: linear-gradient(180deg, #d9d5cd 0%, #ece8e0 18%, #f2efe8 60%, #d7d2c8 100%); }
+.pan.int { background: linear-gradient(180deg, #cfcac0 0%, #e3dfd6 30%, #e8e4dc 70%, #c9c4ba 100%); }
+.pan.sol, .pan.plafond { border-radius: 50%; }
+.pan.sol { background: radial-gradient(circle, #232329 0 55%, #34343c 75%, #2a2a31 100%); }
+.pan.plafond { background: radial-gradient(circle, #14172d 0 55%, #22264a 100%); }
+/* niche en arc derrière chaque œuvre */
+.niche { position: absolute; top: calc(var(--H) * -0.34); height: calc(var(--H) * 0.84); border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+  background: linear-gradient(180deg, #e2ddd3, #f6f3ed 40%, #ece8df); box-shadow: inset 0 14px 30px rgba(0,0,0,.12); backface-visibility: hidden; }
+/* l'œuvre (placeholder pour l'instant) */
+.oeuvre { position: absolute; cursor: pointer; backface-visibility: hidden; box-shadow: 0 18px 30px rgba(0,0,0,.25); transition: box-shadow .3s; }
+.oeuvre:hover { box-shadow: 0 24px 44px rgba(0,0,0,.35), 0 0 0 4px #ffcb05; }
+.ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em; color: #fff;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .12em; text-align: center; overflow: hidden; }
+.ph::before { content: ""; position: absolute; inset: 7%; border: 3px dashed rgba(255,255,255,.55); }
+.ph b { font-size: 46px; line-height: 1; }
+.ph small { font-size: 15px; font-weight: 500; opacity: .85; }
+.cartel { position: absolute; left: 0; top: 102%; color: #2a2a31; font-size: 15px; line-height: 1.3; white-space: nowrap; }
+.cartel b { display: block; font-size: 17px; }
+/* panneau de salle (titre de section sur le mur) */
+.salle { position: absolute; display: flex; flex-direction: column; justify-content: center; padding: 0 30px; color: #2a2a31; backface-visibility: hidden;
+  background: #f7f4ee; box-shadow: 0 10px 24px rgba(0,0,0,.12); }
+.salle b { font-size: 40px; line-height: 1.05; text-transform: uppercase; }
+.salle small { font-size: 15px; margin-top: 12px; opacity: .7; letter-spacing: .1em; text-transform: uppercase; }
 
-.scroll-space { height: 500vh; }
+/* légende du bas */
+.legende { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; color: #f3efe6; text-align: center; pointer-events: none; }
+.leg-sur { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; opacity: .6; }
+.leg-titre { font-size: clamp(22px, 2.6vw, 38px); font-weight: 700; text-transform: uppercase; line-height: 1.05; margin: .25em 0 .35em; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
+.leg-entrer { pointer-events: auto; background: none; border: 0; border-bottom: 1px solid currentColor; color: inherit; font: inherit; font-size: 11px; letter-spacing: .25em; text-transform: uppercase; cursor: pointer; padding: 2px 0; }
+.nav { position: absolute; right: 3%; bottom: 6%; display: flex; align-items: center; gap: 10px; }
+.aide { color: #f3efe6; opacity: .55; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; text-align: right; margin-right: 10px; line-height: 1.6; }
+.fleche { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(243,239,230,.9); color: #2a2a31; font-size: 18px; cursor: pointer; }
+.fleche:hover { background: #ffcb05; }
+/* œuvre ouverte */
+.zoom { position: absolute; inset: 0; background: rgba(5, 5, 10, .92); display: flex; align-items: center; justify-content: center; z-index: 5; cursor: zoom-out; }
+.zoom[hidden] { display: none; }
+.zoom-oeuvre { position: relative; height: 78%; aspect-ratio: 0.78; }
+.zoom-oeuvre .ph b { font-size: 90px; }
 
 /* ---------- le cadre d'étagères ---------- */
 .shelf { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
