@@ -113,8 +113,10 @@ export function creerFil(scene) {
       const i3 = k * 3;
       const vx = (P[i3] - Q[i3]) * 0.97, vy = (P[i3 + 1] - Q[i3 + 1]) * 0.97, vz = (P[i3 + 2] - Q[i3 + 2]) * 0.97;
       Q[i3] = P[i3]; Q[i3 + 1] = P[i3 + 1]; Q[i3 + 2] = P[i3 + 2];
-      const vent = Math.sin(t * 0.6 + R[i3] * 1.5 + R[i3 + 1] * 0.8) * 0.12;
-      P[i3] += vx; P[i3 + 1] += vy - 9.8 * g2; P[i3 + 2] += vz + vent * g2;
+      // brise permanente (idle) : rafales lentes + frisson, surtout en bas des bandes
+      const bas = (Y_FIL - R[i3 + 1]) / HB;
+      const vent = (Math.sin(t * 0.7 + R[i3] * 1.3) * 0.6 + Math.sin(t * 1.9 + R[i3] * 3.1 + R[i3 + 1] * 2.0) * 0.35 + 0.35) * 3.2 * bas;
+      P[i3] += vx + Math.sin(t * 1.1 + R[i3 + 1]) * 0.4 * bas * g2; P[i3 + 1] += vy - 9.8 * g2; P[i3 + 2] += vz + vent * g2;
     }
     if (bd.saisi >= 0) { const s = bd.saisi * 3; P[s] = bd.cible.x; P[s + 1] = bd.cible.y; P[s + 2] = bd.cible.z; }
     for (let it2 = 0; it2 < 10; it2++) {
@@ -166,7 +168,7 @@ export function creerFil(scene) {
     it.lampe.bonus = it.survol;
     const d = Math.abs(camZ - F.z);
     if (d > 30) { if (bandes.some((b) => b.decroche)) bandes.forEach(poser); return; }
-    if (d > 18 && !tenue) return;
+    if (d > 26 && !tenue) return;
     // pas de temps FIXE (1/60 s) : un pas variable injecte de l'énergie et fait « sautiller » le tissu
     accu = Math.min(accu + dt, 3 / 60);
     let n = 0;

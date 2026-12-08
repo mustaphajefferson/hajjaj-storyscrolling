@@ -38,7 +38,7 @@ const amorti = (k, dt) => 1 - Math.exp(-k * dt);
 const racine = document.createElement("section"); racine.className = "kas"; racine.setAttribute("aria-hidden", "true");
 racine.innerHTML = `<canvas class="kas-gl" aria-label="Cassettes en 3D : faites défiler, survolez, cliquez pour choisir"></canvas><canvas class="kas-hud" aria-hidden="true"></canvas>
   <div class="kas-titre"><h2>Ma musique</h2><p>Gnawa de Marrakech, dub et reggae des sound systems de Londres, hip-hop, raï, chaâbi, rock… Hajjaj photographie toujours en musique.</p><blockquote>« Je mets un morceau et je photographie en rythme. C'est presque comme si je dansais avec l'appareil photo et avec le modèle. »<cite>Hassan Hajjaj, entretien avec Taous Dahmani, 2026</cite></blockquote></div>
-  <button class="kas-retour" type="button">Revenir dans la ruelle <kbd>Échap</kbd></button>
+  <button class="kas-retour" type="button"><span class="kas-fleche">←</span> Revenir dans la ruelle <kbd>Échap</kbd></button>
   <button class="kas-play" type="button" aria-label="Écouter / arrêter"><span class="kas-bobines"><i></i><i></i></span><b></b></button>`;
 document.body.appendChild(racine);
 let actif = false;
@@ -132,7 +132,7 @@ function etiquette(P, i) {
 }
 
 /* ---------- la colonne ---------- */
-const N = PISTES.length, DY = 0.78, L = N * DY;
+const N = PISTES.length, DY = 0.88, L = N * DY;
 // la traînée traverse l'écran en diagonale, du haut à gauche vers le bas à droite, en zigzag
 const DIAG = new THREE.Vector3(1.45, -1, 0).normalize(), PERP = new THREE.Vector3(1, 1.45, 0).normalize();
 const colonne = new THREE.Group(); scene.add(colonne);
@@ -155,12 +155,12 @@ for (let i = 0; i < N; i++) {
     i, P, pivot, g, base: {
       // positions « funky » : zigzag de part et d'autre de la diagonale, profondeur variée,
       // certaines à plat, d'autres debout ou sur la tranche, toutes tournées différemment
-      ang: 0, rad: 0, dx: (i % 2 ? 1 : -1) * (0.22 + r() * 0.2), dz: (r() - 0.5) * 0.5 - 0.15,
+      ang: 0, rad: 0, dx: (i % 2 ? 1 : -1) * (0.2 + r() * 0.14), dz: (i % 2 ? 0.12 : -0.22) + (r() - 0.5) * 0.12,
       rx: [-Math.PI / 2 + 0.55, -0.25, -Math.PI / 2 + 0.9, 0.15, -1.1][i % 5] + (r() - 0.5) * 0.3,
-      rz: (r() - 0.5) * 0.9, ry: (r() - 0.5) * 1.6, ech: 0.85 + r() * 0.3,
+      rz: (r() - 0.5) * 0.7, ry: (r() - 0.5) * 1.2, ech: 0.82 + r() * 0.14,
       ph: r() * 6.28,
     },
-    sortie: 0, cibleSortie: 0,
+    sortie: 0, cibleSortie: 0, survol: 0,
   };
   for (const o of g.children) if (o.isMesh) { o.userData.c = C; cibles.push(o); }
   cassettes.push(C);
@@ -187,19 +187,20 @@ const poussiere = (() => {
 })();
 // le titre arabe, immense, derrière la traînée de cassettes
 const titreFond = (() => {
-  const c = document.createElement("canvas"); c.width = 2560; c.height = 900; const x = c.getContext("2d");
+  const c = document.createElement("canvas"); c.width = 4096; c.height = 900; const x = c.getContext("2d");
   x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillStyle = "#e9c98f"; x.font = '400 520px "Rakkas"'; x.fillText("الموسيقى ديالي", 1280, 470);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.56, 0.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.32, fog: false, depthWrite: false }));
+  x.fillStyle = "#e9c98f"; x.font = '400 560px "Rakkas"'; x.fillText("الموسيقى ديالي", 2048, 470);
+  x.font = '400 300px "Rakkas"'; x.fillText("·", 120, 470);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(4.096, 0.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.13, fog: false, depthWrite: false }));
   m.renderOrder = -1; scene.add(m); return m;
 })();
 function placerTitre() {
   camera.position.set(0, 0.55, camera.position.z); camera.lookAt(0, -0.08, 0); camera.updateMatrixWorld();
   const paysage = innerWidth > innerHeight;
-  titreFond.position.copy(camera.localToWorld(new THREE.Vector3(paysage ? 0.3 : 0, paysage ? -0.35 : 0.4, -8.5)));
+  titreFond.position.copy(camera.localToWorld(new THREE.Vector3(0, paysage ? 0.1 : 0.4, -9)));
   titreFond.quaternion.copy(camera.quaternion);
-  titreFond.scale.setScalar(paysage ? 2.5 : 1.5);
+  titreFond.scale.setScalar(paysage ? 4.2 : 2.6);
 }
 
 /* ---------- filtre plein écran ---------- */
@@ -218,8 +219,8 @@ const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMater
       // traînées : des bandes horizontales décrochent et s'étirent selon la vitesse du scroll
       float bande = floor(uv.y * uRes.y / (3.0 + 9.0 * h1(floor(uv.y * 40.0))));
       float hb = h1(bande + floor(uT * 24.0) * 0.37);
-      float actif = step(0.8 - v * 0.15, hb);
-      float dec = (hb - 0.5) * v * 0.018 * actif;
+      float actif = step(0.9, hb);
+      float dec = (hb - 0.5) * v * 0.0025 * actif;
       uv.x += dec;
       // pixels arrachés : petits sauts aléatoires de l'échantillon, visibles sur les bords
       vec2 cel = floor(gl_FragCoord.xy / 1.0);
@@ -229,7 +230,7 @@ const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMater
       const int K = 6;
       for (int k = 0; k < K; k++) {
         float f = float(k) / float(K - 1);
-        c += texture2D(tScene, uv + saut + vec2(f * v * 0.008 * (0.4 + hb), 0.0)).rgb;
+        c += texture2D(tScene, uv + saut + vec2(f * v * 0.0012 * (0.4 + hb), 0.0)).rgb;
       }
       c /= float(K);
       c += (h2(gl_FragCoord.xy + fract(uT) * 100.0) - 0.5) * 0.035;      // grain
@@ -264,13 +265,14 @@ function viseur(x, y, actif) {
 
 /* ---------- interactions ---------- */
 const souris = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0, dedans: false };
-let cibleS = 0, s = 0, sPrec = 0, vitesse = 0;
-racine.addEventListener("wheel", (e) => { e.preventDefault(); cibleS += (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * 0.0011; }, { passive: false });
+let cibleS = 0, s = 0, sPrec = 0, vitesse = 0, calme = 0;
+const bouge = () => (calme = 0);
+racine.addEventListener("wheel", (e) => { e.preventDefault(); bouge(); cibleS += (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * 0.0011; }, { passive: false });
 let toucheY = null;
 racine.addEventListener("touchstart", (e) => { toucheY = e.touches[0].clientY; }, { passive: true });
-racine.addEventListener("touchmove", (e) => { if (toucheY === null) return; const y = e.touches[0].clientY; cibleS += (toucheY - y) * 0.004; toucheY = y; }, { passive: true });
+racine.addEventListener("touchmove", (e) => { if (toucheY === null) return; const y = e.touches[0].clientY; bouge(); cibleS += (toucheY - y) * 0.004; toucheY = y; }, { passive: true });
 addEventListener("touchend", () => (toucheY = null));
-addEventListener("keydown", (e) => { if (!actif) return; if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); cibleS += 0.5; } if (e.key === "ArrowUp") cibleS -= 0.5; if (e.key === "Escape") { if (choisie) choisir(null); else fermer(); } });
+addEventListener("keydown", (e) => { if (!actif) return; bouge(); if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); cibleS += 0.5; } if (e.key === "ArrowUp") cibleS -= 0.5; if (e.key === "Escape") { if (choisie) choisir(null); else fermer(); } });
 racine.addEventListener("pointermove", (e) => { souris.x = e.clientX; souris.y = e.clientY; souris.nx = e.clientX / innerWidth * 2 - 1; souris.ny = -(e.clientY / innerHeight) * 2 + 1; souris.dedans = true; });
 racine.addEventListener("pointerleave", () => (souris.dedans = false));
 
@@ -330,6 +332,7 @@ addEventListener("resize", () => { taille(); placerTitre(); });
 
 /* ---------- boucle ---------- */
 const horloge = new THREE.Timer(); let t = 0, entree = 0;
+const camFixe = new THREE.PerspectiveCamera();
 const pv = new THREE.Vector3(), qc = new THREE.Quaternion(), qFace = new THREE.Quaternion(), mFace = new THREE.Matrix4(), eul = new THREE.Euler();
 let raf = 0;
 function boucleRendu() {
@@ -338,6 +341,11 @@ function boucleRendu() {
   entree = Math.min(1, entree + dt / 1.8);
   const e = 1 - Math.pow(1 - entree, 3);
   // scroll amorti + inertie
+  calme += dt;
+  const repos = clamp((calme - 2.5) / 2, 0, 1);        // personne ne touche : la traînée défile toute seule
+  cibleS += dt * 0.16 * repos;
+  titreFond.material.map.offset.x = (titreFond.material.map.offset.x + dt * 0.012) % 1;
+  titreFond.material.opacity = 0.11 + Math.sin(t * 0.4) * 0.03;
   s += (cibleS - s) * amorti(3.2, dt);
   vitesse = lerp(vitesse, (s - sPrec) / Math.max(dt, 1e-3), amorti(10, dt)); sPrec = s;
   const montee = (1 - e) * -0.9;                       // entrée : la colonne monte dans le cadre
@@ -347,23 +355,26 @@ function boucleRendu() {
   camera.position.x = lerp(camera.position.x, souris.nx * 0.12, amorti(2, dt));
   camera.position.y = lerp(camera.position.y, 0.55 + souris.ny * 0.06, amorti(2, dt));
   camera.lookAt(0, -0.08, 0);
+  camFixe.position.set(0, 0.55, camera.position.z); camFixe.lookAt(0, -0.08, 0); camFixe.updateMatrixWorld();
   for (const C of cassettes) {
     const B = C.base;
     let y = ((-C.i * DY + s) % L + L) % L - L / 2;        // boucle infinie
-    y += Math.sin(t * 0.6 + B.ph) * 0.006;
+    y += Math.sin(t * 0.6 + B.ph) * 0.02;
+    C.survol += ((survol === C && !C.cibleSortie ? 1 : 0) - C.survol) * amorti(7, dt);
     C.sortie += (C.cibleSortie - C.sortie) * amorti(4, dt);
     const ang = B.ang;
     C.pivot.position.copy(DIAG).multiplyScalar(-y).add(new THREE.Vector3(B.dx, 0, B.dz)); C.pivot.position.y += montee;
-    eul.set(B.rx + Math.sin(t * 0.4 + B.ph) * 0.02, B.ry + Math.sin(t * 0.3 + B.ph) * 0.04, B.rz, "YXZ");
+    eul.set(B.rx + Math.sin(t * 0.5 + B.ph) * 0.05 - C.survol * 0.35, B.ry + Math.sin(t * 0.35 + B.ph) * 0.1 + C.survol * Math.sin(t * 3) * 0.08, B.rz * (1 - C.survol * 0.5), "YXZ");
     C.pivot.quaternion.setFromEuler(eul);
     C.pivot.position.addScaledVector(PERP, B.dx + Math.sin(y * 1.7 + B.ph) * 0.06).sub(new THREE.Vector3(B.dx, 0, 0));
-    C.pivot.scale.setScalar(lerp(B.ech, 1, C.sortie));
+    C.pivot.position.z += C.survol * 0.28; C.pivot.position.y += C.survol * 0.05;
+    C.pivot.scale.setScalar(lerp(B.ech * (1 + C.survol * 0.06), 0.72, C.sortie));   // la choisie passe DEVANT la traînée
     if (C.sortie > 0.001) {         // la cassette choisie sort de la pile et se tourne vers nous
       colonne.updateMatrixWorld();
-      const dest = camera.localToWorld(new THREE.Vector3(innerWidth > innerHeight ? 1.05 : 0.1, innerWidth > innerHeight ? 0.38 : 0.6, -3.8));
+      const dest = camFixe.localToWorld(new THREE.Vector3(innerWidth > innerHeight ? 0.8 : 0.07, innerWidth > innerHeight ? 0.31 : 0.43, -2.7));
       const loc = colonne.worldToLocal(dest.clone());
       C.pivot.position.lerp(loc, C.sortie);
-      mFace.lookAt(camera.position.clone().add(new THREE.Vector3(0, 0.35, 0)), dest, camera.up); qFace.setFromRotationMatrix(mFace);
+      mFace.lookAt(camFixe.position.clone().add(new THREE.Vector3(0, 0.35, 0)), dest, camera.up); qFace.setFromRotationMatrix(mFace);
       qc.copy(colonne.quaternion).invert().multiply(qFace);
       C.pivot.quaternion.slerp(qc, C.sortie);
       C.g.rotation.y = (Math.sin(t * 0.8) * 0.18 - 0.25) * C.sortie;
@@ -381,7 +392,7 @@ function boucleRendu() {
   // rendu
   renderer.setRenderTarget(cible); renderer.render(scene, camera);
   renderer.setRenderTarget(null);
-  const U = post.material.uniforms; U.uT.value = t; U.uVit.value = clamp(vitesse * 0.3, -1, 1); U.uFondu.value = e;
+  const U = post.material.uniforms; U.uT.value = t; U.uVit.value = clamp(vitesse * 0.2, -1, 1); U.uFondu.value = e;
   renderer.render(scenePost, camPost);
   // HUD
   hx.clearRect(0, 0, innerWidth, innerHeight);
@@ -413,6 +424,6 @@ function fermer() {
   setTimeout(() => { actif = false; racine.classList.remove("ouvert", "sort"); racine.setAttribute("aria-hidden", "true"); auFermer?.(); }, 900);
 }
 racine.querySelector(".kas-retour").addEventListener("click", fermer);
-window.__k = { cassettes, aller: (v) => (cibleS = v), choisir: (i) => choisir(cassettes[i]), jouerC, ouvrir, fermer };
+window.__k = { THREE, cassettes, aller: (v) => (cibleS = v), choisir: (i) => choisir(cassettes[i]), jouerC, ouvrir, fermer };
 return { ouvrir, fermer, get actif() { return actif; } };
 }

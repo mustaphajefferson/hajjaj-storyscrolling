@@ -4,7 +4,7 @@
    caméra approche et s'éteint derrière elle. */
 import * as THREE from "three";
 
-const NB = 6;
+const NB = 8;
 const lampes = [];
 const spots = [];
 
@@ -32,11 +32,19 @@ export function majLumieres(camZ, dt) {
     const cible = d > 5 ? 0 : THREE.MathUtils.clamp(1 - (-d - 4) / 15, 0, 1);
     l.lumiere += (cible - l.lumiere) * (1 - Math.exp(-dt * 2));
   }
-  const proches = lampes.slice().sort((a, b) => Math.abs(a.wc.z - camZ + 4) - Math.abs(b.wc.z - camZ + 4)).slice(0, NB);
-  spots.forEach((s, i) => {
-    const l = proches[i];
-    if (!l) { s.intensity = 0; return; }
+  // les lampes les plus proches ; une lampe garde son spot tant qu'elle reste choisie, et un spot
+  // réassigné repart de zéro et monte en douceur (plus d'objets qui « s'allument d'un coup »)
+  const proches = new Set(lampes.slice().sort((a, b) => Math.abs(a.wc.z - camZ + 4) - Math.abs(b.wc.z - camZ + 4)).slice(0, NB));
+  for (const s of spots) if (s.userData.l && !proches.has(s.userData.l)) s.userData.l = null;
+  for (const l of proches) {
+    if (spots.some((s) => s.userData.l === l)) continue;
+    const libre = spots.find((s) => !s.userData.l); if (libre) { libre.userData.l = l; libre.userData.f = 0; }
+  }
+  for (const s of spots) {
+    const l = s.userData.l;
+    if (!l) { s.intensity = 0; continue; }
+    s.userData.f = Math.min(1, (s.userData.f || 0) + dt * 0.8);
     s.position.copy(l.wp); s.target.position.copy(l.wc);
-    s.intensity = 70 * l.force * l.lumiere * (1 + l.bonus * 0.25);
-  });
+    s.intensity = 70 * l.force * l.lumiere * (1 + l.bonus * 0.25) * s.userData.f * s.userData.f;
+  }
 }

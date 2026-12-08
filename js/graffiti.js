@@ -50,7 +50,7 @@ function texBombe(coul) {
 
 export function creerGraffiti(scene) {
   const S = GRAFFITI;
-  const { g, it } = station(scene, S, { type: "graffiti", titre: "Le mur", sous: "Prenez une bombe et peignez", hauteurVue: 2.9, cible: [0, 1.6, 0.1], force: 0.7 });
+  const { g, it } = station(scene, S, { type: "graffiti", titre: "Le mur", sous: "Prenez une bombe, peignez par-dessus", hauteurVue: 2.9, cible: [0, 1.5, 0.1], lampe: [[0, 5.0, 2.7], [0, 1.4, 0]], force: 0.95 });
   const tex = toile(TW, TH, murTag, { grainA: 0.05 });
   const ctx = tex.userData.ctx;
   const mur = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92 })), "mur");
@@ -64,6 +64,13 @@ export function creerGraffiti(scene) {
     const t = tete.clone(); t.position.y = 0.115; m.add(t); g.add(m);
     const B = { m, c, v: 0, e: 0 }; m.userData.bombe = B; return B;
   });
+  // l'état d'origine (pour effacer ce qu'on a peint) + deux plaques : la consigne et « effacer »
+  const origine = ctx.getImageData(0, 0, TW, TH);
+  const plaque = (txt, w, fond, encre) => toile(512, 96, (c, W2, H2) => { c.fillStyle = fond; c.fillRect(0, 0, W2, H2); c.fillStyle = encre; c.font = '400 34px "Alfa Slab One"'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, W2 / 2, H2 / 2 + 2); }, { grainA: 0.04 });
+  const consigne = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.28), new THREE.MeshStandardMaterial({ map: plaque("PEIGNEZ PAR-DESSUS", 1.5, "#111111", "#ffd400"), roughness: 0.6 }));
+  consigne.position.set(-LW / 2 + 0.85, 0.25 + LH + 0.2, 0.025); g.add(consigne);
+  const effacer = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.21), new THREE.MeshStandardMaterial({ map: plaque("✕ EFFACER MES TAGS", 1.1, "#f4f2ee", "#111111"), roughness: 0.6 })), "effacer");
+  effacer.position.set(LW / 2 - 0.6, 0.25 + LH + 0.2, 0.025); g.add(effacer);
   it.texte({ date: "La rue", titre: "Le mur", technique: ["Bombes de peinture", "Cliquez une bombe, peignez"], paragraphes: ["Texte provisoire. Londres dans les années 80 : hip-hop, sound systems, graffitis. Hajjaj vient de là. À votre tour de laisser une trace."] }, LW, 1.7);
 
   let couleur = COULEURS[0], peint = false, dernier = null, sifflement = null;
@@ -96,6 +103,7 @@ export function creerGraffiti(scene) {
   it.saisir = (hit, ray) => {
     const d = hit.object.userData;
     if (d.part === "bombe") { couleur = d.bombe.c; bombes.forEach((B) => (B.e = B === d.bombe ? 1 : 0)); d.bombe.v = 3; return true; }
+    if (d.part === "effacer") { ctx.putImageData(origine, 0, 0); tex.needsUpdate = true; effacer.scale.setScalar(0.9); setTimeout(() => effacer.scale.setScalar(1), 150); return true; }
     if (d.part === "mur") { peint = true; dernier = null; const uv = uvSous(ray); if (uv) tracer(uv); pschhh(true); return true; }
     return false;
   };

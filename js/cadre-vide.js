@@ -4,8 +4,7 @@
 import * as THREE from "three";
 import { CADRE_VIDE } from "./data.js";
 import { station, toile, souffle } from "./peint.js";
-import { motif } from "./cloth.js";
-import { texCanette } from "./star.js";
+import { texCanette } from "./canettes.js";
 
 export function creerCadreVide(scene) {
   const S = CADRE_VIDE;
@@ -21,14 +20,15 @@ export function creerCadreVide(scene) {
     const m = new THREE.Mesh(geo, mats[(i + j) % 3]); m.position.set(-LT / 2 + cw * (i + 0.5), YC - HT / 2 + ch * (j + 0.5), 0.1); m.rotation.y = -Math.PI / 2; g.add(m); canettes.push(m);
   }
   // l'intérieur : la natte (ou la caméra)
-  const tn = motif("natte"); tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(1, 1.2);
+  // l'intérieur est vide : un fond crème, juste une invitation (la caméra le remplit au clic)
+  const tn = toile(512, 660, (c, W, H) => { c.fillStyle = "#e9e1d2"; c.fillRect(0, 0, W, H); c.strokeStyle = "rgba(40,30,20,.35)"; c.setLineDash([10, 10]); c.lineWidth = 3; c.strokeRect(40, 40, W - 80, H - 80); c.setLineDash([]); c.fillStyle = "rgba(40,30,20,.55)"; c.textAlign = "center"; c.font = '400 40px "Alfa Slab One"'; c.fillText("VOTRE PORTRAIT", W / 2, H / 2 - 10); c.font = '600 26px "Manrope"'; c.fillText("cliquez pour allumer la caméra", W / 2, H / 2 + 34); }, { grainA: 0.05 });
   const mat = new THREE.ShaderMaterial({
     uniforms: { map: { value: tn }, video: { value: null }, uV: { value: 0 }, uFlash: { value: 0 }, uT: { value: 0 } },
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
     fragmentShader: `uniform sampler2D map, video; uniform float uV, uFlash, uT; varying vec2 vUv;
       vec3 pop(vec3 c){ float l = dot(c, vec3(.3,.59,.11)); c = mix(vec3(l), c, 1.9); c = floor(clamp(c,0.,1.) * 5.0 + 0.5) / 5.0; return c; }
       void main(){
-        vec3 n = texture2D(map, vUv * vec2(1.0, 1.2)).rgb * 0.85;
+        vec3 n = texture2D(map, vUv).rgb * 0.85;
         vec3 v = vec3(0.0);
         if (uV > 0.0) { vec3 cam = texture2D(video, vec2(1.0 - vUv.x, vUv.y)).rgb; v = pop(cam); }
         vec3 c = mix(n, v, uV) + uFlash;

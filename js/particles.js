@@ -36,7 +36,7 @@ export function creerParticules(scene, nombre = 900) {
       void main() {
         float d = length(gl_PointCoord - 0.5);
         float a = smoothstep(0.5, 0.0, d);
-        gl_FragColor = vec4(vec3(1.0, 0.93, 0.8) * a * vA * 0.55, 1.0);
+        gl_FragColor = vec4(vec3(1.0, 0.85, 0.6) * pow(a * vA * 0.55, 2.2), 1.0);
       }`,
   });
   const pts = new THREE.Points(geo, mat);

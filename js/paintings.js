@@ -38,7 +38,7 @@ export function lampeTableau(largeur) {
   fente.position.y = -0.04; lampe.add(fente);
   for (const s of [-0.4, 0.4]) {
     const bras = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.44, 8), matLaiton);
-    bras.rotation.x = Math.PI / 2 - 0.5; bras.position.set(s * largeur, 0.1, -0.19); lampe.add(bras);
+    bras.rotation.x = Math.atan2(-0.39, 0.2); bras.position.set(s * largeur, 0.1, -0.195); lampe.add(bras);   // de la barre à la patte murale
     const patte = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 16), matLaiton);
     patte.rotation.x = Math.PI / 2; patte.position.set(s * largeur, 0.2, -0.39); lampe.add(patte);
   }
@@ -67,7 +67,7 @@ const fragEcrit = `
     vec2 flou = vec2((1.0 - net) * 0.004, 0.0);
     vec4 c = (texture2D(map, vUv) + texture2D(map, vUv + flou) + texture2D(map, vUv - flou)) / 3.0;
     vec3 encre = mix(vec3(1.0, 0.78, 0.4), vec3(1.0), net);
-    gl_FragColor = vec4(c.rgb * encre, c.a * (0.25 + 0.75 * net) * 0.95);
+    gl_FragColor = vec4(pow(c.rgb, vec3(2.2)) * encre, c.a * (0.25 + 0.75 * net) * 0.95);
   }`;
 
 // fait avancer l'écriture des textes d'une station (s'écrit quand on s'est approché, s'efface vite en partant)

@@ -17,18 +17,16 @@ import { creerSalon } from "./salon.js";
 import { creerFlottants } from "./floating.js";
 import { initLumieres, majLumieres } from "./lights.js";
 import { creerCameraCtrl, Z_DEPART } from "./camera.js";
-import { creerStar } from "./star.js";
 import { creerBoombox } from "./boombox.js";
 import { creerCaisses } from "./caisses.js";
-import { creerSacs } from "./sacs.js";
-import { creerCouture } from "./couture.js";
 import { creerGraffiti } from "./graffiti.js";
 import { creerStudio } from "./studio.js";
-import { creerPortant, creerDjellabas } from "./vetements.js";
 import { creerCadreVide } from "./cadre-vide.js";
-import { creerCartes, creerValise, creerBarque, creerSono } from "./larache.js";
+import { creerCartes, creerValise, creerSono } from "./larache.js";
 import { creerKesh } from "./kesh.js";
 import { creerCiel } from "./ciel.js";
+import { creerBloom } from "./bloom.js";
+import { couperSon, estMuet } from "./musique.js";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -50,6 +48,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.3;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+const bloom = creerBloom(renderer);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020203);
 scene.fog = new THREE.FogExp2(0x070a16, 0.03);
@@ -79,11 +78,12 @@ const ciel = creerCiel(scene, camera);
 // les stations (œuvres, tissus, projecteur, platine, étagère) sont créées une fois les polices chargées
 let stations = [], cibles = [], flottants = { maj() {} };
 function creerStations() {
-  stations = [...creerOeuvres(scene, loader, renderer), creerStar(scene, loader), creerVinyle(scene, loader), creerBoombox(scene, () => ouvrirMusique()),
-    creerEtagere(scene, loader), creerCaisses(scene), creerSacs(scene), creerSalon(scene), creerCouture(scene), creerGraffiti(scene),
-    creerFil(scene), creerStudio(scene, loader), creerPortant(scene), creerCadreVide(scene),
-    creerCartes(scene), creerValise(scene), creerBarque(scene), creerSono(scene),
-    ...creerKesh(scene), creerDjellabas(scene)];
+  stations = [...creerOeuvres(scene, loader, renderer),
+    creerCartes(scene), creerValise(scene),
+    creerVinyle(scene, loader), creerSono(scene), creerGraffiti(scene), creerBoombox(scene, () => ouvrirMusique()),
+    creerEtagere(scene, loader), creerCaisses(scene), creerSalon(scene),
+    creerFil(scene), creerStudio(scene, loader), creerCadreVide(scene),
+    ...creerKesh(scene)];
   flottants = creerFlottants(scene, loader, mobile ? 18 : 30);
   cibles = stations.flatMap((s) => s.cibles);
 }
@@ -150,7 +150,8 @@ function majProgression(p) {
 
 /* ---------- survol, clic, et manipulation des installations ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-let survolee = null, down = null, tenue = null;
+let survolee = null, surCiel = false, down = null, tenue = null;
+const CIEL_ETIQ = { titre: "Le ciel", sous: "Cliquez pour lever la tête et voir les constellations", interactif: false };
 const viser = (e) => { ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); };
 const toucher = (liste, max = 22) => { const h = ray.intersectObjects(liste, false)[0]; return h && h.distance < max ? h : null; };
 
@@ -182,7 +183,7 @@ canvas.addEventListener("pointerup", (e) => {
     else if (st) ouvrir(st);
     else if (ndc.y > 0.35) ouvrirCiel();           // clic vers le ciel : on lève la tête
   } else if (etat === ETAT.CIEL) {
-    if (!ciel.clic(e.clientX, e.clientY) && e.clientY > innerHeight * 0.8) fermerCiel();
+    if (cam.etat.ciel > 0.9) fermerCiel();
   } else if (etat === ETAT.VIEWING) {
     const f = cam.etat.focus;
     // clic à côté (ou sur une œuvre simple) = on recule
@@ -195,7 +196,6 @@ addEventListener("wheel", (e) => {
   if (etat === ETAT.VIEWING && !tenue && Math.abs(e.deltaY) > 4 && cam.etat.k > 0.95) fermer();
   if (etat === ETAT.CIEL && Math.abs(e.deltaY) > 4 && cam.etat.ciel > 0.9) fermerCiel();
 }, { passive: true });
-addEventListener("pointermove", (e) => { if (etat === ETAT.CIEL) document.body.classList.toggle("survol", ciel.survol(e.clientX, e.clientY)); });
 
 /* ---------- le ciel : on lève la tête ---------- */
 function ouvrirCiel() {
@@ -244,7 +244,7 @@ function fermer() {
 /* ---------- redimensionnement ---------- */
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight; camera.fov = fovPour(camera.aspect); camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setSize(innerWidth, innerHeight, false); bloom.taille();
   const dpr = Math.min(devicePixelRatio, 2);
   eau.getRenderTarget().setSize(Math.round(innerWidth * dpr * 0.5 * qualiteEau), Math.round(innerHeight * dpr * 0.5 * qualiteEau));
 });
@@ -271,6 +271,7 @@ function boucle() {
   for (const s of stations) s.maj(dt, t, z);
   titres.maj(z, t);
   ciel.maj(dt, reduit ? 0 : t);
+  { const c = THREE.MathUtils.smoothstep(cam.etat.ciel, 0.15, 0.85); scene.fog.density = 0.03 + c * c * 0.9; couloir.groupe.visible = c < 0.9; }
   couloir.maj(z, t);
   flottants.maj(reduit ? 0 : t);
   particules.maj(reduit ? 0 : t);
@@ -281,12 +282,17 @@ function boucle() {
     ray.setFromCamera(ndc, camera);
     const hit = toucher(cibles);
     const o = hit ? hit.object.userData.station || null : null;
-    if (o !== survolee) { survolee = o; document.body.classList.toggle("survol", !!o); montrerEtiquette(mobile ? null : o); }
+    const versCiel = !o && ndc.y > 0.35;
+    if (o !== survolee || versCiel !== surCiel) {
+      survolee = o; surCiel = versCiel;
+      document.body.classList.toggle("survol", !!o || versCiel);
+      montrerEtiquette(mobile ? null : (o || (versCiel ? CIEL_ETIQ : null)));
+    }
     // ronds dans l'eau sous la souris
     if (ray.ray.intersectPlane(planEau, souris3D)) eau.material.uniforms.uSouris.value.copy(souris3D);
   }
-  else if (survolee) { survolee = null; document.body.classList.remove("survol"); montrerEtiquette(null); }
-  if (survolee) etiquette.style.transform = `translate(${curseur.x + 18}px, ${curseur.y + 14}px)`;
+  else if (survolee || surCiel) { survolee = null; surCiel = false; document.body.classList.remove("survol"); montrerEtiquette(null); }
+  if (survolee || surCiel) etiquette.style.transform = `translate(${curseur.x + 18}px, ${curseur.y + 14}px)`;
   majProgression(etat === ETAT.VIEWING || etat === ETAT.CIEL || etat === ETAT.MUSIQUE ? scrollGarde / maxScroll() : scrollY / maxScroll());
   for (const o of stations) o.survol += ((o === survolee || o === cam.etat.focus ? 1 : 0) - o.survol) * (1 - Math.exp(-dt * 6));
   const u = eau.material.uniforms.uForce; u.value += ((etat === ETAT.WALKING ? 1 : 0) - u.value) * dt;
@@ -299,7 +305,7 @@ function boucle() {
   if (etat === ETAT.WALKING && z < COULOIR.porte + 3.5 && scrollY / maxScroll() > 0.975) { setEtat(ETAT.FINAL); $("#fin").classList.add("visible"); }
   if (etat === ETAT.FINAL && scrollY / maxScroll() < 0.95) { setEtat(ETAT.WALKING); $("#fin").classList.remove("visible"); }
 
-  renderer.render(scene, camera);
+  bloom.rendre(scene, camera);
 
   // qualité adaptative : si les 90 premières images sont lentes, on baisse la résolution
   if (!fps.fait && etat !== ETAT.LOADING) {
@@ -307,7 +313,7 @@ function boucle() {
     if (fps.n === 90) {
       fps.fait = true;
       if (fps.somme / 90 > 1 / 40) {
-        renderer.setPixelRatio(1); qualiteEau = 0.5;
+        renderer.setPixelRatio(1); bloom.taille(); qualiteEau = 0.5;
         const dpr = Math.min(devicePixelRatio, 2);
         eau.getRenderTarget().setSize(Math.round(innerWidth * dpr * 0.5 * qualiteEau), Math.round(innerHeight * dpr * 0.5 * qualiteEau));
       }
@@ -348,7 +354,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   if (etat !== ETAT.WALKING) return;
   setEtat(ETAT.MUSIQUE); scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=32"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=33"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner
 }
@@ -360,3 +366,9 @@ function fermerMusique() {
 }
 document.querySelector(".cassette-lien")?.addEventListener("click", (e) => { e.preventDefault(); ouvrirMusique(e.clientX, e.clientY); });
 if (location.hash === "#musique") charge.then(() => setTimeout(() => ouvrirMusique(), 900));
+
+// le son : on peut le couper à tout moment, partout (couloir et « Ma musique »)
+document.querySelector(".son").addEventListener("click", (e) => {
+  const b = e.currentTarget, m = !estMuet(); couperSon(m);
+  b.classList.toggle("muet", m); b.setAttribute("aria-pressed", String(m)); b.setAttribute("aria-label", m ? "Remettre le son" : "Couper le son");
+});

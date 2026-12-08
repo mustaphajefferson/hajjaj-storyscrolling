@@ -1,5 +1,5 @@
-/* Partie III. Le studio dans la rue : fond en natte, caisse rouge pour s'asseoir, parapluie réflecteur,
-   appareil sur trépied. Clic sur l'appareil : le flash crépite, et un tirage apparaît sur le mur
+/* Le studio dans la rue : un fond en natte tendu sur une barre, l'enseigne peinte du studio. C'est le
+   visiteur qui photographie : clic = le flash crépite, et un tirage apparaît sur le mur
    (il se révèle comme un Polaroid). Chaque clic, une autre star. */
 import * as THREE from "three";
 import { STUDIO } from "./data.js";
@@ -10,42 +10,32 @@ const TIRAGES = ["billie-eilish", "caravane", "gnawa-assis", "maia-barouh", "yak
 
 export function creerStudio(scene, loader) {
   const S = STUDIO;
-  const { g, it } = station(scene, S, { type: "studio", titre: "Le studio", sous: "Cliquez l'appareil : flash", hauteurVue: 2.8, cible: [0.3, 1.4, 0.6], force: 0.55 });
-  // fond en natte (rose framboise, comme Keziah Jones)
-  const tn = motif("natte"); tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(2.2, 2.4);
-  const fond = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.7, 1, 8), new THREE.MeshStandardMaterial({ map: tn, color: 0xe0708e, roughness: 0.9 }));
-  fond.position.set(-0.4, 1.35, 0.03); g.add(fond);
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshStandardMaterial({ map: tn, color: 0xe0708e, roughness: 0.9 })); sol.rotation.x = -Math.PI / 2; sol.position.set(-0.4, 0.012, 0.6); g.add(sol);
-  // caisse rouge = tabouret
-  const rouge = new THREE.MeshStandardMaterial({ color: 0xc8202a, roughness: 0.55 });
-  const caisse = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.36), rouge); caisse.position.set(-0.45, 0.17, 0.55); g.add(caisse);
-  // parapluie réflecteur argenté sur pied
+  const { g, it } = station(scene, S, { type: "studio", titre: "Le studio", sous: "Cliquez : c'est vous qui prenez la photo", hauteurVue: 2.9, cible: [0.1, 1.5, 0.5], lampe: [[0.1, 4.7, 2.5], [0.1, 1.35, 0]], force: 0.7 });
+  // fond en natte (rose framboise, comme Keziah Jones), qui descend jusqu'au sol et s'y déroule
+  const tn = motif("natte"); tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(2.0, 2.4);
+  const mn = new THREE.MeshStandardMaterial({ map: tn, color: 0xe0708e, roughness: 0.9, side: THREE.DoubleSide });
+  const fond = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.6), mn), "fond"); fond.position.set(-0.5, 1.3 + 0.02, 0.03); g.add(fond);
+  const geoSol = new THREE.PlaneGeometry(2.2, 1.0, 1, 6), ps = geoSol.attributes.position;
+  for (let k = 0; k < ps.count; k++) { const y = ps.getY(k) + 0.5; ps.setXYZ(k, ps.getX(k), Math.max(0, 0.18 - y * 0.6) * (y < 0.3 ? 1 : 0), y); }   // petit arrondi contre le mur
+  geoSol.computeVertexNormals(); geoSol.computeBoundingSphere();
+  const sol = it.ajoute(new THREE.Mesh(geoSol, mn), "fond"); sol.position.set(-0.5, 0.012, 0.03); g.add(sol);
+  // barre qui tient le fond, et l'enseigne peinte du studio
   const metal = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.4, metalness: 0.6 });
-  const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.8, 6), metal); pied.position.set(-1.45, 0.9, 1.1); g.add(pied);
-  const parapluie = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 8, 0, Math.PI * 2, 0, 0.9), new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 0.7, roughness: 0.25, side: THREE.DoubleSide }));
-  parapluie.position.set(-1.45, 1.8, 1.1); parapluie.rotation.set(0.3, 0, -1.1); g.add(parapluie);
-  // trépied + appareil
-  const app = new THREE.Group(); app.position.set(0.85, 0, 1.15); app.rotation.y = -2.1; g.add(app);
-  for (let i = 0; i < 3; i++) { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.35, 6), metal); const a = (i / 3) * Math.PI * 2; j.position.set(Math.cos(a) * 0.18, 0.62, Math.sin(a) * 0.18); j.rotation.set(Math.sin(a) * 0.28, 0, -Math.cos(a) * 0.28); app.add(j); }
-  const face = toile(256, 160, (c, W, H) => { c.fillStyle = "#1b1b1c"; c.fillRect(0, 0, W, H); c.fillStyle = "#b9bcc2"; c.fillRect(0, 0, W, 34); c.fillStyle = "#d72631"; c.fillRect(W * 0.08, 8, 20, 18); c.fillStyle = "#111"; c.font = '400 18px "Alfa Slab One"'; c.fillText("HAJJAJ 6×6", W * 0.4, 27); for (let y = 40; y < H; y += 4) { c.fillStyle = `rgba(255,255,255,${Math.random() * 0.05})`; c.fillRect(0, y, W, 2); } usure(c, W, H, 30, 0.15); });
-  const noir = new THREE.MeshStandardMaterial({ color: 0x1b1b1c, roughness: 0.5 });
-  const corps = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.14), [noir, noir, noir, noir, new THREE.MeshStandardMaterial({ map: face, roughness: 0.5 }), noir]), "appareil"); corps.position.y = 1.36; app.add(corps);
-  const objectif = it.ajoute(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.12, 20), noir), "appareil"); objectif.rotation.x = Math.PI / 2; objectif.position.set(0, 1.35, 0.12); app.add(objectif);
-  const verreO = new THREE.Mesh(new THREE.CircleGeometry(0.042, 20), new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.9, roughness: 0.05 })); verreO.position.set(0, 1.35, 0.181); app.add(verreO);
-  const torche = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.06), noir), "appareil"); torche.position.set(0, 1.5, 0.02); app.add(torche);
-  const vitre = new THREE.Mesh(new THREE.PlaneGeometry(0.085, 0.05), new THREE.MeshBasicMaterial({ color: 0xbfc4c9, toneMapped: false })); vitre.position.set(0, 1.5, 0.051); app.add(vitre);
-  const eclair = new THREE.PointLight(0xf4f6ff, 0, 7, 1.4); eclair.position.set(0, 1.5, 0.3); app.add(eclair);
+  const barre = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.4, 8), metal); barre.rotation.z = Math.PI / 2; barre.position.set(-0.5, 2.64, 0.06); g.add(barre);
+  const ens = toile(1024, 256, (c, W, H) => { c.fillStyle = "#1d3fbb"; c.fillRect(0, 0, W, H); c.strokeStyle = "#ffd400"; c.lineWidth = 10; c.strokeRect(14, 14, W - 28, H - 28); c.fillStyle = "#ffd400"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '400 120px "Rakkas"'; c.fillText("ستوديو", W * 0.26, H * 0.52); c.fillStyle = "#f4f2ee"; c.font = '400 70px "Alfa Slab One"'; c.fillText("STUDIO PHOTO", W * 0.66, H * 0.42); c.font = '600 34px "Manrope"'; c.fillText("Portraits · Marrakech", W * 0.66, H * 0.72); usure(c, W, H, 90, 0.18); });
+  const enseigne = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.47), new THREE.MeshStandardMaterial({ map: ens, roughness: 0.7 })); enseigne.position.set(0.1, 3.05, 0.03); g.add(enseigne);
+  // le flash part de là où on se tient (c'est le visiteur qui photographie)
+  const eclair = new THREE.PointLight(0xf4f6ff, 0, 8, 1.4); eclair.position.set(0.2, 1.7, 2.2); g.add(eclair);
 
   // le tirage qui apparaît sur le mur (cadre blanc façon Polaroid)
-  const cadre = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.04, 0.03), new THREE.MeshStandardMaterial({ color: 0xf1ede4, roughness: 0.7 })); cadre.position.set(1.45, 1.75, 0.03); g.add(cadre);
+  const cadre = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.04, 0.03), new THREE.MeshStandardMaterial({ color: 0xf1ede4, roughness: 0.7 })); cadre.position.set(1.25, 1.6, 0.03); g.add(cadre);
   const matT = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.7 });
-  const tirage = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.8), matT), "tirage"); tirage.position.set(1.45, 1.8, 0.05); g.add(tirage);
+  const tirage = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.8), matT), "tirage"); tirage.position.set(1.25, 1.65, 0.05); g.add(tirage);
   const textures = TIRAGES.map((n) => { const t = loader.load(`assets/oeuvres/${n}.jpg`); t.colorSpace = THREE.SRGBColorSpace; return t; });
-  it.texte({ date: "Marrakech", titre: "Le studio", technique: ["Natte, caisse, réflecteur", "Cliquez l'appareil"], paragraphes: ["Texte provisoire. Hajjaj installe son studio n'importe où : une natte en plastique au mur, une caisse pour s'asseoir, un réflecteur. La rue devient studio, le passant devient une star."] }, 3.6, 1.7);
+  it.texte({ date: "Marrakech", titre: "Le studio", technique: ["Une natte, une barre, la rue", "Cliquez : flash"], paragraphes: ["Texte provisoire. Hajjaj installe son studio n'importe où : une natte en plastique au mur, une caisse pour s'asseoir, un réflecteur. La rue devient studio, le passant devient une star."] }, 3.6, 1.7);
 
   let flash = 0, revele = 0, iT = -1;
   it.saisir = (hit) => {
-    if (hit.object.userData.part !== "appareil" && hit.object.userData.part !== "tirage") return false;
     flash = 1; revele = 0; iT = (iT + 1) % textures.length;
     // crépitement : le condensateur qui charge puis le claquement
     note(2400, { type: "sawtooth", duree: 0.5, gain: 0.015, filtre: 6000 });
@@ -60,7 +50,7 @@ export function creerStudio(scene, loader) {
     if (Math.abs(camZ - S.z) > 25) return;
     flash = Math.max(0, flash - dt * 3.5);
     const f = flash > 0.7 ? 1 : flash * flash;
-    eclair.intensity = f * 60; vitre.material.color.setScalar(0.75 + f * 4);
+    eclair.intensity = f * 60;
     // le Polaroid se révèle : du noir au blanc laiteux, puis à l'image
     if (matT.map) { revele = Math.min(1, revele + dt * 0.35); const r = revele; matT.color.setRGB(0.2 + r * 0.7, 0.18 + r * 0.72, 0.15 + r * 0.7); }
   };

@@ -1,12 +1,15 @@
 /* Petite usine à sons, tout en code (aucun fichier audio) : boucles provisoires pour les disques,
    cordes pincées (guembri), qraqeb, klaxon. À remplacer par de vrais morceaux (Acid Arab…) plus tard. */
 
-let ctxAudio = null;
+let ctxAudio = null, muet = false;
 export function audio() {
-  if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctxAudio.state === "suspended") ctxAudio.resume();
+  if (!ctxAudio) { ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); if (muet) ctxAudio.suspend(); }
+  if (ctxAudio.state === "suspended" && !muet) ctxAudio.resume();
   return ctxAudio;
 }
+// couper / remettre TOUT le son du site (le bouton en bas à droite, partout)
+export function couperSon(v) { muet = v; if (ctxAudio) (v ? ctxAudio.suspend() : ctxAudio.resume()); }
+export const estMuet = () => muet;
 
 // joue un Float32Array une fois (sons courts)
 export function jouer(buf, gain = 1, pan = 0) {

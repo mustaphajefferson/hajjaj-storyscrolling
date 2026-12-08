@@ -9,14 +9,15 @@ export const COULOIR = {
   eau: 4.4,            // largeur du bassin central
   hauteur: 7,
   debut: 8,            // z de l'entrée
-  porte: -184,         // z du mur du fond (la grande porte)
-  fin: -198,           // fond de la pièce lumineuse derrière
+  porte: -180,         // z du mur du fond (la grande porte)
+  fin: -194,           // fond de la pièce lumineuse derrière
 };
 
-// Le parcours en 5 parties : I My Rock Stars · II Andy Wahloo · III Le studio dans la rue ·
-// IV Larache → Londres · V Kesh Angels. cote -1 = mur de gauche, 1 = mur de droite, 0 = dans l'eau.
+// Le parcours, dans l'ordre de sa vie : I My Rock Stars (les photos seules) · II Larache → Londres ·
+// III Londres (sound systems, la rue) · IV Andy Wahloo (Marrakech, la récup) · V Le studio dans la rue ·
+// VI Kesh Angels. cote -1 = mur de gauche, 1 = mur de droite.
 
-// I. Six œuvres (trois paires), plus serrées
+// I. Six œuvres (trois paires), à intervalles égaux, face à face
 export const PAIRES = [
   { z: -19, g: { img: "keziah-jones", titre: "Keziah Jones", date: "2011/1432" },
             d: { img: "rachid-taha", titre: "Rachid Taha", date: "2011/1432" } },
@@ -25,37 +26,33 @@ export const PAIRES = [
   { z: -31, g: { img: "lee-scratch-perry", titre: "Lee Scratch Perry", date: "2019/1441" },
             d: { img: "tierra-whack", titre: "Tierra Whack", date: "2019/1441" } },
 ];
-export const STAR = { z: -40, cote: -1, img: "mehdi-nassouli", titre: "Mehdi Nassouli", date: "2017/1438" };   // une star dans un cadre de canettes
-export const VINYLE = { z: -40, cote: 1 };        // platine + pochettes
-export const CASSETTES = { z: -47, cote: -1 };    // la pile de cassettes → page « Ma musique »
 
-// II. Andy Wahloo
-export const ETAGERE = { z: -66, cote: -1 };      // étagère de canettes (physique)
-export const CAISSES = { z: -66, cote: 1 };       // orgue de bouteilles dans les caisses
-export const SACS = { z: -73, cote: -1 };         // sacs de riz à logos détournés
-export const SALON = { z: -73, cote: 1 };         // salon pop + néon
-export const COUTURE = { z: -80, cote: -1 };      // machine à coudre
-export const GRAFFITI = { z: -81, cote: 1 };      // mur de graffiti + bombes
+// II. Larache → Londres : le départ
+export const CARTES = { z: -54, cote: -1 };       // cartes postales et timbres
+export const VALISE = { z: -54, cote: 1 };        // la valise, posée sur une malle
 
-// III. Le studio dans la rue
-export const FIL = { z: -100, cote: -1, bandes: ["rouge", "wax", "natte", "kente"] };
-export const STUDIO = { z: -100, cote: 1 };       // tabouret, réflecteur, appareil à flash
-export const PORTANT = { z: -108, cote: -1 };     // portant de vêtements
-export const CADRE_VIDE = { z: -108, cote: 1 };   // « À ton tour de poser »
+// III. Londres : sound systems, musique, la rue
+export const VINYLE = { z: -76, cote: -1 };       // platine + pochettes
+export const SONO = { z: -76, cote: 1 };          // sound system
+export const GRAFFITI = { z: -84, cote: -1 };     // mur de graffiti + bombes
+export const CASSETTES = { z: -84, cote: 1 };     // ghetto-blaster → « Ma musique »
 
-// IV. Larache → Londres
-export const CARTES = { z: -128, cote: -1 };      // cartes postales et timbres
-export const VALISE = { z: -128, cote: 1 };       // valise ouverte
-export const BARQUE = { z: -134, cote: 0 };       // barque bleue dans l'eau
-export const SONO = { z: -137, cote: 1 };         // sound system
+// IV. Andy Wahloo : Marrakech, la récup
+export const ETAGERE = { z: -106, cote: -1 };     // étagère de canettes (physique)
+export const CAISSES = { z: -106, cote: 1 };      // tas de caisses + orgue de bouteilles
+export const SALON = { z: -114, cote: -1 };       // salon pop + néon
 
-// V. Kesh Angels
-export const KESH = { z: -156, img: ["kesh-1", "kesh-2"] };   // deux photos de la série (à fournir)
-export const DJELLABAS = { z: -164, cote: -1 };   // djellabas et voiles à logos sur un fil
+// V. Le studio dans la rue
+export const FIL = { z: -136, cote: -1, bandes: ["rouge", "wax", "natte", "kente"] };
+export const STUDIO = { z: -136, cote: 1 };       // fond, flash, Polaroid
+export const CADRE_VIDE = { z: -144, cote: 1 };   // « À ton tour de poser »
+
+// VI. Kesh Angels
+export const KESH = { z: -166, img: ["kesh-1", "kesh-2"] };   // deux photos de la série (à fournir)
 
 // toutes les stations collées aux murs (pour ne pas y mettre de porte, de gouttière, etc.)
-export const OCCUPE = [STAR, VINYLE, CASSETTES, ETAGERE, CAISSES, SACS, SALON, COUTURE, GRAFFITI, FIL, STUDIO, PORTANT, CADRE_VIDE,
-  CARTES, VALISE, SONO, { z: KESH.z, cote: -1 }, { z: KESH.z, cote: 1 }, DJELLABAS];
+export const OCCUPE = [CARTES, VALISE, VINYLE, SONO, GRAFFITI, CASSETTES, ETAGERE, CAISSES, SALON, FIL, STUDIO, CADRE_VIDE,
+  { z: KESH.z, cote: -1 }, { z: KESH.z, cote: 1 }];
 
 // Titres en couleurs inversées (essai : la face avant inverse ce qu'il y a derrière)
 export const TITRES_INVERSES = false;
@@ -65,22 +62,24 @@ export const TEXTE_MUR = true;
 
 // Titres : une ligne en darija (arabe), une ligne en français, un sous-titre.
 export const TITRES = [
-  // titre d'ouverture : apparaît dès les premiers pas (intro), avant les premières photos
-  { z: -12, intro: true, ar: "نجوم الروك ديالي", fr: "MY ROCK STARS", sous: "Hassan Hajjaj · Musée de la musique · 22.09.2026 → 25.04.2027" },
-  { z: -56, ar: "عندي والو", fr: "ANDY WAHLOO.", sous: "« Je n'ai rien du tout », en darija" },
-  { z: -90, ar: "ستوديو فالزنقة", fr: "UN STUDIO DANS LA RUE.", sous: "Natte · caisses · canettes · Marrakech" },
-  { z: -118, ar: "من العرايش لـ لندن", fr: "LARACHE → LONDRES.", sous: "Le port, la valise, le sound system" },
-  { z: -146, ar: "ملائكة مراكش", fr: "KESH ANGELS.", sous: "Les motardes de Marrakech" },
+  // titre d'ouverture : apparaît doucement dès les premiers pas, avant les photos
+  { z: -11, intro: true, ar: "نجوم الروك ديالي", fr: "MY ROCK STARS", sous: "Hassan Hajjaj · Musée de la musique · 22.09.2026 → 25.04.2027" },
+  { z: -44, ar: "من العرايش لـ لندن", fr: "LARACHE → LONDRES.", sous: "Le port, le ferry, la valise · 1973" },
+  { z: -66, ar: "لندن", fr: "LONDRES.", sous: "Sound systems, reggae, hip-hop · années 80" },
+  { z: -96, ar: "عندي والو", fr: "ANDY WAHLOO.", sous: "« Je n'ai rien du tout », en darija" },
+  { z: -126, ar: "ستوديو فالزنقة", fr: "UN STUDIO DANS LA RUE.", sous: "Natte · caisses · canettes · Marrakech" },
+  { z: -156, ar: "ملائكة مراكش", fr: "KESH ANGELS.", sous: "Les motardes de Marrakech" },
 ];
 
 // Les parties (barre de progression : au survol, on voit les parties et on peut y sauter)
 export const PARTIES = [
-  { nom: "My Rock Stars", z: -12 },
-  { nom: "Andy Wahloo", z: -56 },
-  { nom: "Le studio dans la rue", z: -90 },
-  { nom: "Larache → Londres", z: -118 },
-  { nom: "Kesh Angels", z: -146 },
-  { nom: "Réserver", z: -184 },
+  { nom: "My Rock Stars", z: -11 },
+  { nom: "Larache → Londres", z: -44 },
+  { nom: "Londres", z: -66 },
+  { nom: "Andy Wahloo", z: -96 },
+  { nom: "Le studio dans la rue", z: -126 },
+  { nom: "Kesh Angels", z: -156 },
+  { nom: "Réserver", z: -180 },
 ];
 
 // Texte provisoire écrit sur le mur à côté d'une œuvre quand on s'en approche

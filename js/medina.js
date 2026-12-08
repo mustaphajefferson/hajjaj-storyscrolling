@@ -6,7 +6,7 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { COULOIR, PAIRES, OCCUPE, BARQUE, TITRES } from "./data.js";
+import { COULOIR, PAIRES, OCCUPE, TITRES } from "./data.js";
 import { enduit, bandeau, paves, porte, fenetre, affiche, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js";
 import { textureHalo } from "./textures.js";
 import { motif } from "./cloth.js";
@@ -66,7 +66,7 @@ export function creerCouloir(scene, renderer) {
       void main(){
         // le dégradé noir du début : un bleu nuit à peine perceptible en bas, du noir en haut
         float el = max(vD.y, 0.0);
-        gl_FragColor = vec4(mix(vec3(0.03,0.035,0.06), vec3(0.004,0.004,0.008), pow(el, 0.5)), 1.0);
+        gl_FragColor = vec4(pow(mix(vec3(0.03,0.035,0.06), vec3(0.004,0.004,0.008), pow(el, 0.5)), vec3(2.2)), 1.0);
       }`,
   }));
   ciel.position.set(0, 0, zc); g.add(ciel);
@@ -129,8 +129,12 @@ export function creerCouloir(scene, renderer) {
   const matFlaque = new THREE.MeshBasicMaterial({ map: texFlaque, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const surMur = (obj, cote, z, y, dz = 0.01) => { obj.position.set(cote * (W / 2 - dz), y, z); obj.rotation.y = -cote * Math.PI / 2; g.add(obj); return obj; };
   const lumieres = [];      // éléments qui scintillent
-  const matFente = new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const matSousPorte = new THREE.MeshBasicMaterial({ map: halo, color: 0xff9a40, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const matFente = new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const matInterstice = new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  // halo doux autour de l'interstice (un dégradé horizontal)
+  const texRayon = (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 4; const x = c.getContext("2d"); const gr = x.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, "rgba(255,170,80,0)"); gr.addColorStop(0.5, "rgba(255,170,80,1)"); gr.addColorStop(1, "rgba(255,170,80,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 4); return new THREE.CanvasTexture(c); })();
+  const matRayon = new THREE.MeshBasicMaterial({ map: texRayon, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const matSousPorte = new THREE.MeshBasicMaterial({ map: halo, color: 0xff9a40, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   let iP = 0, iF = 0, iA = 0, iE = 0, iAuv = 0;
   const motifsAuvent = ["natte", "wax", "kente", "rouge"];
   for (const cote of [-1, 1]) {
@@ -139,9 +143,11 @@ export function creerCouloir(scene, renderer) {
         // une porte, avec parfois un auvent et une applique
         const d = surMur(new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.7), new THREE.MeshStandardMaterial({ map: porte(iP++), roughness: 0.55, alphaTest: 0.5 })), cote, z, 1.35);
         const seuil = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 1.4), new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 0.9 })); seuil.position.set(cote * (W / 2 - 0.17), 0.06, z); g.add(seuil);
-        if (r() < 0.6) {
-          // un fil de lumière passe sous la porte et s'étale à peine sur les pavés
+        if (r() < 0.7) {
+          // un fil de lumière passe sous la porte et entre les deux battants, et s'étale sur les pavés
           const fente = surMur(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.035), matFente), cote, z, 0.135, 0.02);
+          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.022, 2.05), matInterstice), cote, z, 0.14 + 1.025, 0.021);
+          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.5, 2.3), matRayon), cote, z, 0.14 + 1.15, 0.025);
           const sol = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), matSousPorte); sol.rotation.x = -Math.PI / 2; sol.position.set(cote * (W / 2 - 0.8), 0.012, z); g.add(sol);
           lumieres.push({ o: fente, ph: r() * 6, sous: sol });
         }
@@ -168,8 +174,8 @@ export function creerCouloir(scene, renderer) {
       }
       // fenêtres hautes, parfois allumées
       const hm = hauteurA(cote, z);
-      if (hm > 5.6 && r() < 0.55) {
-        const allumee = r() < 0.5;
+      if (hm > 5.6 && r() < 0.8) {
+        const allumee = r() < 0.72;
         const zf = z + entre(-1, 1), yf = entre(4.3, Math.min(hm - 0.8, 5.6));
         if (allumee) {
           // la pièce derrière : lumière chaude (ou télé bleutée) et, de temps en temps, quelqu'un qui passe

@@ -1,12 +1,10 @@
 /* Partie IV. Larache → Londres : les cartes postales et les timbres épinglés au mur (clic = on la retourne),
-   la valise ouverte (clic = elle se ferme et se rouvre), la barque bleue de Larache qui flotte dans
-   le bassin, et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
+   la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre), et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
 import * as THREE from "three";
-import { CARTES, VALISE, BARQUE, SONO, COULOIR } from "./data.js";
+import { CARTES, VALISE, SONO } from "./data.js";
 import { station, toile, usure, alea, souffle, note } from "./peint.js";
 import { motif } from "./cloth.js";
 import { audio, boucle } from "./musique.js";
-import { ajouterLampe } from "./lights.js";
 
 /* ---------- cartes postales ---------- */
 const RECTO = [
@@ -39,7 +37,7 @@ function carte(i) {
 }
 export function creerCartes(scene) {
   const S = CARTES;
-  const { g, it } = station(scene, S, { type: "cartes", titre: "Cartes postales", sous: "Larache · Londres · cliquez pour lire", hauteurVue: 2.3, cible: [0, 1.85, 0.2], force: 0.65 });
+  const { g, it } = station(scene, S, { type: "cartes", titre: "Cartes postales", sous: "Larache · Londres · cliquez pour lire", hauteurVue: 2.3, cible: [0, 1.85, 0.2], lampe: [[0, 4.9, 1.8], [0, 1.95, 0.05]], force: 0.42 });
   const cartes = [];
   const pos = [[-0.95, 2.3, 0.08], [-0.25, 2.45, -0.05], [0.5, 2.3, 0.06], [-0.6, 1.62, -0.04], [0.15, 1.7, 0.03], [0.9, 1.6, -0.07], [-1.15, 1.0, 0.05]];
   const geo = new THREE.PlaneGeometry(0.6, 0.4);
@@ -69,11 +67,15 @@ export function creerCartes(scene) {
 /* ---------- valise ---------- */
 export function creerValise(scene) {
   const S = VALISE;
-  const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.7, cible: [0, 0.5, 0.6], force: 0.6 });
+  const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.9, cible: [0, 0.75, 0.6], lampe: [[0, 3.4, 2.2], [0, 0.6, 0.6]], force: 0.6 });
   const cuir = toile(512, 256, (c, W, H) => { c.fillStyle = "#7a3b1c"; c.fillRect(0, 0, W, H); usure(c, W, H, 300, 0.12); c.fillStyle = "#4a2410"; c.fillRect(0, H * 0.45, W, 14); });
   const mc = new THREE.MeshStandardMaterial({ map: cuir, roughness: 0.6 });
   const W = 0.9, D = 0.55, Hb = 0.2, ep = 0.02;
-  const val = new THREE.Group(); val.position.set(0, 0, 0.75); val.rotation.y = 0.2; g.add(val);
+  // la malle en bois cerclée de fer, sur laquelle la valise est posée
+  const bois = toile(512, 256, (c, W2, H2) => { c.fillStyle = "#5a3a20"; c.fillRect(0, 0, W2, H2); for (let y = 0; y < H2; y += 32) { c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(0, y, W2, 2); } for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? "255,220,170" : "0,0,0"},.06)`; c.fillRect(Math.random() * W2, Math.random() * H2, 30 + Math.random() * 80, 1.5); } c.fillStyle = "#2a2622"; c.fillRect(0, 0, W2, 18); c.fillRect(0, H2 - 18, W2, 18); for (const x of [0.12, 0.88]) c.fillRect(W2 * x - 10, 0, 20, H2); c.fillStyle = "#b08a3a"; c.fillRect(W2 / 2 - 22, H2 * 0.3, 44, 54); usure(c, W2, H2, 80, 0.15); });
+  const mb = new THREE.MeshStandardMaterial({ map: bois, roughness: 0.7 });
+  const malle = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.46, 0.62), mb), "valise"); malle.position.set(0, 0.23, 0.62); malle.rotation.y = 0.05; g.add(malle);
+  const val = new THREE.Group(); val.position.set(0, 0.46, 0.64); val.rotation.y = 0.16; g.add(val);
   for (const [w, h, d, x, y, z] of [[W, ep, D, 0, ep / 2, 0], [ep, Hb, D, -W / 2, Hb / 2, 0], [ep, Hb, D, W / 2, Hb / 2, 0], [W, Hb, ep, 0, Hb / 2, D / 2], [W, Hb, ep, 0, Hb / 2, -D / 2]]) { const b = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mc), "valise"); b.position.set(x, y, z); val.add(b); }
   // contenu : tissu wax plié, cassettes, photo
   const tw = motif("wax"); tw.wrapS = tw.wrapT = THREE.RepeatWrapping; tw.repeat.set(0.6, 0.6);
@@ -100,52 +102,6 @@ export function creerValise(scene) {
     if (Math.abs(camZ - S.z) > 25) return;
     ferme += (cible - ferme) * (1 - Math.exp(-dt * 4));
     couv.rotation.x = -(1 - ferme) * 1.75;
-  };
-  return it;
-}
-
-/* ---------- barque de Larache ---------- */
-export function creerBarque(scene) {
-  const S = BARQUE;
-  const g = new THREE.Group(); g.position.set(1.25, 0.05, S.z); g.rotation.y = 0.12; scene.add(g);
-  const it = { type: "barque", ...S, cote: 1, groupe: g, survol: 0, k: 0, hauteurVue: 1.6, interactif: true, titre: "La barque", sous: "Le port de Larache · cliquez", cibles: [] };
-  const L = 2.6, B = 0.5, P = 0.42, NU = 28, NV = 12;
-  const geo = new THREE.PlaneGeometry(1, 1, NU, NV), p = geo.attributes.position;
-  for (let k = 0; k < p.count; k++) {
-    const u = p.getX(k) + 0.5, v = p.getY(k) + 0.5;                      // u le long, v autour (-1 → 1)
-    const larg = B * Math.pow(Math.sin(Math.PI * Math.min(0.999, u * 0.92 + 0.04)), 0.55) * (u < 0.15 ? 0.7 + u * 2 : 1);
-    const th = (v - 0.5) * Math.PI;                                      // -90° → 90°
-    p.setXYZ(k, Math.sin(th) * larg, -Math.cos(th) * P * (0.75 + 0.25 * Math.sin(Math.PI * u)) + (1 - Math.sin(Math.PI * u)) * 0.12 + 0.3, (u - 0.5) * L);
-  }
-  geo.computeVertexNormals(); geo.computeBoundingSphere();
-  const coque = toile(1024, 256, (c, W, H) => {
-    c.fillStyle = "#2c6fb7"; c.fillRect(0, 0, W, H);
-    c.fillStyle = "#f4f2ee"; c.fillRect(0, 0, W, 30); c.fillRect(0, H - 30, W, 30);
-    c.fillStyle = "#c0262d"; c.fillRect(0, 30, W, 14); c.fillRect(0, H - 44, W, 14);
-    c.fillStyle = "#f2c200"; c.fillRect(0, 44, W, 8); c.fillRect(0, H - 52, W, 8);
-    c.fillStyle = "#fff"; c.font = '400 64px "Rakkas"'; c.textAlign = "center"; c.fillText("العرايش", W * 0.3, 120); c.fillText("العرايش", W * 0.7, H - 70);
-    c.font = '400 34px "Alfa Slab One"'; c.fillText("LA 1961", W * 0.55, 116);
-    usure(c, W, H, 160, 0.18);
-  });
-  const coqueMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: coque, roughness: 0.6, side: THREE.DoubleSide }));
-  g.add(coqueMesh);
-  coqueMesh.userData = { station: it }; it.cibles.push(coqueMesh);
-  it.lampe = ajouterLampe(g, new THREE.Vector3(-1.2, 3.6, 0), new THREE.Vector3(0, 0.3, 0), 0.55);
-  const bois = new THREE.MeshStandardMaterial({ color: 0x8a6440, roughness: 0.8 });
-  for (const z of [-0.5, 0.35]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.03, 0.18), bois); b.position.set(0, 0.24, z); g.add(b); }
-  for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.7, 6), bois); r.rotation.z = s * 1.2; r.rotation.y = 0.2; r.position.set(s * 0.45, 0.32, -0.1); g.add(r); }
-  const filet = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, 1.4), new THREE.MeshStandardMaterial({ color: 0x1e8c45, roughness: 0.95, wireframe: true })); filet.position.set(0.05, 0.08, 0.8); filet.scale.y = 0.5; g.add(filet);
-  it.cible = new THREE.Object3D(); it.cible.position.set(0, 0.6, 0); g.add(it.cible);
-  let houle = 0;
-  it.saisir = () => { houle = 1; souffle(0.6, { freq: 500, q: 0.4, gain: 0.2, type: "lowpass" }); souffle(0.4, { freq: 1800, q: 0.6, gain: 0.08, quand: 0.15 }); return true; };
-  it.glisser = () => {}; it.lacher = () => {};
-  it.maj = (dt, t, camZ) => {
-    it.lampe.bonus = it.survol;
-    if (Math.abs(camZ - S.z) > 30) return;
-    houle = Math.max(0, houle - dt * 0.35);
-    const a = 1 + houle * 5;
-    g.position.y = 0.02 + Math.sin(t * 1.1) * 0.025 * a;
-    g.rotation.z = Math.sin(t * 0.9) * 0.03 * a; g.rotation.x = Math.sin(t * 0.7 + 1) * 0.015 * a;
   };
   return it;
 }
@@ -201,4 +157,3 @@ export function creerSono(scene) {
   };
   return it;
 }
-void COULOIR;

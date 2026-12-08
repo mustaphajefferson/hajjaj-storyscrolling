@@ -56,7 +56,7 @@ const frag = /* glsl */`
     float visA = 1.0 - smoothstep(sA - 0.06, sA - 0.02, nA);
     float braiseA = (1.0 - smoothstep(0.0, 0.09, abs(nA - sA))) * step(0.001, uApp) * step(uApp, 0.999);
     // disparition : ça brûle, du bas vers le haut et par plaques
-    float nD = fbm(vUv * vec2(5.0, 3.0) - uGraine * 1.7 + vec2(0.0, uTemps * 0.05)) * 0.8 + (1.0 - vUv.y) * 0.35;
+    float nD = fbm(vUv * vec2(5.0, 3.0) - uGraine * 1.7 + vec2(0.0, uTemps * 0.05)) * 0.8 + 0.12;
     float sD = uDisp * 1.35;
     float visD = smoothstep(sD, sD + 0.04, nD);
     float braiseD = (1.0 - smoothstep(0.0, 0.07, abs(nD - sD))) * step(0.001, uDisp);
@@ -93,7 +93,7 @@ export async function creerTitres(scene) {
         vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
           map: { value: tex }, uApp: { value: 0 }, uDisp: { value: 0 }, uTemps: { value: 0 },
-          uSombre: { value: k === 0 ? 1 : 0.42 - k * 0.04 }, uGraine: { value: i * 13.7 },
+          uSombre: { value: k === 0 ? 1.0 : 0.5 - k * 0.04 }, uGraine: { value: i * 13.7 },
         }]),
       });
       if (TITRES_INVERSES && k === 0) {
@@ -112,7 +112,7 @@ export async function creerTitres(scene) {
     for (const T of titres) {
       const d = camZ - T.z;                                         // distance restante (négative = traversé)
       const app = T.intro
-        ? THREE.MathUtils.smoothstep(Z_DEPART - camZ, 0.3, 2.8)    // titre de l'expo : dès les premiers centimètres de scroll
+        ? THREE.MathUtils.smoothstep(Z_DEPART - camZ, 0.4, 7.5)    // titre de l'expo : se développe lentement sur les premiers mètres
         : THREE.MathUtils.smoothstep(21 - d, 0, 6.5);              // invisible au loin, apparaît vers 21 → 14,5 m
       const disp = THREE.MathUtils.smoothstep(8 - d, 0, 5.5);        // brûle avant qu'on y arrive (8 m → 2,5 m)
       T.g.visible = app > 0.001 && disp < 0.999;
