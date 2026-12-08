@@ -24,14 +24,16 @@ export const PAIRES = [
 // 2. Après « Andy Wahloo » : le fil à linge (4 bandes à tirer) et les objets à tester
 export const FIL = { z: -40, cote: -1, bandes: ["rouge", "wax", "natte", "kente"] };
 export const MOTO = { z: -40, cote: 1 };          // Motobécane sur socle tournant (à tester)
-export const LUNETTES = { z: -50, cote: -1 };     // présentoir de lunettes : on en met une, la vue se teinte (à tester)
-export const GUEMBRI = { z: -50, cote: 1 };       // guembri + qraqeb à jouer (à tester)
+// (-50 gauche et droite : emplacements libres)
 
 // 3. Après « Un studio dans la rue »
 export const SALON = { z: -73, cote: -1 };        // salon marocain pop + néon (à tester)
 export const VINYLE = { z: -73, cote: 1 };        // platine + bac de disques à choisir
 export const ETAGERE = { z: -86, cote: -1 };      // étagère de pots (physique)
-export const BABOUCHES = { z: -86, cote: 1 };     // mur de babouches, chaussettes à pois, chapeau (à tester)
+// (-86 droite : emplacement libre)
+
+// Texte écrit sur le mur à côté des œuvres et des objets : désactivé pour l'instant (demande de goat)
+export const TEXTE_MUR = false;
 
 // Titres : une ligne en darija (arabe), une ligne en français, un sous-titre.
 export const TITRES = [

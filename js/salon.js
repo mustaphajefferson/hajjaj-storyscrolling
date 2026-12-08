@@ -22,7 +22,7 @@ function texNeon() {
 export function creerSalon(scene) {
   const S = SALON;
   const g = groupeMur(scene, S.cote, S.z);
-  const it = { type: "salon", ...S, groupe: g, survol: 0, k: 0, hauteurVue: 3.1, interactif: true, titre: "Salon" };
+  const it = { type: "salon", ...S, groupe: g, survol: 0, k: 0, hauteurVue: 3.1, interactif: true, titre: "Le salon Andy Wahloo", sous: "Poufs en pneus · thé · néon" };
   const cibles = [];
   const ajoute = (m, part) => { m.userData = { station: it, part }; cibles.push(m); return m; };
   const mat = (nom, rx, ry) => { const t = motif(nom); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }); };

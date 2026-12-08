@@ -56,29 +56,7 @@ function mettreDisque(style) {
   audio.noeud.port.postMessage({ buf });
 }
 
-/* ---------- le disque ---------- */
-function textureDisque(style) {
-  const St = STYLES[style];
-  const S = 1024, c = document.createElement("canvas"); c.width = c.height = S; const ctx = c.getContext("2d");
-  ctx.translate(S / 2, S / 2);
-  ctx.fillStyle = "#0b0b0d"; ctx.beginPath(); ctx.arc(0, 0, S / 2, 0, 7); ctx.fill();
-  for (let r = S * 0.17; r < S * 0.49; r += 1.6) {
-    const plage = Math.sin(r * 0.05) > 0.96;          // espaces entre les plages
-    ctx.strokeStyle = plage ? "rgba(40,40,44,1)" : `rgba(${22 + Math.random() * 14},${22 + Math.random() * 14},${26 + Math.random() * 14},1)`;
-    ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke();
-  }
-  // étiquette rouge
-  const RL = S * 0.165;
-  ctx.fillStyle = St.fond; ctx.beginPath(); ctx.arc(0, 0, RL, 0, 7); ctx.fill();
-  ctx.strokeStyle = St.encre; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, RL - 10, 0, 7); ctx.stroke();
-  ctx.fillStyle = St.encre; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = '400 60px "Rakkas"'; ctx.fillText(St.ar, 0, -48);
-  ctx.font = '700 24px "Manrope"'; ctx.fillText(St.titre, 0, 40);
-  ctx.font = '400 17px "Manrope"'; ctx.fillText("HAJJAJ SOUND SYSTEM · 33⅓", 0, 70);
-  ctx.fillStyle = St.accent || St.encre; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; ctx.beginPath(); ctx.arc(Math.cos(a) * (RL - 26), Math.sin(a) * (RL - 26), 4, 0, 7); ctx.fill(); }
-  ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-}
+/* ---------- pochettes ---------- */
 // pochette : grands aplats, motif, titre en arabe et en latin (esprit affiche de souk)
 function texturePochette(style, i) {
   const St = STYLES[style], S = 512, c = document.createElement("canvas"); c.width = c.height = S; const ctx = c.getContext("2d");
@@ -96,20 +74,14 @@ function texturePochette(style, i) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
-// reflet fixe (ne tourne pas avec le disque) : deux secteurs clairs
-function textureReflet() {
-  const S = 512, c = document.createElement("canvas"); c.width = c.height = S; const ctx = c.getContext("2d");
-  const g = ctx.createConicGradient(0.6, S / 2, S / 2);
-  g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.06, "rgba(255,240,220,0.22)"); g.addColorStop(0.12, "rgba(255,255,255,0)");
-  g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(0.56, "rgba(255,240,220,0.18)"); g.addColorStop(0.62, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2, 0, 7); ctx.arc(S / 2, S / 2, S * 0.17, 0, 7, true); ctx.fill();
-  return new THREE.CanvasTexture(c);
-}
+// le disque de goat : un phénakistiscope à 13 images. Affiché en tournant par crans de 1/13 de tour,
+// il fait l'effet stroboscopique : les figures s'animent sur place (plus vite si on scratche, à l'envers si on recule).
+const IMAGES = 13, CRAN = (Math.PI * 2) / IMAGES;
 
-export function creerVinyle(scene) {
+export function creerVinyle(scene, loader) {
   const V = VINYLE;
   const g = groupeMur(scene, V.cote, V.z);
-  const it = { type: "vinyle", ...V, groupe: g, survol: 0, k: 0, hauteurVue: 2.65, interactif: true, titre: "Platine" };
+  const it = { type: "vinyle", ...V, groupe: g, survol: 0, k: 0, hauteurVue: 2.65, interactif: true, titre: "Sound system", sous: "Choisissez un disque" };
   const base = new THREE.Group(); base.position.set(0, CY, 0); g.add(base);
 
   const noyer = new THREE.MeshStandardMaterial({ color: 0x4a2c1a, roughness: 0.45, metalness: 0.05 });
@@ -118,12 +90,10 @@ export function creerVinyle(scene) {
   const socle = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.22, 0.08), noyer); socle.position.set(0.08, 0.02, 0.04); base.add(socle);
   const plateau = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 64), alu); plateau.rotation.x = Math.PI / 2; plateau.position.z = 0.1; base.add(plateau);
   const styles = Object.keys(STYLES);
-  const texDisques = Object.fromEntries(styles.map((st) => [st, textureDisque(st)]));
+  const texPhena = loader.load("assets/objets/phenakistiscope.webp"); texPhena.colorSpace = THREE.SRGBColorSpace; texPhena.anisotropy = 8;
   let styleCourant = "gnawa";
-  const disque = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 96), new THREE.MeshStandardMaterial({ map: texDisques[styleCourant], roughness: 0.32, metalness: 0.2 }));
+  const disque = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 96), new THREE.MeshStandardMaterial({ map: texPhena, roughness: 0.75, metalness: 0, transparent: true }));
   disque.position.z = Z_DISQUE; base.add(disque);
-  const reflet = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 64), new THREE.MeshBasicMaterial({ map: textureReflet(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-  reflet.position.z = Z_DISQUE + 0.002; base.add(reflet);
   const axe = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.04, 12), alu); axe.rotation.x = Math.PI / 2; axe.position.z = Z_DISQUE + 0.02; base.add(axe);
   // boutons et voyant
   for (const [x, y] of [[-0.55, -0.5], [-0.42, -0.5]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 24), alu); b.rotation.x = Math.PI / 2; b.position.set(x, y, 0.09); base.add(b); }
@@ -211,13 +181,12 @@ export function creerVinyle(scene) {
     const st = poch.userData.style;
     vol = { style: st, t: 0 };
     depart.set(poch.userData.x, poch.userData.y0 + 0.05, 0.08);
-    volant.material.map = texDisques[st]; volant.material.needsUpdate = true;
+    volant.material.map = texPhena; volant.material.needsUpdate = true;
     posee = false; cibleBras = A_REPOS;
     pochettes.forEach((m) => (m.userData.choisie = m === poch));
   }
   function atterrir() {
     styleCourant = vol.style; vol = null; volant.visible = false;
-    disque.material.map = texDisques[styleCourant]; disque.material.needsUpdate = true;
     mettreDisque(styleCourant);
     cibleBras = A_REPOS; while (rayon(cibleBras) > R_DISQUE - 0.05) cibleBras -= 0.01;
     posee = true;
@@ -237,7 +206,7 @@ export function creerVinyle(scene) {
       const sortie = depart.clone(); sortie.y += a * 0.32;
       volant.position.copy(sortie).lerp(arrivee, b); volant.position.z += Math.sin(b * Math.PI) * 0.6;
       const e = THREE.MathUtils.lerp(0.3, 1, b); volant.scale.set(e, e, 1);
-      volant.rotation.z = -t * 6;
+      volant.rotation.z = Math.round(-t * 6 / CRAN) * CRAN;
       if (vol.t >= 1) atterrir();
     }
     it.lampe.bonus = it.survol;
@@ -256,7 +225,7 @@ export function creerVinyle(scene) {
       omega += (-OMEGA0 - omega) * (1 - Math.exp(-dt * 3.5));      // le moteur relance
       rot += omega * dt;
     }
-    disque.rotation.z = rot;
+    disque.rotation.z = Math.round(rot / CRAN) * CRAN;      // stroboscope
     // le son
     if (audio && audio.pret) {
       const vit = -omega / OMEGA0;

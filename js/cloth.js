@@ -52,7 +52,7 @@ export function motif(nom) {
 export function creerFil(scene) {
   const F = FIL;
   const g = groupeMur(scene, F.cote, F.z);
-  const it = { type: "fil", ...F, groupe: g, survol: 0, k: 0, hauteurVue: 3.3, interactif: true };
+  const it = { type: "fil", ...F, groupe: g, survol: 0, k: 0, hauteurVue: 3.3, interactif: true, titre: "Tissus du marché", sous: "Wax · kente · natte · motif rouge" };
   const nb = F.bandes.length, total = nb * LB + (nb - 1) * ECART;
 
   // fil, crochets, pinces

@@ -13,7 +13,7 @@ Version précédente (galerie ronde en CSS 3D) : branche `sauvegarde-galerie-ron
 - Lampes (6 spots réassignés aux stations proches) : `js/lights.js`.
 - Œuvres + texte qui s'écrit sur le mur : `js/paintings.js`. Fil à linge et bandes de tissu (Verlet) : `js/cloth.js`.
 - Platine + 5 disques à choisir (AudioWorklet) : `js/vinyl.js` ; sons fabriqués en code : `js/musique.js`.
-- Étagère de pots (cannon-es) : `js/shelf.js`. À tester : `js/moto.js`, `js/lunettes.js`, `js/guembri.js`, `js/salon.js`, `js/babouches.js`.
+- Étagère de pots (cannon-es) : `js/shelf.js`. Motobécane + poulets : `js/moto.js`. Salon + néon : `js/salon.js`. Le disque de la platine = `assets/objets/phenakistiscope.webp` (13 images, affiché par crans = stroboscope).
 - Caméra : `js/camera.js`. Titres qui brûlent : `js/titles.js`. Poussière : `js/particles.js`.
 - États, boucle unique, interface, fiche d'œuvre : `js/main.js`.
 

@@ -14,10 +14,7 @@ import { creerFil } from "./cloth.js";
 import { creerVinyle } from "./vinyl.js";
 import { creerEtagere } from "./shelf.js";
 import { creerMoto } from "./moto.js";
-import { creerLunettes } from "./lunettes.js";
-import { creerGuembri } from "./guembri.js";
 import { creerSalon } from "./salon.js";
-import { creerBabouches } from "./babouches.js";
 import { creerFlottants } from "./floating.js";
 import { initLumieres, majLumieres } from "./lights.js";
 import { creerCameraCtrl, Z_DEPART } from "./camera.js";
@@ -70,8 +67,8 @@ const cam = creerCameraCtrl(camera);
 // les stations (œuvres, tissus, projecteur, platine, étagère) sont créées une fois les polices chargées
 let stations = [], cibles = [], flottants = { maj() {} };
 function creerStations() {
-  stations = [...creerOeuvres(scene, loader, renderer), creerFil(scene), creerMoto(scene), creerLunettes(scene, camera), creerGuembri(scene),
-    creerSalon(scene), creerVinyle(scene), creerEtagere(scene, loader), creerBabouches(scene)];
+  stations = [...creerOeuvres(scene, loader, renderer), creerFil(scene), creerMoto(scene),
+    creerSalon(scene), creerVinyle(scene, loader), creerEtagere(scene, loader)];
   flottants = creerFlottants(scene, loader, mobile ? 18 : 30);
   cibles = stations.flatMap((s) => s.cibles);
 }
@@ -105,6 +102,29 @@ function allerA(z) {
 }
 $("#logo").addEventListener("click", (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); });
 $("#retour").addEventListener("click", () => { $("#fin").classList.remove("visible"); scrollTo({ top: 0, behavior: "instant" }); setEtat(ETAT.WALKING); });
+
+/* ---------- étiquette au survol + barre de progression en pois ---------- */
+const etiquette = document.createElement("div"); etiquette.className = "etiquette";
+etiquette.innerHTML = '<b></b><span></span><i></i>'; document.body.appendChild(etiquette);
+const [etTitre, etSous, etAction] = etiquette.children;
+let curseur = { x: 0, y: 0 };
+addEventListener("pointermove", (e) => { curseur = { x: e.clientX, y: e.clientY }; });
+function montrerEtiquette(o) {
+  if (!o) { etiquette.classList.remove("visible"); return; }
+  etTitre.textContent = o.titre || ""; etSous.textContent = o.sous || "";
+  etAction.textContent = o.interactif ? "Cliquez pour approcher et jouer" : "Cliquez pour approcher";
+  etiquette.classList.add("visible");
+}
+const progression = document.createElement("div"); progression.className = "progression"; progression.setAttribute("aria-hidden", "true");
+const NB_POIS = 56, PALETTE = ["#e41e26", "#ffd400", "#49b33a", "#1d3fbb", "#e6007e", "#ff7a00"];
+const pois = Array.from({ length: NB_POIS }, (_, i) => { const p = document.createElement("i"); p.style.setProperty("--c", PALETTE[(i * 7) % PALETTE.length]); progression.appendChild(p); return p; });
+document.body.appendChild(progression);
+let poisPleins = -1;
+function majProgression(p) {
+  const n = Math.round(p * NB_POIS);
+  if (n === poisPleins) return;
+  poisPleins = n; pois.forEach((el, i) => el.classList.toggle("plein", i < n));
+}
 
 /* ---------- survol, clic, et manipulation des installations ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -210,11 +230,13 @@ function boucle() {
     ray.setFromCamera(ndc, camera);
     const hit = toucher(cibles);
     const o = hit ? hit.object.userData.station || null : null;
-    if (o !== survolee) { survolee = o; document.body.classList.toggle("survol", !!o); }
+    if (o !== survolee) { survolee = o; document.body.classList.toggle("survol", !!o); montrerEtiquette(mobile ? null : o); }
     // ronds dans l'eau sous la souris
     if (ray.ray.intersectPlane(planEau, souris3D)) eau.material.uniforms.uSouris.value.copy(souris3D);
   }
-  else if (survolee) { survolee = null; document.body.classList.remove("survol"); }
+  else if (survolee) { survolee = null; document.body.classList.remove("survol"); montrerEtiquette(null); }
+  if (survolee) etiquette.style.transform = `translate(${curseur.x + 18}px, ${curseur.y + 14}px)`;
+  majProgression(etat === ETAT.VIEWING ? scrollGarde / maxScroll() : scrollY / maxScroll());
   for (const o of stations) o.survol += ((o === survolee || o === cam.etat.focus ? 1 : 0) - o.survol) * (1 - Math.exp(-dt * 6));
   const u = eau.material.uniforms.uForce; u.value += ((etat === ETAT.WALKING ? 1 : 0) - u.value) * dt;
 

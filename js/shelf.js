@@ -13,7 +13,7 @@ const LARG = 2.5, PROF = 0.32, PLANCHES = [0.55, 1.3, 2.05], EP = 0.04;
 export function creerEtagere(scene, loader) {
   const E = ETAGERE;
   const g = groupeMur(scene, E.cote, E.z);
-  const it = { type: "etagere", ...E, groupe: g, survol: 0, k: 0, hauteurVue: 3.3, interactif: true, titre: "Épicerie" };
+  const it = { type: "etagere", ...E, groupe: g, survol: 0, k: 0, hauteurVue: 3.3, interactif: true, titre: "Épicerie", sous: "Pots Bechar El Kheir" };
   const { geo, mat, rayon } = pot(loader);
 
   // ---------- le meuble ----------

@@ -79,8 +79,17 @@ body:not(.chargement) .chargeur { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .grain { animation: none; } .son i { animation: none; } }
 
-/* lunettes : la vue se teinte */
-.teinte { position: fixed; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: multiply; opacity: 0; transition: opacity 1s; }
-body.teinte-on .teinte { opacity: 1; }
-.enlever { position: fixed; left: 24px; bottom: 24px; z-index: 6; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(217,212,202,.4); color: var(--texte); background: rgba(10,10,14,.5); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .6s; }
-body.teinte-on .enlever { opacity: 1; pointer-events: auto; }
+
+/* étiquette au survol d'une œuvre ou d'un objet */
+.etiquette { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; display: flex; flex-direction: column; gap: 3px; padding: 10px 14px 11px; background: rgba(8,8,12,.72); border-left: 3px solid #e41e26; opacity: 0; transition: opacity .25s; backdrop-filter: blur(6px); max-width: 300px; }
+.etiquette.visible { opacity: 1; }
+.etiquette b { font-family: "Bodoni Moda", serif; font-weight: 400; font-size: 19px; color: var(--texte); text-transform: uppercase; letter-spacing: .02em; }
+.etiquette span { font-size: 12px; color: var(--doux); }
+.etiquette i { font-style: normal; font-size: 11px; color: #ffd400; margin-top: 3px; }
+/* progression : une rangée de pois qui se remplissent */
+.progression { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5; display: flex; gap: 5px; pointer-events: none; transition: opacity .6s; }
+.progression i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid rgba(217,212,202,.35); transition: background .4s, border-color .4s, transform .4s; }
+.progression i.plein { background: var(--c); border-color: var(--c); transform: scale(1.15); }
+.aide { bottom: 36px; }
+body.focus .progression { opacity: 0; }
+@media (max-width: 760px) { .progression { gap: 3px; } .progression i { width: 4px; height: 4px; } }

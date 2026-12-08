@@ -2,7 +2,7 @@
    lampe de tableau en laiton, ombre de contact, petit cartel, et le texte écrit sur le mur qui
    se révèle quand on s'approche (clic). */
 import * as THREE from "three";
-import { COULOIR, PAIRES, TEXTE_OEUVRE } from "./data.js";
+import { COULOIR, PAIRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js";
 import { textureBloc } from "./textures.js";
 import { ajouterLampe } from "./lights.js";
 
@@ -85,6 +85,7 @@ export function ecrireTextes(it, dt) {
 // texte écrit sur le mur, à gauche (titre) et à droite (paragraphes) de l'élément
 export function texteMur(g, { date, titre, technique, paragraphes }, largeurElement, centreY) {
   const blocs = [];
+  if (!TEXTE_MUR) return blocs;
   const gauche = textureBloc([
     { texte: date, taille: 34, couleur: "#a9a398", apres: 30 },
     { texte: titre, police: "Bodoni Moda", taille: 92, interligne: 1.02, couleur: "#e9e3d7", majuscules: true, apres: 34 },
@@ -113,7 +114,7 @@ export function creerOeuvres(scene, loader, renderer) {
   for (const paire of PAIRES) {
     for (const [cote, o] of [[-1, paire.g], [1, paire.d]]) {
       const g = groupeMur(scene, cote, paire.z);
-      const it = { type: "oeuvre", ...o, cote, z: paire.z, groupe: g, survol: 0, k: 0, hauteurVue: HAUT };
+      const it = { type: "oeuvre", ...o, sous: o.date, cote, z: paire.z, groupe: g, survol: 0, k: 0, hauteurVue: HAUT };
 
       const tex = loader.load(`assets/oeuvres/${o.img}.jpg`, (t) => {
         const r = t.image.width / t.image.height;
