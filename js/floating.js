@@ -1,7 +1,7 @@
 /* Des pots rouges qui flottent dans le bassin, de plus en plus nombreux à mesure qu'on avance :
    ils dansent doucement sur l'eau, penchés, et tournent lentement. Un seul InstancedMesh. */
 import * as THREE from "three";
-import { COULOIR } from "./data.js";
+import { COULOIR, BARQUE } from "./data.js";
 import { pot } from "./objets.js";
 
 export function creerFlottants(scene, loader, nombre = 26) {
@@ -12,6 +12,8 @@ export function creerFlottants(scene, loader, nombre = 26) {
   for (let i = 0; i < nombre; i++) {
     // plus denses vers le fond : z tiré avec une loi qui pousse vers -z
     const t = Math.pow(Math.random(), 0.7);
+    const zp = COULOIR.debut - 10 - t * (COULOIR.debut - COULOIR.porte - 16);
+    if (Math.abs(zp - BARQUE.z) < 3) continue;          // pas dans la barque
     etats.push({
       x: (Math.random() - 0.5) * (COULOIR.eau - 0.8),
       z: COULOIR.debut - 10 - t * (COULOIR.debut - COULOIR.porte - 16),
@@ -20,6 +22,7 @@ export function creerFlottants(scene, loader, nombre = 26) {
       ech: 0.9 + Math.random() * 0.5,
     });
   }
+  im.count = etats.length;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
   function maj(t) {
     etats.forEach((o, i) => {

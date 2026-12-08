@@ -1,13 +1,14 @@
-/* Page « cassettes » : reconstruction maison de la mise en scène de bizar.ro (observée en vidéo).
-   Une colonne infinie de cassettes en spirale, noir et blanc, parcourue au scroll avec inertie ;
-   un halo de lumière qui se promène ; un filtre plein écran (gris, contraste, grain, pixels arrachés,
-   traînées de vitesse) ; au survol, une carte « projet » avec mosaïque de pixels, cotes et orbites ;
-   au clic, la cassette sort de la pile et sa boucle (provisoire) se lance.
-   Tout est dessiné en code : pas de modèle 3D, pas d'asset du site d'origine. */
+/* « Ma musique » : les cassettes de Hajjaj, en calque PAR-DESSUS le couloir (pas de rechargement).
+   Une traînée de cassettes en désordre (penchées, tournées, en zigzag) parcourue au scroll avec inertie ;
+   lumière de ruelle, poussière dorée, grand titre arabe derrière. Survol = le nom ; clic = la cassette
+   vient en haut à droite, face à nous ; le petit lecteur dessous lance sa boucle (provisoire).
+   monterCassettes() construit tout une seule fois ; ouvrir()/fermer() l'affichent sans rien recharger.
+   La boucle de rendu ne tourne que quand le calque est ouvert. */
 import * as THREE from "three";
 import { audio, boucle } from "./musique.js";
 
-await Promise.all([document.fonts.load('400 100px "Rakkas"', "الموسيقى"), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 60px "Manrope"'), document.fonts.load('italic 400 60px "Bodoni Moda"')]).catch(() => {});
+export async function monterCassettes({ auFermer } = {}) {
+await Promise.all([document.fonts.load('400 100px "Rakkas"', "الموسيقى"), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 60px "Manrope"')]).catch(() => {});
 
 /* ---------- contenu (provisoire) ---------- */
 const PISTES = [
@@ -33,8 +34,15 @@ const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
 const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
 const amorti = (k, dt) => 1 - Math.exp(-k * dt);
 
-/* ---------- rendu ---------- */
-const gl = document.getElementById("gl");
+/* ---------- le calque ---------- */
+const racine = document.createElement("section"); racine.className = "kas"; racine.setAttribute("aria-hidden", "true");
+racine.innerHTML = `<canvas class="kas-gl" aria-label="Cassettes en 3D : faites défiler, survolez, cliquez pour choisir"></canvas><canvas class="kas-hud" aria-hidden="true"></canvas>
+  <div class="kas-titre"><h2>Ma musique</h2><p>Gnawa de Marrakech, dub et reggae des sound systems de Londres, hip-hop, raï, chaâbi, rock… Hajjaj photographie toujours en musique.</p><blockquote>« Je mets un morceau et je photographie en rythme. C'est presque comme si je dansais avec l'appareil photo et avec le modèle. »<cite>Hassan Hajjaj, entretien avec Taous Dahmani, 2026</cite></blockquote></div>
+  <button class="kas-retour" type="button">Revenir dans la ruelle <kbd>Échap</kbd></button>
+  <button class="kas-play" type="button" aria-label="Écouter / arrêter"><span class="kas-bobines"><i></i><i></i></span><b></b></button>`;
+document.body.appendChild(racine);
+let actif = false;
+const gl = racine.querySelector(".kas-gl");
 const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: "high-performance" });
 const DPR = Math.min(devicePixelRatio || 1, 1.6);
 renderer.setPixelRatio(DPR);
@@ -99,7 +107,7 @@ function etiquette(P, i) {
   // bande blanche écrite à la main
   x.fillStyle = "#f6f1e6"; x.fillRect(44, 132, 936, 90);
   x.fillStyle = "#1a1a1a"; let tp = 60; const lt = P.titre + " — " + P.qui;
-  do { x.font = `italic 400 ${tp}px 'Bodoni Moda', serif`; tp -= 2; } while (x.measureText(lt).width > 890 && tp > 30);
+  do { x.font = `italic 600 ${tp}px Manrope, sans-serif`; tp -= 2; } while (x.measureText(lt).width > 890 && tp > 30);
   x.fillText(lt, 70, 198);
   // fenêtre en plastique fumé, avec les deux bobines peintes (bande marron, moyeux blancs dentés)
   const rr = (X, Y, w, h, q) => { x.beginPath(); x.moveTo(X + q, Y); x.arcTo(X + w, Y, X + w, Y + h, q); x.arcTo(X + w, Y + h, X, Y + h, q); x.arcTo(X, Y + h, X, Y, q); x.arcTo(X, Y, X + w, Y, q); x.closePath(); };
@@ -124,9 +132,9 @@ function etiquette(P, i) {
 }
 
 /* ---------- la colonne ---------- */
-const N = PISTES.length, DY = 0.6, L = N * DY;
-// la pile traverse l'écran en diagonale, du haut à gauche vers le bas à droite
-const DIAG = new THREE.Vector3(1.45, -1, 0).normalize();
+const N = PISTES.length, DY = 0.78, L = N * DY;
+// la traînée traverse l'écran en diagonale, du haut à gauche vers le bas à droite, en zigzag
+const DIAG = new THREE.Vector3(1.45, -1, 0).normalize(), PERP = new THREE.Vector3(1, 1.45, 0).normalize();
 const colonne = new THREE.Group(); scene.add(colonne);
 const cassettes = [], cibles = [];
 for (let i = 0; i < N; i++) {
@@ -145,9 +153,11 @@ for (let i = 0; i < N; i++) {
   const pivot = new THREE.Group(); pivot.add(g); colonne.add(pivot);
   const C = {
     i, P, pivot, g, base: {
-      ang: 0, rad: 0, dx: (r() - 0.5) * 0.14, dz: (r() - 0.5) * 0.1,   // pile un peu désordonnée
-      rx: -Math.PI / 2 + 0.5 + (r() - 0.5) * 0.12,                    // à plat, penchée vers nous : on lit l'étiquette
-      rz: (r() - 0.5) * 0.07, ry: (r() - 0.5) * 0.75,
+      // positions « funky » : zigzag de part et d'autre de la diagonale, profondeur variée,
+      // certaines à plat, d'autres debout ou sur la tranche, toutes tournées différemment
+      ang: 0, rad: 0, dx: (i % 2 ? 1 : -1) * (0.22 + r() * 0.2), dz: (r() - 0.5) * 0.5 - 0.15,
+      rx: [-Math.PI / 2 + 0.55, -0.25, -Math.PI / 2 + 0.9, 0.15, -1.1][i % 5] + (r() - 0.5) * 0.3,
+      rz: (r() - 0.5) * 0.9, ry: (r() - 0.5) * 1.6, ech: 0.85 + r() * 0.3,
       ph: r() * 6.28,
     },
     sortie: 0, cibleSortie: 0,
@@ -175,27 +185,21 @@ const poussiere = (() => {
   scene.add(pts);
   return { maj(dt, t) { for (let k = 0; k < n; k++) { pos[k * 3 + 1] += vit[k] * dt; pos[k * 3] += Math.sin(t * 0.3 + k) * 0.002; if (pos[k * 3 + 1] > 2) pos[k * 3 + 1] = -2; } geo.attributes.position.needsUpdate = true; } };
 })();
-// grand titre derrière la pile : les inspirations
+// le titre arabe, immense, derrière la traînée de cassettes
 const titreFond = (() => {
-  const c = document.createElement("canvas"); c.width = 2048; c.height = 1280; const x = c.getContext("2d");
-  x.textAlign = "left"; x.direction = "rtl"; x.textAlign = "right";
-  x.fillStyle = "#e9c98f"; x.font = '400 300px "Rakkas"'; x.fillText("الموسيقى ديالي", 2000, 330);
-  x.direction = "ltr"; x.textAlign = "left";
-  x.fillStyle = "#f1e7d6"; x.font = '400 150px "Alfa Slab One"'; x.fillText("MA MUSIQUE", 60, 560);
-  x.fillStyle = "rgba(241,231,214,0.82)"; x.font = '500 54px "Manrope"';
-  const lignes = ["Gnawa de Marrakech, dub et reggae des sound systems", "de Londres, hip-hop, raï, chaâbi, rock… Hajjaj", "photographie toujours en musique.", "", "« Je mets un morceau et je photographie en rythme.", "C'est presque comme si je dansais avec l'appareil", "photo et avec le modèle. »"];
-  lignes.forEach((l, k) => x.fillText(l, 66, 700 + k * 72));
-  x.fillStyle = "rgba(241,231,214,0.5)"; x.font = '500 36px "Manrope"'; x.fillText("Hassan Hajjaj, entretien avec Taous Dahmani, 2026", 66, 700 + 7 * 72 + 20);
+  const c = document.createElement("canvas"); c.width = 2560; c.height = 900; const x = c.getContext("2d");
+  x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillStyle = "#e9c98f"; x.font = '400 520px "Rakkas"'; x.fillText("الموسيقى ديالي", 1280, 470);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5 * 1280 / 2048), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.9, fog: false, depthWrite: false }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.56, 0.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.32, fog: false, depthWrite: false }));
   m.renderOrder = -1; scene.add(m); return m;
 })();
 function placerTitre() {
   camera.position.set(0, 0.55, camera.position.z); camera.lookAt(0, -0.08, 0); camera.updateMatrixWorld();
   const paysage = innerWidth > innerHeight;
-  titreFond.position.copy(camera.localToWorld(new THREE.Vector3(paysage ? -1.62 : 0, paysage ? -1.0 : -1.1, -5.6)));
+  titreFond.position.copy(camera.localToWorld(new THREE.Vector3(paysage ? 0.3 : 0, paysage ? -0.35 : 0.4, -8.5)));
   titreFond.quaternion.copy(camera.quaternion);
-  titreFond.scale.setScalar(paysage ? 1.2 : 0.9);
+  titreFond.scale.setScalar(paysage ? 2.5 : 1.5);
 }
 
 /* ---------- filtre plein écran ---------- */
@@ -214,18 +218,18 @@ const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMater
       // traînées : des bandes horizontales décrochent et s'étirent selon la vitesse du scroll
       float bande = floor(uv.y * uRes.y / (3.0 + 9.0 * h1(floor(uv.y * 40.0))));
       float hb = h1(bande + floor(uT * 24.0) * 0.37);
-      float actif = step(0.55 - v * 0.25, hb);
-      float dec = (hb - 0.5) * v * 0.09 * actif;
+      float actif = step(0.8 - v * 0.15, hb);
+      float dec = (hb - 0.5) * v * 0.018 * actif;
       uv.x += dec;
       // pixels arrachés : petits sauts aléatoires de l'échantillon, visibles sur les bords
       vec2 cel = floor(gl_FragCoord.xy / 1.0);
       float hj = h2(cel + floor(uT * 30.0));
-      vec2 saut = (vec2(h2(cel * 1.3 + 7.0), h2(cel * 0.7 + 3.0)) - 0.5) * px * 3.0 * step(0.97, hj);
+      vec2 saut = vec2(0.0) * hj;
       vec3 c = vec3(0.0);
       const int K = 6;
       for (int k = 0; k < K; k++) {
         float f = float(k) / float(K - 1);
-        c += texture2D(tScene, uv + saut + vec2(f * v * 0.035 * (0.4 + hb), 0.0)).rgb;
+        c += texture2D(tScene, uv + saut + vec2(f * v * 0.008 * (0.4 + hb), 0.0)).rgb;
       }
       c /= float(K);
       c += (h2(gl_FragCoord.xy + fract(uT) * 100.0) - 0.5) * 0.035;      // grain
@@ -237,7 +241,7 @@ const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMater
 const scenePost = new THREE.Scene(), camPost = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); scenePost.add(post);
 
 /* ---------- le HUD : carte de projet (canvas 2D) ---------- */
-const hud = document.getElementById("hud"), hx = hud.getContext("2d");
+const hud = racine.querySelector(".kas-hud"), hx = hud.getContext("2d");
 function carte(C, p, t, sx, sy) {
   // juste le nom de l'album, qui s'écrit lettre à lettre
   const S = Math.min(innerWidth / 1440, 1.25);
@@ -261,14 +265,14 @@ function viseur(x, y, actif) {
 /* ---------- interactions ---------- */
 const souris = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0, dedans: false };
 let cibleS = 0, s = 0, sPrec = 0, vitesse = 0;
-addEventListener("wheel", (e) => { e.preventDefault(); cibleS += (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * 0.0011; }, { passive: false });
+racine.addEventListener("wheel", (e) => { e.preventDefault(); cibleS += (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * 0.0011; }, { passive: false });
 let toucheY = null;
-addEventListener("touchstart", (e) => { toucheY = e.touches[0].clientY; }, { passive: true });
-addEventListener("touchmove", (e) => { if (toucheY === null) return; const y = e.touches[0].clientY; cibleS += (toucheY - y) * 0.004; toucheY = y; }, { passive: true });
+racine.addEventListener("touchstart", (e) => { toucheY = e.touches[0].clientY; }, { passive: true });
+racine.addEventListener("touchmove", (e) => { if (toucheY === null) return; const y = e.touches[0].clientY; cibleS += (toucheY - y) * 0.004; toucheY = y; }, { passive: true });
 addEventListener("touchend", () => (toucheY = null));
-addEventListener("keydown", (e) => { if (e.key === "ArrowDown" || e.key === " ") cibleS += 0.5; if (e.key === "ArrowUp") cibleS -= 0.5; if (e.key === "Escape") choisir(null); });
-addEventListener("pointermove", (e) => { souris.x = e.clientX; souris.y = e.clientY; souris.nx = e.clientX / innerWidth * 2 - 1; souris.ny = -(e.clientY / innerHeight) * 2 + 1; souris.dedans = true; });
-addEventListener("pointerleave", () => (souris.dedans = false));
+addEventListener("keydown", (e) => { if (!actif) return; if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); cibleS += 0.5; } if (e.key === "ArrowUp") cibleS -= 0.5; if (e.key === "Escape") { if (choisie) choisir(null); else fermer(); } });
+racine.addEventListener("pointermove", (e) => { souris.x = e.clientX; souris.y = e.clientY; souris.nx = e.clientX / innerWidth * 2 - 1; souris.ny = -(e.clientY / innerHeight) * 2 + 1; souris.dedans = true; });
+racine.addEventListener("pointerleave", () => (souris.dedans = false));
 
 const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
 let survol = null, carteC = null, carteP = 0;
@@ -282,12 +286,12 @@ function pick() {
 let lecture = null;     // { C, src, gain }
 const tampons = {};
 let choisie = null;
-const btPlay = document.getElementById("play");
+const btPlay = racine.querySelector(".kas-play");
 function choisir(C) {
   if (lecture) arreter();
   for (const K of cassettes) K.cibleSortie = K === C ? 1 : 0;
   choisie = C;
-  btPlay.querySelector("span").textContent = C ? `${C.P.titre} — ${C.P.qui}` : "";
+  btPlay.querySelector("b").textContent = C ? C.P.titre : "";
   btPlay.classList.toggle("visible", !!C); btPlay.classList.remove("joue");
 }
 btPlay.addEventListener("click", (e) => { e.stopPropagation(); if (!choisie) return; if (lecture) arreter(); else jouerC(choisie); });
@@ -313,21 +317,23 @@ gl.addEventListener("click", () => {
 
 /* ---------- taille ---------- */
 function taille() {
+  if (!actif) return;
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h;
-  camera.position.z = w / h < 1 ? 3.6 : 3.15;           // portrait : on recule
+  camera.position.z = w / h < 1 ? 4.6 : 4.1;           // portrait : on recule
   camera.updateProjectionMatrix();
   cible.setSize(Math.round(w * DPR), Math.round(h * DPR));
   post.material.uniforms.uRes.value.set(w * DPR, h * DPR);
   hud.width = Math.round(w * DPR); hud.height = Math.round(h * DPR); hx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
-addEventListener("resize", taille); taille(); placerTitre(); addEventListener("resize", placerTitre);
+addEventListener("resize", () => { taille(); placerTitre(); });
 
 /* ---------- boucle ---------- */
 const horloge = new THREE.Timer(); let t = 0, entree = 0;
 const pv = new THREE.Vector3(), qc = new THREE.Quaternion(), qFace = new THREE.Quaternion(), mFace = new THREE.Matrix4(), eul = new THREE.Euler();
-document.fonts.ready.then(() => document.body.classList.add("pret"));
+let raf = 0;
 function boucleRendu() {
+  if (!actif) { raf = 0; return; }
   horloge.update(); const dt = Math.min(horloge.getDelta(), 0.05); t += dt;
   entree = Math.min(1, entree + dt / 1.8);
   const e = 1 - Math.pow(1 - entree, 3);
@@ -337,7 +343,7 @@ function boucleRendu() {
   const montee = (1 - e) * -0.9;                       // entrée : la colonne monte dans le cadre
   // colonne : tourne doucement au repos, la souris l'oriente un peu
   colonne.rotation.y = Math.sin(t * 0.2) * 0.06;
-  colonne.position.x = 0;
+  colonne.position.x = innerWidth > innerHeight ? 0.45 : 0;
   camera.position.x = lerp(camera.position.x, souris.nx * 0.12, amorti(2, dt));
   camera.position.y = lerp(camera.position.y, 0.55 + souris.ny * 0.06, amorti(2, dt));
   camera.lookAt(0, -0.08, 0);
@@ -350,9 +356,11 @@ function boucleRendu() {
     C.pivot.position.copy(DIAG).multiplyScalar(-y).add(new THREE.Vector3(B.dx, 0, B.dz)); C.pivot.position.y += montee;
     eul.set(B.rx + Math.sin(t * 0.4 + B.ph) * 0.02, B.ry + Math.sin(t * 0.3 + B.ph) * 0.04, B.rz, "YXZ");
     C.pivot.quaternion.setFromEuler(eul);
+    C.pivot.position.addScaledVector(PERP, B.dx + Math.sin(y * 1.7 + B.ph) * 0.06).sub(new THREE.Vector3(B.dx, 0, 0));
+    C.pivot.scale.setScalar(lerp(B.ech, 1, C.sortie));
     if (C.sortie > 0.001) {         // la cassette choisie sort de la pile et se tourne vers nous
       colonne.updateMatrixWorld();
-      const dest = camera.localToWorld(new THREE.Vector3(innerWidth > innerHeight ? 1.08 : 0.1, innerWidth > innerHeight ? 0.42 : 0.55, -3.0));
+      const dest = camera.localToWorld(new THREE.Vector3(innerWidth > innerHeight ? 1.05 : 0.1, innerWidth > innerHeight ? 0.38 : 0.6, -3.8));
       const loc = colonne.worldToLocal(dest.clone());
       C.pivot.position.lerp(loc, C.sortie);
       mFace.lookAt(camera.position.clone().add(new THREE.Vector3(0, 0.35, 0)), dest, camera.up); qFace.setFromRotationMatrix(mFace);
@@ -379,30 +387,32 @@ function boucleRendu() {
   hx.clearRect(0, 0, innerWidth, innerHeight);
   if (choisie && choisie.sortie > 0.6) {
     choisie.pivot.getWorldPosition(pv); pv.y -= 0.4; pv.project(camera);
-    btPlay.style.transform = `translate(${(pv.x * 0.5 + 0.5) * innerWidth}px, ${(-pv.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, 0)`;
+    btPlay.style.transform = `translate(${(pv.x * 0.5 + 0.5) * innerWidth}px, ${(-pv.y * 0.5 + 0.5) * innerHeight + 8}px) translate(-50%, 0)`;
   }
   if (carteC && carteP > 0 && carteC !== choisie) {
     carteC.pivot.getWorldPosition(pv); pv.project(camera);
     carte(carteC, carteP, t, (pv.x * 0.5 + 0.5) * innerWidth, (-pv.y * 0.5 + 0.5) * innerHeight);
   }
   gl.style.cursor = survol ? "pointer" : "default";
-  requestAnimationFrame(boucleRendu);
+  raf = requestAnimationFrame(boucleRendu);
 }
-requestAnimationFrame(boucleRendu);
-// arrivée depuis le couloir : la même cassette dessinée, au centre, qui s'ouvre sur la pile
-{
-  const voile = document.getElementById("voile");
-  const depuis = new URLSearchParams(location.search).get("depuis") === "couloir";
-  if (depuis) {
-    voile.classList.add("actif"); voile.querySelector("svg").style.width = Math.min(innerWidth * 0.3, 360) + "px";
-    voile.querySelector("svg").animate([{ transform: "none", opacity: 1 }, { transform: "scale(2.6)", opacity: 0 }], { duration: 1100, delay: 250, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
-    voile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: 500, easing: "ease-out", fill: "forwards" }).finished.then(() => voile.classList.remove("actif"));
-  }
-  // retour : fondu au noir, puis le couloir
-  document.querySelectorAll('a[href="index.html"]').forEach((a) => a.addEventListener("click", (e) => {
-    e.preventDefault(); if (lecture) arreter();
-    voile.classList.add("actif"); voile.querySelector("svg").style.opacity = 0;
-    voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "ease-in", fill: "forwards" }).finished.then(() => (location.href = "index.html"));
-  }));
+/* ---------- ouvrir / fermer (le couloir reste derrière, en pause) ---------- */
+function ouvrir(x = innerWidth / 2, y = innerHeight / 2) {
+  if (actif) return;
+  actif = true; entree = 0; racine.setAttribute("aria-hidden", "false");
+  taille(); placerTitre(); horloge.update();
+  racine.style.setProperty("--x", x + "px"); racine.style.setProperty("--y", y + "px");
+  racine.classList.remove("sort"); void racine.offsetWidth; racine.classList.add("ouvert");
+  if (!raf) raf = requestAnimationFrame(boucleRendu);
 }
-window.__k = { cassettes, aller: (v) => (cibleS = v), choisir: (i) => choisir(cassettes[i]), jouerC };
+function fermer() {
+  if (!actif || racine.classList.contains("sort")) return;
+  if (lecture) arreter();
+  choisir(null);
+  racine.classList.add("sort");
+  setTimeout(() => { actif = false; racine.classList.remove("ouvert", "sort"); racine.setAttribute("aria-hidden", "true"); auFermer?.(); }, 900);
+}
+racine.querySelector(".kas-retour").addEventListener("click", fermer);
+window.__k = { cassettes, aller: (v) => (cibleS = v), choisir: (i) => choisir(cassettes[i]), jouerC, ouvrir, fermer };
+return { ouvrir, fermer, get actif() { return actif; } };
+}

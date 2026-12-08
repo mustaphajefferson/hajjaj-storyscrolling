@@ -6,7 +6,7 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { COULOIR, PAIRES, FIL, SALON, VINYLE, ETAGERE } from "./data.js";
+import { COULOIR, PAIRES, OCCUPE, BARQUE, TITRES } from "./data.js";
 import { enduit, bandeau, paves, porte, fenetre, affiche, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js";
 import { textureHalo } from "./textures.js";
 import { motif } from "./cloth.js";
@@ -17,9 +17,34 @@ const entre = (a, b) => a + r() * (b - a);
 
 // zones occupées par les œuvres et les installations, par côté (on n'y met ni porte ni enseigne)
 function occupe(cote, z, marge) {
-  const st = [...PAIRES.flatMap((p) => [{ cote: -1, z: p.z }, { cote: 1, z: p.z }]), FIL, SALON, VINYLE, ETAGERE];
+  const st = [...PAIRES.flatMap((p) => [{ cote: -1, z: p.z }, { cote: 1, z: p.z }]), ...OCCUPE, ...TITRES.flatMap((t) => [{ cote: -1, z: t.z }, { cote: 1, z: t.z }])];
   return st.some((s) => s.cote === cote && Math.abs(s.z - z) < marge);
 }
+
+// fenêtres allumées : la pièce derrière la grille (lumière qui vit, silhouettes qui passent)
+const tempsFen = { value: 0 };
+const VERT_FEN = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }";
+const FRAG_FEN = `uniform float uT, uPh, uTele, uV; varying vec2 vUv;
+  float h(float n){ return fract(sin(n) * 43758.5453); }
+  void main(){
+    vec2 p = vUv;
+    vec3 chaud = mix(vec3(0.71,0.39,0.16), vec3(1.0,0.84,0.6), smoothstep(0.75, 0.0, distance(p, vec2(0.5, 0.52))));
+    // télé : lumière bleutée qui saute d'un plan à l'autre
+    float pl = floor(uT * 0.7 + uPh);
+    vec3 tele = vec3(0.35, 0.5, 0.85) * (0.55 + 0.45 * h(pl)) + vec3(0.25, 0.1, 0.0) * h(pl + 3.0);
+    vec3 c = mix(chaud, tele * 0.9, uTele) * (0.92 + 0.08 * sin(uT * 3.0 + uPh));
+    // une silhouette passe (tête + épaules), une fois toutes les ~14 s, à une vitesse différente par fenêtre
+    float cyc = 14.0 + uPh * 0.1, t = mod(uT + uPh, cyc) / (cyc * 0.25 * uV);
+    float sens = h(floor((uT + uPh) / cyc)) > 0.5 ? 1.0 : -1.0;
+    float x = mix(-0.4, 1.4, t); if (sens < 0.0) x = 1.0 - x;
+    vec2 q = p - vec2(x, 0.0);
+    float tete = smoothstep(0.1, 0.085, length((q - vec2(0.0, 0.62)) * vec2(1.0, 0.9)));
+    float corps = smoothstep(0.24, 0.2, abs(q.x)) * smoothstep(0.52, 0.48, p.y) * (1.0 - smoothstep(0.18, 0.26, abs(q.x) + (0.52 - p.y) * 0.0));
+    float ombre = max(tete, corps) * (t < 1.0 ? 1.0 : 0.0);
+    c *= 1.0 - ombre * 0.78;
+    gl_FragColor = vec4(c * 0.13, 1.0);
+    #include <colorspace_fragment>
+  }`;
 
 function catenaire(a, b, fleche, n = 24) {
   const pts = [];
@@ -104,6 +129,8 @@ export function creerCouloir(scene, renderer) {
   const matFlaque = new THREE.MeshBasicMaterial({ map: texFlaque, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const surMur = (obj, cote, z, y, dz = 0.01) => { obj.position.set(cote * (W / 2 - dz), y, z); obj.rotation.y = -cote * Math.PI / 2; g.add(obj); return obj; };
   const lumieres = [];      // éléments qui scintillent
+  const matFente = new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const matSousPorte = new THREE.MeshBasicMaterial({ map: halo, color: 0xff9a40, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   let iP = 0, iF = 0, iA = 0, iE = 0, iAuv = 0;
   const motifsAuvent = ["natte", "wax", "kente", "rouge"];
   for (const cote of [-1, 1]) {
@@ -112,6 +139,12 @@ export function creerCouloir(scene, renderer) {
         // une porte, avec parfois un auvent et une applique
         const d = surMur(new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.7), new THREE.MeshStandardMaterial({ map: porte(iP++), roughness: 0.55, alphaTest: 0.5 })), cote, z, 1.35);
         const seuil = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 1.4), new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 0.9 })); seuil.position.set(cote * (W / 2 - 0.17), 0.06, z); g.add(seuil);
+        if (r() < 0.6) {
+          // un fil de lumière passe sous la porte et s'étale à peine sur les pavés
+          const fente = surMur(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.035), matFente), cote, z, 0.135, 0.02);
+          const sol = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), matSousPorte); sol.rotation.x = -Math.PI / 2; sol.position.set(cote * (W / 2 - 0.8), 0.012, z); g.add(sol);
+          lumieres.push({ o: fente, ph: r() * 6, sous: sol });
+        }
         if (r() < 0.55) {
           const t = motif(motifsAuvent[iAuv++ % 4]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.8, 1);
           const auv = new THREE.Group(); auv.position.set(cote * (W / 2 - 0.005), 3.05, z); auv.rotation.y = -cote * Math.PI / 2; g.add(auv);
@@ -137,7 +170,12 @@ export function creerCouloir(scene, renderer) {
       const hm = hauteurA(cote, z);
       if (hm > 5.6 && r() < 0.55) {
         const allumee = r() < 0.5;
-        surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), allumee ? new THREE.MeshBasicMaterial({ map: fenetre(true, iF++), color: 0x4a4a4a }) : new THREE.MeshStandardMaterial({ map: fenetre(false, iF++), roughness: 0.8 })), cote, z + entre(-1, 1), entre(4.3, Math.min(hm - 0.8, 5.6)), 0.012);
+        const zf = z + entre(-1, 1), yf = entre(4.3, Math.min(hm - 0.8, 5.6));
+        if (allumee) {
+          // la pièce derrière : lumière chaude (ou télé bleutée) et, de temps en temps, quelqu'un qui passe
+          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.ShaderMaterial({ uniforms: { uT: tempsFen, uPh: { value: r() * 40 }, uTele: { value: r() < 0.3 ? 1 : 0 }, uV: { value: 0.6 + r() * 0.5 } }, vertexShader: VERT_FEN, fragmentShader: FRAG_FEN })), cote, zf, yf, 0.011);
+          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshBasicMaterial({ map: fenetre(true, iF++, true), color: 0x4a4a4a, alphaTest: 0.5 })), cote, zf, yf, 0.013);
+        } else surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshStandardMaterial({ map: fenetre(false, iF++), roughness: 0.8 })), cote, zf, yf, 0.012);
       }
       // enseigne en drapeau
       if (!occupe(cote, z, 2.4) && r() < 0.35) {
@@ -172,7 +210,7 @@ export function creerCouloir(scene, renderer) {
   const linge = [];
   const matsLinge = ["wax", "kente", "natte", "rouge"].map((n) => { const t = motif(n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.6, 0.9); return t; });
   const UNIS = [0xe6007e, 0xffd400, 0x1d3fbb, 0xf4f2ee, 0x49b33a, 0xff7a00];
-  for (const zl of [-8, -38, -70, -94, -118]) {
+  for (let zl = -8; zl > zFond + 8; zl -= 26 + r() * 8) {
     const a = new THREE.Vector3(-W / 2 + 0.05, 6.1, zl), b = new THREE.Vector3(W / 2 - 0.05, 6.3, zl - 1.5);
     const pts = catenaire(a, b, 0.35, 20), courbe = new THREE.CatmullRomCurve3(pts);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(courbe, 20, 0.005, 4), noirFil));
@@ -251,6 +289,7 @@ export function creerCouloir(scene, renderer) {
   const eclaire = new THREE.PointLight(0xffb060, 1.5, 10, 1.8); eclaire.position.set(0, 4.5, zFond + 2.5); g.add(eclaire);
 
   function maj(camZ, t) {
+    tempsFen.value = t;
     ciel.material.uniforms.uT.value = t;
     ciel.position.z = camZ;
     { const o = THREE.MathUtils.smoothstep(zFond + 7 - camZ, 0, 6);    // s'ouvre quand on approche

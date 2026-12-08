@@ -4,7 +4,7 @@
    sa cible : elle la rattrape avec un amorti indépendant de la fréquence d'affichage.
    La souris oriente légèrement le regard. On peut aussi « se pencher » sur une œuvre (focus). */
 import * as THREE from "three";
-import { COULOIR, PAIRES, TITRES, FIL, SALON, ETAGERE } from "./data.js";
+import { COULOIR, PAIRES, TITRES, OCCUPE, BARQUE } from "./data.js";
 
 const Y_OEIL = 1.62;
 export const Z_DEPART = COULOIR.debut - 3;
@@ -21,7 +21,7 @@ const courbe = new THREE.CatmullRomCurve3(pts, false, "centripetal");
 
 // vitesse le long du couloir : plus lente aux endroits importants
 const ZONES = [
-  ...[...PAIRES.map((p) => p.z), FIL.z, SALON.z, ETAGERE.z].map((z) => ({ z: z + 1.5, f: 0.62, w: 3.2 })),
+  ...[...new Set([...PAIRES.map((p) => p.z), ...OCCUPE.map((o) => o.z), BARQUE.z])].map((z) => ({ z: z + 1.5, f: 0.62, w: 3.2 })),
   ...TITRES.map((t) => ({ z: t.z + 9, f: 0.55, w: 4.5 })),
   { z: COULOIR.porte + 4, f: 0.5, w: 3 },
 ];
@@ -55,6 +55,7 @@ export function creerCameraCtrl(camera) {
     pos: new THREE.Vector3(), regard: new THREE.Vector3(),
     souris: new THREE.Vector2(), sourisL: new THREE.Vector2(),
     focus: null, k: 0,                    // œuvre regardée et mélange 0 → 1
+    ciel: 0,                              // 0 → 1 : on lève la tête vers les étoiles
     quatMarche: new THREE.Quaternion(), quatFocus: new THREE.Quaternion(),
   };
   pointPourZ(Z_DEPART, etat.pos); camera.position.copy(etat.pos);
@@ -74,7 +75,8 @@ export function creerCameraCtrl(camera) {
     pointPourZ(etat.z - 7, tmp2); tmp2.y = etat.pos.y + 0.12;
     m.lookAt(etat.pos, tmp2, camera.up);
     etat.quatMarche.setFromRotationMatrix(m);
-    e.set(-etat.sourisL.y * 0.16, -etat.sourisL.x * 0.32, 0);
+    const c = THREE.MathUtils.smoothstep(etat.ciel, 0, 1);
+    e.set(-etat.sourisL.y * (0.16 + c * 0.2) + c * 1.12, -etat.sourisL.x * (0.32 + c * 0.25), 0);
     etat.quatMarche.multiply(new THREE.Quaternion().setFromEuler(e));
     // 3. focus sur une œuvre : on mélange la pose de marche et la pose face à l'œuvre
     if (etat.k > 0.0001 && etat.focus) {

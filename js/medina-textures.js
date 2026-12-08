@@ -153,17 +153,19 @@ export function porte(i) {
 }
 
 /* ---------- fenêtre à grille (allumée ou non), 256 × 320 ---------- */
-export function fenetre(allumee, i) {
+export function fenetre(allumee, i, ajour = false) {
   graine = 300 + i * 17;
   const [c, ctx] = toile(256, 320);
   ctx.fillStyle = "#efe7d6"; ctx.fillRect(0, 0, 256, 320);
   ctx.fillStyle = "#0b0a09"; ctx.fillRect(28, 28, 200, 264);
   if (allumee) {
-    const g = ctx.createRadialGradient(128, 150, 10, 128, 160, 170); g.addColorStop(0, "#ffd79a"); g.addColorStop(1, "#b5642a"); ctx.fillStyle = g; ctx.fillRect(32, 32, 192, 256);
+    // ajour : l'intérieur reste transparent (une pièce animée est dessinée derrière)
+    if (ajour) ctx.clearRect(32, 32, 192, 256);
+    else { const g = ctx.createRadialGradient(128, 150, 10, 128, 160, 170); g.addColorStop(0, "#ffd79a"); g.addColorStop(1, "#b5642a"); ctx.fillStyle = g; ctx.fillRect(32, 32, 192, 256); }
     // rideau imprimé, une silhouette de plante
     ctx.fillStyle = ["rgba(200,30,60,0.75)", "rgba(30,90,180,0.7)", "rgba(40,140,70,0.7)"][i % 3]; ctx.fillRect(32, 32, 70, 256);
     ctx.fillStyle = "rgba(255,255,255,0.35)"; for (let y = 40; y < 288; y += 22) for (let x = 40; x < 100; x += 22) { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); }
-    ctx.fillStyle = "rgba(40,20,10,0.7)"; ctx.beginPath(); ctx.ellipse(170, 260, 28, 14, 0, 0, 7); ctx.fill();
+    if (!ajour) { ctx.fillStyle = "rgba(40,20,10,0.7)"; ctx.beginPath(); ctx.ellipse(170, 260, 28, 14, 0, 0, 7); ctx.fill(); }
   }
   // grille en fer forgé
   ctx.strokeStyle = "#141414"; ctx.lineWidth = 6;

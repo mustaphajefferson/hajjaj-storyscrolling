@@ -8,8 +8,8 @@
   <title>Hassan Hajjaj · My Rock Stars — Musée de la musique</title>
   <link rel="preload" href="assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=31">
-  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=31", "cannon-es": "./vendor/cannon-es.min.js?v=31" } }</script>
+  <link rel="stylesheet" href="css/style.css?v=32">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=32", "cannon-es": "./vendor/cannon-es.min.js?v=32" } }</script>
 </head>
 <body class="chargement">
   <!-- la scène 3D -->
@@ -19,11 +19,9 @@
 
   <!-- interface fixe -->
   <header class="haut">
-    <nav class="chapitres" id="chapitres"></nav>
-    <a class="logo" href="#" id="logo"><span class="logo-grand">My Rock Stars</span><span class="logo-petit">Hassan Hajjaj</span></a>
     <button class="toutes" type="button">Toutes les œuvres</button>
   </header>
-  <p class="aide" id="aide">Faites défiler pour entrer</p>
+  <div class="aide" id="aide" aria-label="Faites défiler"><span class="souris"><i></i></span><svg class="fleche" viewBox="0 0 12 16" width="12" height="16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 1v13M1.5 9.5 6 14l4.5-4.5"/></svg></div>
   <button class="son" type="button" aria-label="Son (bientôt)"><i></i><i></i><i></i><i></i></button>
   <!-- PROVISOIRE : accès à la page cassettes (choix de la musique) -->
   <a class="cassette-lien" href="cassettes.html" aria-label="Choisir la musique (cassettes)" title="Cassettes"><svg viewBox="0 0 28 18" width="28" height="18" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="1" width="26" height="16" rx="2"/><circle cx="9" cy="8" r="2.6"/><circle cx="19" cy="8" r="2.6"/><path d="M7 17l2-4h10l2 4"/></svg></a>
@@ -45,7 +43,7 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="chargeur" id="chargeur"><span id="pct">0</span></div>
 
-  <script src="vendor/gsap.min.js?v=31"></script>
-  <script type="module" src="js/main.js?v=31"></script>
+  <script src="vendor/gsap.min.js?v=32"></script>
+  <script type="module" src="js/main.js?v=32"></script>
 </body>
 </html>
