@@ -8,7 +8,7 @@ Version précédente (galerie ronde en CSS 3D) : branche `sauvegarde-galerie-ron
 
 ## Où changer quoi
 - **Contenu** (œuvres, tissus, titres darija/français, textes, position de chaque installation) : `js/data.js`. Images dans `assets/oeuvres/`.
-- Couloir (murs noirs, cimaise, parquet, porte lumineuse provisoire) : `js/corridor.js` ; textures générées : `js/textures.js`.
+- Ruelle de médina de nuit (façades, portes, affiches, enseignes, guirlandes, linge, ciel, bab au fond) : `js/medina.js` ; ses textures peintes en code : `js/medina-textures.js`.
 - Bassin : `js/water.js` ; pots qui flottent : `js/floating.js` ; le pot 3D partagé : `js/objets.js`.
 - Lampes (6 spots réassignés aux stations proches) : `js/lights.js`.
 - Œuvres + texte qui s'écrit sur le mur : `js/paintings.js`. Fil à linge et bandes de tissu (Verlet) : `js/cloth.js`.

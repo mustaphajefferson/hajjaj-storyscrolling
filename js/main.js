@@ -5,7 +5,7 @@
    ========================================================================= */
 import * as THREE from "three";
 import { COULOIR, CHAPITRES } from "./data.js";
-import { creerCouloir } from "./corridor.js";
+import { creerCouloir } from "./medina.js";
 import { creerEau } from "./water.js";
 import { creerOeuvres } from "./paintings.js";
 import { creerParticules } from "./particles.js";
@@ -41,7 +41,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020203);
-scene.fog = new THREE.FogExp2(0x030306, 0.032);
+scene.fog = new THREE.FogExp2(0x070a16, 0.03);
 const fovPour = (a) => (a < 1 ? 82 : a < 1.4 ? 66 : 58);   // écran vertical : champ plus large pour voir les murs
 const camera = new THREE.PerspectiveCamera(fovPour(innerWidth / innerHeight), innerWidth / innerHeight, 0.05, 160);
 
