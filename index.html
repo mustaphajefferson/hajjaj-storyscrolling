@@ -8,8 +8,8 @@
   <title>Hassan Hajjaj · My Rock Stars — Musée de la musique</title>
   <link rel="preload" href="assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=21">
-  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=21" } }</script>
+  <link rel="stylesheet" href="css/style.css?v=22">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=22", "cannon-es": "./vendor/cannon-es.min.js?v=22" } }</script>
 </head>
 <body class="chargement">
   <!-- la scène 3D -->
@@ -26,14 +26,12 @@
   <p class="aide" id="aide">Faites défiler pour entrer</p>
   <button class="son" type="button" aria-label="Son (bientôt)"><i></i><i></i><i></i><i></i></button>
 
-  <!-- fiche d'une œuvre (quand on s'approche) -->
+  <!-- quand on s'est approché : le texte est écrit sur le mur ; ici, juste le bouton pour reculer -->
   <section class="fiche" id="fiche" aria-hidden="true">
-    <div class="fiche-g"><p class="fiche-date" id="ficheDate"></p><h2 class="fiche-titre" id="ficheTitre"></h2><p class="fiche-tech">Hassan Hajjaj<br>Tirage Lambda métallique, cadre d'objets<br>Visuel provisoire</p></div>
-    <div class="fiche-d" id="ficheTexte"></div>
-    <button class="fermer" id="fermer" type="button"><span>Fermer</span><kbd>Échap</kbd><b>×</b></button>
+    <button class="fermer" id="fermer" type="button"><span>Reculer</span><kbd>Échap</kbd><b>×</b></button>
   </section>
 
-  <!-- fin : derrière le rideau -->
+  <!-- fin : derrière la porte lumineuse -->
   <section class="fin" id="fin" aria-hidden="true">
     <p class="fin-sur">Musée de la musique · Philharmonie de Paris</p>
     <h2 class="fin-titre">Hassan Hajjaj<br>My Rock Stars</h2>
@@ -45,7 +43,7 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="chargeur" id="chargeur"><span id="pct">0</span></div>
 
-  <script src="vendor/gsap.min.js?v=21"></script>
-  <script type="module" src="js/main.js?v=21"></script>
+  <script src="vendor/gsap.min.js?v=22"></script>
+  <script type="module" src="js/main.js?v=22"></script>
 </body>
 </html>

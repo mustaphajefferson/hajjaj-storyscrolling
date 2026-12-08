@@ -1,0 +1,122 @@
+/* L'étagère d'épicerie : des pots rouges empilés sur des planches, avec une vraie physique (cannon-es).
+   Quand on s'est approché : on attrape un pot et on le déplace ou on le lance ; un clic sec = on tape
+   dedans. Tout s'écroule pour de vrai. La physique ne tourne que quand quelque chose bouge. */
+import * as THREE from "three";
+import * as CANNON from "cannon-es";
+import { ETAGERE } from "./data.js";
+import { groupeMur, texteMur } from "./paintings.js";
+import { ajouterLampe } from "./lights.js";
+import { pot, POT_H } from "./objets.js";
+
+const LARG = 2.5, PROF = 0.32, PLANCHES = [0.55, 1.3, 2.05], EP = 0.04;
+
+export function creerEtagere(scene, loader) {
+  const E = ETAGERE;
+  const g = groupeMur(scene, E.cote, E.z);
+  const it = { type: "etagere", ...E, groupe: g, survol: 0, k: 0, hauteurVue: 3.3, interactif: true, titre: "Épicerie" };
+  const { geo, mat, rayon } = pot(loader);
+
+  // ---------- le meuble ----------
+  const petrole = new THREE.MeshStandardMaterial({ color: 0x155e63, roughness: 0.6 });
+  const montants = new THREE.MeshStandardMaterial({ color: 0x0e3f43, roughness: 0.6 });
+  const meuble = new THREE.Group(); g.add(meuble);
+  const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0), allowSleep: true });
+  world.broadphase = new CANNON.SAPBroadphase(world);
+  world.defaultContactMaterial.friction = 0.45; world.defaultContactMaterial.restitution = 0.15;
+  world.solver.iterations = 8;
+  const fixe = (w, h, d, x, y, z, m) => {
+    const b = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, d / 2)), position: new CANNON.Vec3(x, y, z) }); world.addBody(b);
+    if (m) { const v = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); v.position.set(x, y, z); meuble.add(v); }
+  };
+  for (const y of PLANCHES) fixe(LARG, EP, PROF, 0, y - EP / 2, PROF / 2 + 0.01, petrole);
+  for (const x of [-LARG / 2 - 0.02, LARG / 2 + 0.02]) fixe(0.04, PLANCHES[2] + 0.5, PROF, x, (PLANCHES[2] + 0.5) / 2, PROF / 2 + 0.01, montants);
+  // petit rebord à l'avant de chaque planche (comme dans les épiceries)
+  for (const y of PLANCHES) fixe(LARG, 0.03, 0.012, 0, y + 0.012, PROF + 0.01, montants);
+  fixe(12, 0.2, 2, 0, -0.1, 1);                          // le sol en bois le long du mur
+  fixe(12, 0.2, 6, 0, -0.32, 5);                         // l'eau (les pots y « flottent »)
+  fixe(12, 6, 0.2, 0, 3, -0.1);                          // le mur
+
+  // ---------- les pots ----------
+  const places = [];
+  const COLS = 8, pas = (LARG - 0.1) / COLS;
+  for (const [i, y] of PLANCHES.entries()) {
+    if (i < 2) for (let c = 0; c < COLS; c++) for (let s = 0; s < 2; s++) places.push([-LARG / 2 + 0.05 + pas * (c + 0.5), y + POT_H / 2 + s * POT_H + 0.002 + s * 0.001, PROF / 2 + 0.02]);
+    else for (let r = 0; r < 4; r++) for (let c = 0; c < 4 - r; c++) places.push([(c - (3 - r) / 2) * (rayon * 2 + 0.01), y + POT_H / 2 + r * (POT_H + 0.002), PROF / 2 + 0.02]);
+  }
+  const N = places.length;
+  const im = new THREE.InstancedMesh(geo, mat, N); im.frustumCulled = false; g.add(im);
+  const forme = new CANNON.Cylinder(rayon, rayon, POT_H, 10);
+  const corps = places.map(([x, y, z]) => {
+    const b = new CANNON.Body({ mass: 0.45, shape: forme, position: new CANNON.Vec3(x, y, z), linearDamping: 0.05, angularDamping: 0.1, sleepSpeedLimit: 0.12, sleepTimeLimit: 0.5 });
+    b.quaternion.setFromEuler(0, (Math.random() - 0.5) * 0.5, 0);
+    world.addBody(b); b.sleep(); return b;
+  });
+  const depart = places.map((p, i) => ({ p, q: corps[i].quaternion.clone() }));
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), un = new THREE.Vector3(1, 1, 1);
+  function dessiner() {
+    corps.forEach((b, i) => { v.set(b.position.x, b.position.y, b.position.z); q.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w); m4.compose(v, q, un); im.setMatrixAt(i, m4); });
+    im.instanceMatrix.needsUpdate = true;
+  }
+  dessiner();
+  let bouge = false, derange = false;
+  function remettre() {
+    corps.forEach((b, i) => { b.position.set(...depart[i].p); b.quaternion.copy(depart[i].q); b.velocity.setZero(); b.angularVelocity.setZero(); b.sleep(); });
+    dessiner(); derange = false;
+  }
+
+  // ---------- interaction ----------
+  im.userData.station = it;
+  it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.55, 0); g.add(it.cible);
+  it.cibles = [im, ...meuble.children];
+  meuble.children.forEach((c) => (c.userData.station = it));
+  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 4.4, 1.7), new THREE.Vector3(0, 1.3, 0), 1);
+  texteMur(g, { date: "Bechar El Kheir", titre: "Épicerie", technique: ["Attrapez un pot, lancez-le,", "ou tapez dedans", "Visuel provisoire"], paragraphes: ["Texte provisoire. Canettes, conserves, boîtes de thé : les objets du quotidien marocain deviennent les cadres de ses portraits, répétés comme une étagère de souk."] }, LARG, 1.35)
+    .forEach((m) => { m.position.y -= 0.35; (it.textes ||= []).push(m); });
+
+  const inv = new THREE.Matrix4(), rl = new THREE.Ray(), plan = new THREE.Plane(), cible = new THREE.Vector3(), t0 = new THREE.Vector3();
+  let saisi = null, tSaisie = 0, distGlisse = 0, pointHit = new THREE.Vector3(), dirRay = new THREE.Vector3();
+  const local = (ray) => { g.updateMatrixWorld(); inv.copy(g.matrixWorld).invert(); rl.copy(ray).applyMatrix4(inv); };
+  it.saisir = (hit, ray) => {
+    if (hit.object !== im || hit.instanceId == null) return false;
+    local(ray);
+    saisi = corps[hit.instanceId]; corps.forEach((b) => b.wakeUp()); bouge = true; derange = true;
+    pointHit.copy(hit.point).applyMatrix4(inv); dirRay.copy(rl.direction);
+    plan.set(new THREE.Vector3(0, 0, 1), -Math.max(saisi.position.z + 0.15, 0.4));   // on tire un peu vers soi
+    cible.set(saisi.position.x, saisi.position.y, -plan.constant);
+    tSaisie = performance.now(); distGlisse = 0;
+    return true;
+  };
+  it.glisser = (ray) => {
+    if (!saisi) return;
+    local(ray);
+    if (rl.intersectPlane(plan, t0)) { distGlisse += t0.distanceTo(cible); cible.copy(t0); cible.y = Math.max(cible.y, POT_H / 2); }
+  };
+  it.lacher = () => {
+    if (!saisi) return;
+    if (distGlisse < 0.05 && performance.now() - tSaisie < 350) {
+      // clic sec : on tape dedans, dans la direction du regard
+      const f = new CANNON.Vec3(dirRay.x * 2.2, dirRay.y * 2.2 + 0.4, dirRay.z * 2.2);
+      saisi.applyImpulse(f, new CANNON.Vec3(pointHit.x - saisi.position.x, pointHit.y - saisi.position.y, pointHit.z - saisi.position.z));
+      // les voisins se réveillent
+      corps.forEach((b) => b.wakeUp());
+    }
+    saisi = null;
+  };
+
+  it.maj = (dt, t, camZ) => {
+    if (it.textes) for (const m of it.textes) m.material.opacity = THREE.MathUtils.smoothstep(it.k, 0.35, 1) * 0.95;
+    it.lampe.bonus = it.survol;
+    const d = Math.abs(camZ - E.z);
+    if (d > 40 && derange) { remettre(); return; }
+    if (!bouge || d > 22) return;
+    if (saisi) {
+      saisi.velocity.set((cible.x - saisi.position.x) * 14, (cible.y - saisi.position.y) * 14, (cible.z - saisi.position.z) * 14);
+      saisi.angularVelocity.scale(0.9, saisi.angularVelocity);
+    }
+    world.step(1 / 60, dt, 3);
+    dessiner();
+    bouge = saisi || corps.some((b) => b.sleepState !== CANNON.BODY_SLEEP_STATES.SLEEPING);
+  };
+  it.remettre = remettre;
+  return it;
+}

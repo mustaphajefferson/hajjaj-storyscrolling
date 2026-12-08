@@ -7,13 +7,14 @@ Version précédente (galerie ronde en CSS 3D) : branche `sauvegarde-galerie-ron
 `python3 -m http.server` puis http://localhost:8000 (les modules ne marchent pas en `file://`).
 
 ## Où changer quoi
-- **Contenu** (œuvres, titres de chapitres, textes) : `js/data.js`. Images dans `assets/oeuvres/` (jpg, ~880 px de haut).
-- Couloir (murs, parquet, mur du fond, pièce lumineuse) : `js/corridor.js` ; textures générées en code : `js/textures.js`.
-- Bassin (reflet + ondulations + ronds sous la souris) : `js/water.js`.
-- Œuvres, lampes, étiquettes, lumières qui s'allument à l'approche : `js/paintings.js`.
-- Trajectoire de la caméra, ralentissements, amorti, regard à la souris, approche d'une œuvre : `js/camera.js`.
-- Titres en lettres 3D traversés : `js/titles.js` (police : `assets/fonts/bodoni-caps.typeface.json`, majuscules seulement).
-- Rideau : `js/curtain.js`. Poussière : `js/particles.js`.
+- **Contenu** (œuvres, tissus, titres darija/français, textes, position de chaque installation) : `js/data.js`. Images dans `assets/oeuvres/`.
+- Couloir (murs noirs, cimaise, parquet, porte lumineuse provisoire) : `js/corridor.js` ; textures générées : `js/textures.js`.
+- Bassin : `js/water.js` ; pots qui flottent : `js/floating.js` ; le pot 3D partagé : `js/objets.js`.
+- Lampes (6 spots réassignés aux stations proches) : `js/lights.js`.
+- Œuvres + texte écrit sur le mur : `js/paintings.js`. Tissus à tirer (simulation Verlet) : `js/cloth.js`.
+- Projecteur de diapos : `js/projector.js`. Platine (bras, scratch, AudioWorklet, boucle provisoire) : `js/vinyl.js`.
+- Étagère de pots avec physique (cannon-es, `vendor/cannon-es.min.js`) : `js/shelf.js`. Emplacement libre : `js/libre.js`.
+- Caméra : `js/camera.js`. Titres qui brûlent : `js/titles.js`. Poussière : `js/particles.js`.
 - États, boucle unique, interface, fiche d'œuvre : `js/main.js`.
 
 Mettre à jour `?v=N` dans `index.html` à chaque mise en ligne (cache navigateur).

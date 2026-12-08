@@ -1,29 +1,29 @@
 /* La caméra : une trajectoire (CatmullRomCurve3) le long du couloir.
    Le scroll donne une progression 0 → 1 ; on la convertit en position sur la trajectoire en
-   RALENTISSANT devant les paires d'œuvres, les titres et le rideau. La caméra ne saute jamais à
+   RALENTISSANT devant les paires d'œuvres, les titres et la porte du fond. La caméra ne saute jamais à
    sa cible : elle la rattrape avec un amorti indépendant de la fréquence d'affichage.
    La souris oriente légèrement le regard. On peut aussi « se pencher » sur une œuvre (focus). */
 import * as THREE from "three";
-import { COULOIR, PAIRES, TITRES } from "./data.js";
+import { COULOIR, PAIRES, TITRES, TISSUS, PROJECTION, ETAGERE } from "./data.js";
 
 const Y_OEIL = 1.62;
 export const Z_DEPART = COULOIR.debut - 3;
-export const Z_ARRIVEE = COULOIR.rideau - 8;
+export const Z_ARRIVEE = COULOIR.porte - 8;
 
 // trajectoire : légers balancements pour que ça ne soit pas un rail parfaitement droit
 const pts = [];
 for (let i = 0; i <= 10; i++) {
   const z = Z_DEPART - (i / 10) * (Z_DEPART - Z_ARRIVEE);
-  const fin = z < COULOIR.rideau + 6;
+  const fin = z < COULOIR.porte + 6;
   pts.push(new THREE.Vector3(fin ? 0 : Math.sin(i * 1.7) * 0.18, Y_OEIL + (fin ? 0.05 : Math.cos(i * 1.3) * 0.05), z));
 }
 const courbe = new THREE.CatmullRomCurve3(pts, false, "centripetal");
 
 // vitesse le long du couloir : plus lente aux endroits importants
 const ZONES = [
-  ...PAIRES.map((p) => ({ z: p.z + 1.5, f: 0.62, w: 3.2 })),
-  ...TITRES.map((t) => ({ z: t.z + 10, f: 0.5, w: 4.5 })),
-  { z: COULOIR.rideau + 4, f: 0.5, w: 3 },
+  ...[...PAIRES.map((p) => p.z), TISSUS[0].z, TISSUS[2].z, PROJECTION.z, ETAGERE.z].map((z) => ({ z: z + 1.5, f: 0.62, w: 3.2 })),
+  ...TITRES.map((t) => ({ z: t.z + 5, f: 0.55, w: 4 })),
+  { z: COULOIR.porte + 4, f: 0.5, w: 3 },
 ];
 const vitesse = (z) => Math.max(0.18, 1 - ZONES.reduce((s, Z) => s + Z.f * Math.exp(-(((z - Z.z) / Z.w) ** 2)), 0));
 // table progression → z (on intègre 1/vitesse)
@@ -79,9 +79,9 @@ export function creerCameraCtrl(camera) {
     // 3. focus sur une œuvre : on mélange la pose de marche et la pose face à l'œuvre
     if (etat.k > 0.0001 && etat.focus) {
       const o = etat.focus;
-      o.tirage.getWorldPosition(cibleFocus);
+      o.cible.getWorldPosition(cibleFocus);
       const fov = THREE.MathUtils.degToRad(camera.fov);
-      const dist = (2.15 / 0.6) / (2 * Math.tan(fov / 2));
+      const dist = (o.hauteurVue / 0.6) / (2 * Math.tan(fov / 2));
       posFocus.copy(cibleFocus); posFocus.x += -o.cote * dist; posFocus.y = cibleFocus.y + 0.05;
       m.lookAt(posFocus, cibleFocus, camera.up);
       etat.quatFocus.setFromRotationMatrix(m);

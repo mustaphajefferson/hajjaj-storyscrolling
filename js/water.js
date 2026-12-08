@@ -68,8 +68,8 @@ const shader = {
 };
 
 export function creerEau(scene, qualite = 1) {
-  const { eau: E, debut, rideau } = COULOIR;
-  const fin = rideau - 0.8;
+  const { eau: E, debut, porte } = COULOIR;
+  const fin = porte;
   const L = debut - fin;
   const geo = new THREE.PlaneGeometry(E, L);
   const dpr = Math.min(devicePixelRatio, 2);

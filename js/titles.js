@@ -1,61 +1,108 @@
-/* Titres de chapitres en VRAIES lettres 3D (extrudées, avec biseau), posées au milieu du couloir.
-   On avance vers eux, ils grandissent jusqu'à remplir l'écran, et la caméra passe à travers :
-   les faces deviennent translucides de près, les tranches restent lumineuses, puis le titre
-   s'efface une fois derrière nous. Le bassin les reflète. */
+/* Titres de chapitres : une grande ligne en darija (arabe) + le français + un sous-titre, à hauteur
+   d'yeux au milieu du couloir. Invisibles de loin : ils APPARAISSENT en se « développant » comme une
+   pellicule qui brûle à l'envers (braises sur les bords des fragments), et quand on entre dedans ils
+   BRÛLENT et se désagrègent. Le volume vient de tranches empilées (fausse extrusion), et le bassin
+   les reflète. L'arabe est dessiné par le navigateur (formes liées correctes), pas en géométrie. */
 import * as THREE from "three";
-import { TextGeometry, Font } from "three";
 import { TITRES } from "./data.js";
-import { textureTexte } from "./textures.js";
 
-const LARGEUR_MAX = 5.6;   // largeur maxi d'une ligne (m) — le couloir fait 7 m
-const Y = 2.75;
+const LARGEUR = 6.3;      // m (le couloir fait 7 m)
+const Y = 1.85;           // centre du titre, à peine au-dessus des yeux
+const TRANCHES = 7, PAS = 0.022;
+
+function textureTitre(T) {
+  const W = 2400, H = 1450;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff";
+  // l'arabe, énorme
+  let t = 560; ctx.font = `400 ${t}px "Rakkas"`; ctx.direction = "rtl";
+  while (ctx.measureText(T.ar).width > W * 0.96) { t -= 10; ctx.font = `400 ${t}px "Rakkas"`; }
+  ctx.fillText(T.ar, W / 2, 700);
+  ctx.direction = "ltr";
+  // le français
+  let f = 170; ctx.font = `400 ${f}px "Bodoni Moda"`;
+  while (ctx.measureText(T.fr).width > W * 0.9) { f -= 6; ctx.font = `400 ${f}px "Bodoni Moda"`; }
+  ctx.fillText(T.fr, W / 2, 1050);
+  // sous-titre
+  ctx.font = `400 58px "Manrope"`; ctx.globalAlpha = 0.85;
+  ctx.fillText(T.sous, W / 2, 1230);
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
+  return { tex, ratio: W / H };
+}
+
+const vert = /* glsl */`
+  varying vec2 vUv;
+  #include <fog_pars_vertex>
+  void main() { vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+  }`;
+const frag = /* glsl */`
+  uniform sampler2D map; uniform float uApp, uDisp, uTemps, uSombre, uGraine;
+  varying vec2 vUv;
+  #include <fog_pars_fragment>
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+    return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * n(p); p *= 2.07; a *= 0.5; } return v; }
+  void main() {
+    float a = texture2D(map, vUv).a;
+    if (a < 0.02) discard;
+    // apparition : des fragments se « développent » depuis le noir
+    float nA = fbm(vUv * vec2(7.0, 4.2) + uGraine);
+    float sA = uApp * 1.3 - 0.15;
+    float visA = 1.0 - smoothstep(sA - 0.06, sA - 0.02, nA);
+    float braiseA = (1.0 - smoothstep(0.0, 0.09, abs(nA - sA))) * step(0.001, uApp) * step(uApp, 0.999);
+    // disparition : ça brûle, du bas vers le haut et par plaques
+    float nD = fbm(vUv * vec2(5.0, 3.0) - uGraine * 1.7 + vec2(0.0, uTemps * 0.05)) * 0.8 + (1.0 - vUv.y) * 0.35;
+    float sD = uDisp * 1.35;
+    float visD = smoothstep(sD, sD + 0.04, nD);
+    float braiseD = (1.0 - smoothstep(0.0, 0.07, abs(nD - sD))) * step(0.001, uDisp);
+    float carbone = (1.0 - smoothstep(sD, sD + 0.14, nD)) * step(0.001, uDisp);   // bords noircis
+    float vis = visA * visD;
+    vec3 creme = vec3(0.93, 0.89, 0.82) * uSombre;
+    vec3 col = mix(creme, creme * 0.15, carbone * 0.8);
+    float scint = 0.8 + 0.2 * sin(uTemps * 31.0 + vUv.x * 40.0);
+    vec3 braise = mix(vec3(1.0, 0.33, 0.05), vec3(1.0, 0.85, 0.5), 0.5 + 0.5 * sin(uTemps * 7.0 + vUv.y * 30.0)) * 2.2 * scint;
+    float b = max(braiseA, braiseD);
+    col = mix(col, braise, b);
+    float alpha = a * max(vis, b * 0.9);
+    if (alpha < 0.01) discard;
+    gl_FragColor = vec4(col, alpha);
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+  }`;
 
 export async function creerTitres(scene) {
-  const json = await (await fetch("assets/fonts/bodoni-caps.typeface.json")).json();
-  const font = new Font(json);
+  await Promise.all([document.fonts.load('400 100px "Rakkas"', "عندي"), document.fonts.load('400 100px "Bodoni Moda"'), document.fonts.load('400 58px "Manrope"')]);
   const titres = [];
-
-  for (const T of TITRES) {
+  TITRES.forEach((T, i) => {
+    const { tex, ratio } = textureTitre(T);
     const g = new THREE.Group(); g.position.set(0, Y, T.z); scene.add(g);
-    const matFace = new THREE.MeshStandardMaterial({ color: 0xd8d0c2, roughness: 0.5, metalness: 0.1, emissive: 0x8d877c, transparent: true, opacity: 0 });
-    const matTranche = new THREE.MeshStandardMaterial({ color: 0xf0e2c6, roughness: 0.22, metalness: 0.7, emissive: 0x5a4c38, transparent: true, opacity: 0 });
-    const geos = T.lignes.map((l) => {
-      const geo = new TextGeometry(l, { font, size: 1, depth: 0.16, curveSegments: 7, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.007, bevelSegments: 2 });
-      geo.computeBoundingBox(); return geo;
-    });
-    const larg = Math.max(...geos.map((g2) => g2.boundingBox.max.x - g2.boundingBox.min.x));
-    const ech = LARGEUR_MAX / larg;
-    const interligne = 1.02 * ech;
-    geos.forEach((geo, i) => {
-      const b = geo.boundingBox;
-      geo.translate(-(b.max.x + b.min.x) / 2, -(b.max.y + b.min.y) / 2, -0.08);
-      const m = new THREE.Mesh(geo, [matFace, matTranche]);
-      m.scale.setScalar(ech);
-      m.position.y = ((T.lignes.length - 1) / 2 - i) * interligne;
-      m.renderOrder = 2;
-      g.add(m);
-    });
-    // sous-titre
-    const { texture, ratio } = textureTexte([T.sous], { taille: 64, couleur: "#d9d2c5", poids: 400 });
-    const sh = 0.36;
-    const sous = new THREE.Mesh(new THREE.PlaneGeometry(sh * ratio, sh), new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0 }));
-    sous.position.y = -((T.lignes.length - 1) / 2) * interligne - 0.62 * ech - 0.1;
-    g.add(sous);
-    titres.push({ z: T.z, g, matFace, matTranche, sous });
-  }
+    const geo = new THREE.PlaneGeometry(LARGEUR, LARGEUR / ratio);
+    const mats = [];
+    for (let k = TRANCHES - 1; k >= 0; k--) {
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
+        uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+          map: { value: tex }, uApp: { value: 0 }, uDisp: { value: 0 }, uTemps: { value: 0 },
+          uSombre: { value: k === 0 ? 1 : 0.42 - k * 0.04 }, uGraine: { value: i * 13.7 },
+        }]),
+      });
+      const m = new THREE.Mesh(geo, mat);
+      m.position.z = -k * PAS; m.renderOrder = 10 - k;
+      g.add(m); mats.push(mat);
+    }
+    titres.push({ z: T.z, g, mats });
+  });
 
   function maj(camZ, t) {
     for (const T of titres) {
-      const d = camZ - T.z;                         // distance restante (négative = traversé)
-      const entree = THREE.MathUtils.smoothstep(36 - d, 0, 16);        // apparaît au loin
-      const sortie = 1 - THREE.MathUtils.smoothstep(-d, 0.2, 3.5);    // s'efface derrière nous
-      const a = entree * sortie;
-      const proche = THREE.MathUtils.smoothstep(7 - d, 0, 6);          // de près, les faces se vident
-      T.matFace.opacity = a * (0.95 - proche * 0.62);
-      T.matTranche.opacity = a;
-      T.sous.material.opacity = a * (1 - proche);
-      T.g.visible = a > 0.002;
-      T.g.position.y = Y + Math.sin(t * 0.5 + T.z) * 0.04;   // flotte très légèrement
+      const d = camZ - T.z;                                         // distance restante (négative = traversé)
+      const app = THREE.MathUtils.smoothstep(15 - d, 0, 6.5);        // invisible au loin, apparaît vers 15 → 8,5 m
+      const disp = THREE.MathUtils.smoothstep(3.2 - d, 0, 3.6);      // on entre dedans : ça brûle (3,2 m → -0,4 m)
+      T.g.visible = app > 0.001 && disp < 0.999;
+      for (const m of T.mats) { m.uniforms.uApp.value = app; m.uniforms.uDisp.value = disp; m.uniforms.uTemps.value = t; }
     }
   }
   return { maj };

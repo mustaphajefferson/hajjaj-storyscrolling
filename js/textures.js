@@ -32,7 +32,7 @@ export function textureMur(renderer) {
     }
     // le haut du mur se perd dans l'ombre, le bas aussi un peu
     const v = ctx.createLinearGradient(0, 0, 0, h);
-    v.addColorStop(0, "rgba(5,6,14,0.78)"); v.addColorStop(0.35, "rgba(5,6,14,0.2)"); v.addColorStop(0.6, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(5,6,14,0.35)");
+    v.addColorStop(0, "rgba(2,2,6,1)"); v.addColorStop(0.3, "rgba(2,2,6,0.85)"); v.addColorStop(0.5, "rgba(2,2,6,0.15)"); v.addColorStop(0.7, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(2,2,6,0.3)");
     ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
     grain(ctx, w, h, 0.05, 14000);
   });
@@ -96,4 +96,41 @@ export function textureTexte(lignes, { police = "Manrope", taille = 64, poids = 
   lignes.forEach((l, i) => ctx.fillText(l, w / 2, taille * 0.3 + taille * interligne * (i + 0.5)));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return { texture: t, ratio: w / h };
+}
+
+// Bloc de texte mis en page (pour les textes écrits sur le mur). items : [{ texte, police, taille, poids, couleur, interligne, apres, majuscules, lettrine }]
+// largeur en px ; renvoie { texture, ratio }.
+export function textureBloc(items, largeur = 900) {
+  const c = document.createElement("canvas"), ctx = c.getContext("2d");
+  const lignesDe = (it) => {
+    ctx.font = `${it.poids || 400} ${it.taille}px "${it.police || "Manrope"}"`;
+    const mots = (it.majuscules ? it.texte.toUpperCase() : it.texte).split(" ");
+    const out = []; let l = "", retrait = it.lettrine ? it.taille * 2.6 : 0, n = 0;
+    for (const m of mots) {
+      const essai = l ? l + " " + m : m;
+      const max = largeur - (n < 2 ? retrait : 0);
+      if (ctx.measureText(essai).width > max && l) { out.push(l); l = m; n++; } else l = essai;
+    }
+    out.push(l); return out;
+  };
+  let h = 0; const plan = [];
+  for (const it of items) { const ls = lignesDe(it); const lh = it.taille * (it.interligne || 1.35); plan.push({ it, ls, lh }); h += ls.length * lh + (it.apres || 0); }
+  c.width = largeur; c.height = Math.ceil(h + 10);
+  let y = 0;
+  for (const { it, ls, lh } of plan) {
+    ctx.font = `${it.poids || 400} ${it.taille}px "${it.police || "Manrope"}"`; ctx.fillStyle = it.couleur || "#d9d4ca"; ctx.textBaseline = "top";
+    ls.forEach((l, i) => {
+      let x = 0;
+      if (it.lettrine && i === 0) {
+        const L = l[0]; l = l.slice(1);
+        ctx.save(); ctx.font = `400 ${it.taille * 3}px "Bodoni Moda"`; ctx.fillText(L, 0, y - it.taille * 0.35); ctx.restore();
+      }
+      if (it.lettrine && i < 2) x = it.taille * 2.6;
+      ctx.fillText(l, x, y + (lh - it.taille) / 2);
+      y += lh;
+    });
+    y += it.apres || 0;
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return { texture: t, ratio: c.width / c.height };
 }
