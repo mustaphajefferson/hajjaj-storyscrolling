@@ -1,38 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hassan Hajjaj — My Rock Stars</title>
-  <meta name="description" content="Hassan Hajjaj, My Rock Stars. Musée de la musique, Philharmonie de Paris, 22 sept. 2026 – 25 avr. 2027.">
-  <meta http-equiv="Cache-Control" content="no-cache">
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07080f">
+  <link rel="icon" href="data:,">
+  <title>Hassan Hajjaj · My Rock Stars — Musée de la musique</title>
+  <link rel="preload" href="assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=21">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=21" } }</script>
 </head>
-<body class="is-loading">
+<body class="chargement">
+  <!-- la scène 3D -->
+  <canvas id="scene" aria-label="Galerie en 3D : faites défiler pour avancer dans le couloir"></canvas>
+  <!-- la hauteur de cette colonne = la longueur du parcours au scroll -->
+  <div id="piste" aria-hidden="true"></div>
 
-  <!-- LA GALERIE RONDE : un couloir circulaire infini dans lequel on se balade au scroll -->
-  <div class="fabric" id="fabric">
-    <div class="galerie" id="galerie">
-      <div class="camera" id="camera">
-        <div class="anneau" id="anneau"></div>
-      </div>
-    </div>
-    <div class="legende" id="legende">
-      <span class="leg-sur">Vous passez devant</span>
-      <span class="leg-titre" id="legTitre">—</span>
-      <button class="leg-entrer" id="legEntrer">Entrer dans la salle →</button>
-    </div>
-    <div class="nav">
-      <p class="aide">Cliquez sur une œuvre pour vous approcher<br>Échap ou clic à côté pour reculer</p>
-      <button class="fleche" id="prec" aria-label="Œuvre précédente">←</button>
-      <button class="fleche" id="suiv" aria-label="Œuvre suivante">→</button>
-    </div>
-  </div>
+  <!-- interface fixe -->
+  <header class="haut">
+    <nav class="chapitres" id="chapitres"></nav>
+    <a class="logo" href="#" id="logo"><span class="logo-grand">My Rock Stars</span><span class="logo-petit">Hassan Hajjaj</span></a>
+    <button class="toutes" type="button">Toutes les œuvres</button>
+  </header>
+  <p class="aide" id="aide">Faites défiler pour entrer</p>
+  <button class="son" type="button" aria-label="Son (bientôt)"><i></i><i></i><i></i><i></i></button>
 
-  <!-- LE CADRE D'ÉTAGÈRES : des cases tout autour de l'écran, un objet par case -->
-  <div class="shelf" id="shelf" aria-hidden="true"></div>
+  <!-- fiche d'une œuvre (quand on s'approche) -->
+  <section class="fiche" id="fiche" aria-hidden="true">
+    <div class="fiche-g"><p class="fiche-date" id="ficheDate"></p><h2 class="fiche-titre" id="ficheTitre"></h2><p class="fiche-tech">Hassan Hajjaj<br>Tirage Lambda métallique, cadre d'objets<br>Visuel provisoire</p></div>
+    <div class="fiche-d" id="ficheTexte"></div>
+    <button class="fermer" id="fermer" type="button"><span>Fermer</span><kbd>Échap</kbd><b>×</b></button>
+  </section>
 
-<script src="vendor/gsap.min.js?v=20"></script>
-<script src="js/main.js?v=20"></script>
+  <!-- fin : derrière le rideau -->
+  <section class="fin" id="fin" aria-hidden="true">
+    <p class="fin-sur">Musée de la musique · Philharmonie de Paris</p>
+    <h2 class="fin-titre">Hassan Hajjaj<br>My Rock Stars</h2>
+    <p class="fin-dates">22 septembre 2026 → 25 avril 2027</p>
+    <a class="fin-cta" href="https://philharmoniedeparis.fr/" target="_blank" rel="noopener">Réserver</a>
+    <button class="fin-retour" id="retour" type="button">Revenir au début ↑</button>
+  </section>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="chargeur" id="chargeur"><span id="pct">0</span></div>
+
+  <script src="vendor/gsap.min.js?v=21"></script>
+  <script type="module" src="js/main.js?v=21"></script>
 </body>
 </html>

@@ -1,80 +1,76 @@
-/* Hassan Hajjaj — My Rock Stars
-   Couleurs tirées du wax de goat : jaune #FFCB05, bleu nuit #000026, pétrole #006669 */
-:root { --jaune: #FFCB05; --nuit: #000026; --petrole: #006669; --case: 70px; }
+/* Hajjaj — couloir 3D (V1 façon « Monet 100 ») */
+@font-face { font-family: "Bodoni Moda"; src: url("../assets/fonts/bodoni-moda.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+
+:root { --texte: #e6e1d8; --doux: rgba(230,225,216,.62); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--nuit); }
-/* ---------- polices (fichiers locaux) ---------- */
-@font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-arabic-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+html { background: #07080f; }
+body { color: var(--texte); font: 400 15px/1.5 "Manrope", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
-/* ---------- polices ---------- */
-@font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Reem Kufi"; src: url(../assets/fonts/reem-kufi-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#piste { height: 1300vh; }                               /* longueur du parcours */
+body.verrou { overflow: hidden; }                        /* pendant qu'on regarde une œuvre */
+body.survol #scene { cursor: pointer; }
 
-/* ---------- la galerie ronde (CSS 3D, aucune librairie) ---------- */
-body { height: 100vh; overflow: hidden; }
-.fabric { position: fixed; inset: var(--case); overflow: hidden; z-index: 1;
-  background: linear-gradient(180deg, #1b1f3b 0%, #1b1f3b 45%, #2a2a31 55%, #2a2a31 100%); font-family: "Reem Kufi", sans-serif; }
-.galerie { position: absolute; inset: 0; perspective: var(--P, 700px); perspective-origin: 50% 46%; }
-.camera, .anneau { position: absolute; left: 50%; top: 46%; width: 0; height: 0; transform-style: preserve-3d; }
-.pan { position: absolute; backface-visibility: hidden; }
-/* mur extérieur (les œuvres) et mur intérieur */
-.pan.ext, .pan.int { top: calc(var(--H) / -2); height: calc(var(--H) / 2 + 1px); }
-.pan.bas { top: -1px; }
-/* murs en couleur UNIE, sans dégradé : Chrome les dessine sans les « peindre » en tuiles.
-   Avec un dégradé, des morceaux de mur disparaissaient de près (tuiles jamais peintes en perspective forte). */
-.pan.ext { background: #ece8e0; }
-.pan.int { background: #e2ddd3; }
-/* l'œuvre (placeholder pour l'instant) */
-.oeuvre { position: absolute; cursor: zoom-in; backface-visibility: hidden; box-shadow: 0 18px 30px rgba(0,0,0,.25); transition: box-shadow .3s; }
-.oeuvre:hover { box-shadow: 0 24px 44px rgba(0,0,0,.35), 0 0 0 4px #ffcb05; }
-.ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em; color: #fff;
-  font-weight: 700; text-transform: uppercase; letter-spacing: .12em; text-align: center; overflow: hidden; }
-.ph::before { content: ""; position: absolute; inset: 7%; border: 3px dashed rgba(255,255,255,.55); }
-.ph b { font-size: 46px; line-height: 1; }
-.ph small { font-size: 15px; font-weight: 500; opacity: .85; }
-.cartel { position: absolute; left: 0; top: 102%; color: #2a2a31; font-size: 15px; line-height: 1.3; white-space: nowrap; }
-.cartel b { display: block; font-size: 17px; }
-/* panneau de salle (titre de section sur le mur) */
-.salle { position: absolute; display: flex; flex-direction: column; justify-content: center; padding: 0 30px; color: #2a2a31; backface-visibility: hidden;
-  background: #f7f4ee; box-shadow: 0 10px 24px rgba(0,0,0,.12); }
-.salle b { font-size: 40px; line-height: 1.05; text-transform: uppercase; }
-.salle small { font-size: 15px; margin-top: 12px; opacity: .7; letter-spacing: .1em; text-transform: uppercase; }
+/* barre du haut */
+.haut { position: fixed; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; padding: 34px 40px; z-index: 5; pointer-events: none; transition: opacity .8s; }
+.haut > * { pointer-events: auto; }
+.chapitres { display: flex; gap: 30px; font-size: 14px; }
+.chapitres button { color: var(--doux); padding-bottom: 4px; border-bottom: 1px solid transparent; transition: color .4s, border-color .4s; }
+.chapitres button.actif { color: var(--texte); border-color: var(--texte); }
+.logo { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--texte); line-height: 1; }
+.logo-grand { font-family: "Bodoni Moda", serif; font-size: 34px; letter-spacing: -.01em; }
+.logo-petit { font-size: 12px; margin-top: 6px; color: var(--doux); letter-spacing: .04em; }
+.toutes { justify-self: end; font-size: 14px; color: var(--doux); }
+.toutes:hover, .chapitres button:hover { color: var(--texte); }
 
-/* légende du bas */
-.legende { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; color: #f3efe6; text-align: center; pointer-events: none; }
-.leg-sur { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; opacity: .6; }
-.leg-titre { font-size: clamp(22px, 2.6vw, 38px); font-weight: 700; text-transform: uppercase; line-height: 1.05; margin: .25em 0 .35em; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
-.leg-entrer { pointer-events: auto; background: none; border: 0; border-bottom: 1px solid currentColor; color: inherit; font: inherit; font-size: 11px; letter-spacing: .25em; text-transform: uppercase; cursor: pointer; padding: 2px 0; }
-.nav { position: absolute; right: 3%; bottom: 6%; display: flex; align-items: center; gap: 10px; }
-.aide { color: #f3efe6; opacity: .55; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; text-align: right; margin-right: 10px; line-height: 1.6; }
-.fleche { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(243,239,230,.9); color: #2a2a31; font-size: 18px; cursor: pointer; }
-.fleche:hover { background: #ffcb05; }
+.aide { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 13px; color: var(--doux); z-index: 5; transition: opacity .6s; pointer-events: none; white-space: nowrap; }
+.son { position: fixed; right: 40px; bottom: 30px; z-index: 5; display: flex; gap: 2px; align-items: flex-end; height: 14px; opacity: .7; }
+.son i { width: 2px; background: var(--texte); animation: barre 1.2s ease-in-out infinite alternate; }
+.son i:nth-child(1) { height: 50%; } .son i:nth-child(2) { height: 100%; animation-delay: -.4s; } .son i:nth-child(3) { height: 70%; animation-delay: -.8s; } .son i:nth-child(4) { height: 40%; animation-delay: -.2s; }
+@keyframes barre { to { transform: scaleY(.35); } }
 
-/* ---------- le cadre d'étagères ---------- */
-.shelf { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
-.case { position: absolute; background: var(--nuit); perspective: 500px; pointer-events: auto; }
-.box {
-  position: absolute; inset: 3px; overflow: hidden; transform-origin: 50% 0;
-  background: linear-gradient(180deg, #001e20 0%, #003f41 50%, #00585b 100%);
-  box-shadow: inset 0 10px 12px -6px rgba(0, 0, 0, .8), inset 6px 0 10px -6px rgba(0, 0, 0, .6), inset -6px 0 10px -6px rgba(0, 0, 0, .6);
+/* fiche d'œuvre : 3 colonnes autour du tableau */
+.fiche { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: grid; grid-template-columns: minmax(240px, 25vw) 1fr minmax(260px, 26vw); padding: 0 40px; align-items: center; }
+.fiche-g, .fiche-d, .fermer { opacity: 0; transform: translateY(14px); transition: opacity .7s, transform .9s cubic-bezier(.2,.7,.2,1); }
+.fiche.ouverte .fiche-g, .fiche.ouverte .fiche-d, .fiche.ouverte .fermer { opacity: 1; transform: none; pointer-events: auto; }
+.fiche.ouverte .fiche-d { transition-delay: .15s; }
+.fiche-g { grid-column: 1; align-self: start; margin-top: 24vh; }
+.fiche-date { font-size: 14px; color: var(--doux); margin-bottom: 26px; }
+.fiche-titre { font-family: "Bodoni Moda", serif; font-weight: 400; font-size: clamp(34px, 3.6vw, 60px); line-height: 1.02; text-transform: uppercase; margin-bottom: 26px; }
+.fiche-tech { font-size: 15px; color: var(--doux); line-height: 1.45; }
+.fiche-d { grid-column: 3; align-self: start; margin-top: 24vh; font-size: 15px; line-height: 1.6; color: rgba(217,212,202,.8); }
+.fiche-d p + p { margin-top: 14px; }
+.fiche-d p:first-child::first-letter { font-family: "Bodoni Moda", serif; float: left; font-size: 64px; line-height: .8; margin: 6px 8px 0 0; color: var(--texte); }
+.fermer { position: absolute; top: 34px; right: 40px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--doux); }
+.fermer kbd { font: inherit; font-size: 12px; border: 1px solid rgba(217,212,202,.35); border-radius: 3px; padding: 2px 6px; }
+.fermer b { width: 44px; height: 44px; border: 1px solid rgba(217,212,202,.4); border-radius: 50%; display: grid; place-items: center; font-weight: 300; font-size: 22px; color: var(--texte); transition: background .3s; }
+.fermer:hover b { background: rgba(217,212,202,.12); }
+body.focus .haut, body.focus .aide { opacity: 0; pointer-events: none; }
+
+/* fin, derrière le rideau */
+.fin { position: fixed; inset: 0; z-index: 7; background: #f3e3c9; color: #2a1d14; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
+.fin.visible { opacity: 1; visibility: visible; transition: opacity 1.4s; }
+.fin-sur { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.fin-titre { font-family: "Bodoni Moda", serif; font-weight: 400; font-size: clamp(44px, 6vw, 96px); line-height: 1; text-transform: uppercase; }
+.fin-dates { font-size: 16px; }
+.fin-cta { margin-top: 12px; padding: 14px 34px; border-radius: 40px; background: #7d1620; color: #f3e3c9; text-decoration: none; font-size: 15px; letter-spacing: .04em; }
+.fin-retour { margin-top: 18px; font-size: 13px; opacity: .65; }
+
+/* grain très léger + vignette */
+.grain { position: fixed; inset: -50%; z-index: 4; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); animation: grain 0.9s steps(6) infinite; }
+@keyframes grain { 0% { transform: translate(0,0); } 20% { transform: translate(-3%,2%); } 40% { transform: translate(2%,-3%); } 60% { transform: translate(-2%,-1%); } 80% { transform: translate(3%,3%); } 100% { transform: translate(0,0); } }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 4; background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(3,3,8,.6) 100%); }
+
+/* chargement */
+.chargeur { position: fixed; inset: 0; z-index: 10; background: #07080f; display: grid; place-items: center; font-family: "Bodoni Moda", serif; font-size: 42px; color: var(--texte); transition: opacity 1.2s, visibility 0s 1.2s; }
+body:not(.chargement) .chargeur { opacity: 0; visibility: hidden; }
+
+@media (max-width: 760px) {
+  .haut { padding: 20px; grid-template-columns: 1fr auto; } .chapitres { display: none; } .logo { align-items: flex-start; } .logo-grand { font-size: 24px; } .toutes { font-size: 12px; }
+  .fiche { grid-template-columns: 1fr; padding: 20px; align-items: end; }
+  .fiche-g { margin-top: 0; align-self: end; } .fiche-d { display: none; }
+  .fermer { top: 20px; right: 20px; } .fermer span, .fermer kbd { display: none; }
 }
-.box::after { /* le plancher de la case, dans la même teinte que le fond */
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12%;
-  background: linear-gradient(180deg, #00797c 0%, #005d60 100%); box-shadow: 0 -2px 4px rgba(0, 0, 0, .4);
-}
-.pots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
-.shadow { position: absolute; left: 50%; bottom: 8%; width: 46%; height: 7%; transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); z-index: 1; }
-
-
-.is-loading .shelf, .is-loading .fabric { visibility: hidden; }
-
-/* penché sur une œuvre : la légende et l'aide s'effacent */
-.legende, .nav .aide { transition: opacity .6s; }
-.fabric.penche .legende, .fabric.penche .aide { opacity: 0; }
-.fabric.penche .leg-entrer { pointer-events: none; }
-/* penché : le fond prend la couleur du mur, pour que les joints entre segments ne se voient pas */
-.fabric::before { content: ""; position: absolute; inset: 0; background: #e8e4dc; opacity: 0; transition: opacity .8s; }
-.fabric.penche::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } .son i { animation: none; } }

@@ -1,0 +1,99 @@
+/* Textures générées en code (aucun fichier à charger) : murs à panneaux, parquet, halo de lampe. */
+import * as THREE from "three";
+
+function toile(w, h, dessin) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  dessin(c.getContext("2d"), w, h);
+  return c;
+}
+
+// Bruit léger pour donner de la matière
+function grain(ctx, w, h, force, n = 9000) {
+  for (let i = 0; i < n; i++) {
+    const v = Math.random() < 0.5 ? 0 : 255;
+    ctx.fillStyle = `rgba(${v},${v},${v},${Math.random() * force})`;
+    ctx.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+  }
+}
+
+// Mur : panneaux verticaux bleu nuit avec rainures, légère variation
+export function textureMur(renderer) {
+  const c = toile(1024, 1024, (ctx, w, h) => {
+    ctx.fillStyle = "#34405f"; ctx.fillRect(0, 0, w, h);
+    const panneaux = 4, pw = w / panneaux;
+    for (let i = 0; i < panneaux; i++) {
+      const g = ctx.createLinearGradient(i * pw, 0, (i + 1) * pw, 0);
+      const t = 0.03 * (i % 2);
+      g.addColorStop(0, `rgba(255,255,255,${0.035 + t})`); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,0.08)");
+      ctx.fillStyle = g; ctx.fillRect(i * pw, 0, pw, h);
+      // rainure
+      ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(i * pw, 0, 4, h);
+      ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.fillRect(i * pw + 4, 0, 2, h);
+    }
+    // le haut du mur se perd dans l'ombre, le bas aussi un peu
+    const v = ctx.createLinearGradient(0, 0, 0, h);
+    v.addColorStop(0, "rgba(5,6,14,0.78)"); v.addColorStop(0.35, "rgba(5,6,14,0.2)"); v.addColorStop(0.6, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(5,6,14,0.35)");
+    ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+    grain(ctx, w, h, 0.05, 14000);
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+// Parquet : lames dans le sens du couloir
+export function textureParquet(renderer) {
+  const c = toile(512, 1024, (ctx, w, h) => {
+    ctx.fillStyle = "#5a3a22"; ctx.fillRect(0, 0, w, h);
+    const lames = 4, lw = w / lames;
+    for (let i = 0; i < lames; i++) {
+      let y = -Math.random() * 400;
+      while (y < h) {
+        const lh = 260 + Math.random() * 300;
+        const l = 0.75 + Math.random() * 0.4;
+        ctx.fillStyle = `rgb(${Math.round(92 * l)},${Math.round(66 * l)},${Math.round(46 * l)})`;
+        ctx.fillRect(i * lw, y, lw, lh);
+        // veines
+        for (let k = 0; k < 14; k++) {
+          ctx.strokeStyle = `rgba(40,22,10,${0.06 + Math.random() * 0.1})`; ctx.lineWidth = 1 + Math.random() * 2;
+          ctx.beginPath(); const x0 = i * lw + Math.random() * lw;
+          ctx.moveTo(x0, y); ctx.bezierCurveTo(x0 + 6, y + lh * 0.3, x0 - 6, y + lh * 0.6, x0 + 3, y + lh); ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(20,10,4,0.8)"; ctx.fillRect(i * lw, y, lw, 3);
+        y += lh;
+      }
+      ctx.fillStyle = "rgba(20,10,4,0.85)"; ctx.fillRect(i * lw, 0, 3, h);
+    }
+    grain(ctx, w, h, 0.06, 8000);
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+// Halo doux (particules, lampes)
+export function textureHalo() {
+  const c = toile(128, 128, (ctx, w) => {
+    const g = ctx.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(255,255,255,0.55)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, w);
+  });
+  return new THREE.CanvasTexture(c);
+}
+
+// Texte sur une texture (étiquettes, sous-titres). Renvoie { texture, ratio }.
+export function textureTexte(lignes, { police = "Manrope", taille = 64, poids = 400, couleur = "#d9d4ca", interligne = 1.3, espacement = 0, largeurMax = 2048 } = {}) {
+  const c = document.createElement("canvas"), ctx = c.getContext("2d");
+  const font = `${poids} ${taille}px "${police}"`;
+  ctx.font = font;
+  const w = Math.min(largeurMax, Math.ceil(Math.max(...lignes.map((l) => ctx.measureText(l).width + espacement * l.length))) + taille);
+  const h = Math.ceil(lignes.length * taille * interligne + taille * 0.6);
+  c.width = w; c.height = h;
+  ctx.font = font; ctx.fillStyle = couleur; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = espacement + "px";
+  lignes.forEach((l, i) => ctx.fillText(l, w / 2, taille * 0.3 + taille * interligne * (i + 0.5)));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { texture: t, ratio: w / h };
+}
