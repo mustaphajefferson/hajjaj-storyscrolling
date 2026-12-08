@@ -11,9 +11,9 @@ Version précédente (galerie ronde en CSS 3D) : branche `sauvegarde-galerie-ron
 - Couloir (murs noirs, cimaise, parquet, porte lumineuse provisoire) : `js/corridor.js` ; textures générées : `js/textures.js`.
 - Bassin : `js/water.js` ; pots qui flottent : `js/floating.js` ; le pot 3D partagé : `js/objets.js`.
 - Lampes (6 spots réassignés aux stations proches) : `js/lights.js`.
-- Œuvres + texte écrit sur le mur : `js/paintings.js`. Tissus à tirer (simulation Verlet) : `js/cloth.js`.
-- Projecteur de diapos : `js/projector.js`. Platine (bras, scratch, AudioWorklet, boucle provisoire) : `js/vinyl.js`.
-- Étagère de pots avec physique (cannon-es, `vendor/cannon-es.min.js`) : `js/shelf.js`. Emplacement libre : `js/libre.js`.
+- Œuvres + texte qui s'écrit sur le mur : `js/paintings.js`. Fil à linge et bandes de tissu (Verlet) : `js/cloth.js`.
+- Platine + 5 disques à choisir (AudioWorklet) : `js/vinyl.js` ; sons fabriqués en code : `js/musique.js`.
+- Étagère de pots (cannon-es) : `js/shelf.js`. À tester : `js/moto.js`, `js/lunettes.js`, `js/guembri.js`, `js/salon.js`, `js/babouches.js`.
 - Caméra : `js/camera.js`. Titres qui brûlent : `js/titles.js`. Poussière : `js/particles.js`.
 - États, boucle unique, interface, fiche d'œuvre : `js/main.js`.
 

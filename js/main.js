@@ -10,11 +10,14 @@ import { creerEau } from "./water.js";
 import { creerOeuvres } from "./paintings.js";
 import { creerParticules } from "./particles.js";
 import { creerTitres } from "./titles.js";
-import { creerTissus } from "./cloth.js";
-import { creerProjection } from "./projector.js";
+import { creerFil } from "./cloth.js";
 import { creerVinyle } from "./vinyl.js";
 import { creerEtagere } from "./shelf.js";
-import { creerLibre } from "./libre.js";
+import { creerMoto } from "./moto.js";
+import { creerLunettes } from "./lunettes.js";
+import { creerGuembri } from "./guembri.js";
+import { creerSalon } from "./salon.js";
+import { creerBabouches } from "./babouches.js";
 import { creerFlottants } from "./floating.js";
 import { initLumieres, majLumieres } from "./lights.js";
 import { creerCameraCtrl, Z_DEPART } from "./camera.js";
@@ -67,8 +70,8 @@ const cam = creerCameraCtrl(camera);
 // les stations (œuvres, tissus, projecteur, platine, étagère) sont créées une fois les polices chargées
 let stations = [], cibles = [], flottants = { maj() {} };
 function creerStations() {
-  stations = [...creerOeuvres(scene, loader, renderer), ...creerTissus(scene), creerProjection(scene, loader), creerVinyle(scene), creerEtagere(scene, loader)];
-  creerLibre(scene, loader);
+  stations = [...creerOeuvres(scene, loader, renderer), creerFil(scene), creerMoto(scene), creerLunettes(scene, camera), creerGuembri(scene),
+    creerSalon(scene), creerVinyle(scene), creerEtagere(scene, loader), creerBabouches(scene)];
   flottants = creerFlottants(scene, loader, mobile ? 18 : 30);
   cibles = stations.flatMap((s) => s.cibles);
 }
@@ -112,6 +115,7 @@ const toucher = (liste, max = 22) => { const h = ray.intersectObjects(liste, fal
 addEventListener("pointermove", (e) => {
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   if (tenue) { viser(e); tenue.glisser(ray.ray); }
+  else if (etat === ETAT.VIEWING && cam.etat.focus?.survoler && cam.etat.k > 0.8) { viser(e); cam.etat.focus.survoler(ray.ray); }
 });
 canvas.addEventListener("pointerdown", (e) => {
   down = { x: e.clientX, y: e.clientY };

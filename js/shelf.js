@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import * as CANNON from "cannon-es";
 import { ETAGERE } from "./data.js";
-import { groupeMur, texteMur } from "./paintings.js";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js";
 import { ajouterLampe } from "./lights.js";
 import { pot, POT_H } from "./objets.js";
 
@@ -104,7 +104,7 @@ export function creerEtagere(scene, loader) {
   };
 
   it.maj = (dt, t, camZ) => {
-    if (it.textes) for (const m of it.textes) m.material.opacity = THREE.MathUtils.smoothstep(it.k, 0.35, 1) * 0.95;
+    ecrireTextes(it, dt);
     it.lampe.bonus = it.survol;
     const d = Math.abs(camZ - E.z);
     if (d > 40 && derange) { remettre(); return; }

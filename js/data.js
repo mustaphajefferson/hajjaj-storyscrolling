@@ -21,19 +21,17 @@ export const PAIRES = [
             d: { img: "souad-massi", titre: "Souad Massi", date: "2018/1440" } },
 ];
 
-// 2. Quatre tissus tendus qu'on peut tirer à la souris (motifs générés, sauf le motif rouge de goat)
-export const TISSUS = [
-  { z: -40, cote: -1, motif: "rouge", titre: "Motif rouge" },
-  { z: -40, cote: 1, motif: "wax", titre: "Wax" },
-  { z: -50, cote: -1, motif: "natte", titre: "Natte en plastique" },
-  { z: -50, cote: 1, motif: "kente", titre: "Kente" },
-];
+// 2. Après « Andy Wahloo » : le fil à linge (4 bandes à tirer) et les objets à tester
+export const FIL = { z: -40, cote: -1, bandes: ["rouge", "wax", "natte", "kente"] };
+export const MOTO = { z: -40, cote: 1 };          // Motobécane sur socle tournant (à tester)
+export const LUNETTES = { z: -50, cote: -1 };     // présentoir de lunettes : on en met une, la vue se teinte (à tester)
+export const GUEMBRI = { z: -50, cote: 1 };       // guembri + qraqeb à jouer (à tester)
 
-// 3. Le studio : vidéoprojecteur à gauche, vinyle à droite, puis étagère de canettes
-export const PROJECTION = { z: -73, cote: -1, images: ["billie-eilish", "caravane", "lee-scratch-perry", "tierra-whack", "maia-barouh", "mehdi-nassouli", "gnawa-assis", "kente"] };
-export const VINYLE = { z: -73, cote: 1 };
-export const ETAGERE = { z: -86, cote: -1 };
-export const LIBRE = { z: -86, cote: 1 };      // emplacement libre (à définir)
+// 3. Après « Un studio dans la rue »
+export const SALON = { z: -73, cote: -1 };        // salon marocain pop + néon (à tester)
+export const VINYLE = { z: -73, cote: 1 };        // platine + bac de disques à choisir
+export const ETAGERE = { z: -86, cote: -1 };      // étagère de pots (physique)
+export const BABOUCHES = { z: -86, cote: 1 };     // mur de babouches, chaussettes à pois, chapeau (à tester)
 
 // Titres : une ligne en darija (arabe), une ligne en français, un sous-titre.
 export const TITRES = [
@@ -45,7 +43,7 @@ export const TITRES = [
 // Chapitres de la barre du haut (actif selon la position dans le couloir)
 export const CHAPITRES = [
   { nom: "Galerie", z: 8 },
-  { nom: "Tissus", z: -32 },
+  { nom: "Andy Wahloo", z: -32 },
   { nom: "Le studio", z: -66 },
 ];
 

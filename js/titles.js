@@ -99,8 +99,8 @@ export async function creerTitres(scene) {
   function maj(camZ, t) {
     for (const T of titres) {
       const d = camZ - T.z;                                         // distance restante (négative = traversé)
-      const app = THREE.MathUtils.smoothstep(15 - d, 0, 6.5);        // invisible au loin, apparaît vers 15 → 8,5 m
-      const disp = THREE.MathUtils.smoothstep(3.2 - d, 0, 3.6);      // on entre dedans : ça brûle (3,2 m → -0,4 m)
+      const app = THREE.MathUtils.smoothstep(21 - d, 0, 6.5);        // invisible au loin, apparaît vers 21 → 14,5 m
+      const disp = THREE.MathUtils.smoothstep(8 - d, 0, 5.5);        // brûle avant qu'on y arrive (8 m → 2,5 m)
       T.g.visible = app > 0.001 && disp < 0.999;
       for (const m of T.mats) { m.uniforms.uApp.value = app; m.uniforms.uDisp.value = disp; m.uniforms.uTemps.value = t; }
     }

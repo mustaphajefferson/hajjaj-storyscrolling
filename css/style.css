@@ -78,3 +78,9 @@ body:not(.chargement) .chargeur { opacity: 0; visibility: hidden; }
   .fermer { top: 20px; right: 20px; } .fermer span, .fermer kbd { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .grain { animation: none; } .son i { animation: none; } }
+
+/* lunettes : la vue se teinte */
+.teinte { position: fixed; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: multiply; opacity: 0; transition: opacity 1s; }
+body.teinte-on .teinte { opacity: 1; }
+.enlever { position: fixed; left: 24px; bottom: 24px; z-index: 6; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(217,212,202,.4); color: var(--texte); background: rgba(10,10,14,.5); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .6s; }
+body.teinte-on .enlever { opacity: 1; pointer-events: auto; }

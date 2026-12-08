@@ -4,7 +4,7 @@
    sa cible : elle la rattrape avec un amorti indépendant de la fréquence d'affichage.
    La souris oriente légèrement le regard. On peut aussi « se pencher » sur une œuvre (focus). */
 import * as THREE from "three";
-import { COULOIR, PAIRES, TITRES, TISSUS, PROJECTION, ETAGERE } from "./data.js";
+import { COULOIR, PAIRES, TITRES, FIL, LUNETTES, SALON, ETAGERE } from "./data.js";
 
 const Y_OEIL = 1.62;
 export const Z_DEPART = COULOIR.debut - 3;
@@ -21,8 +21,8 @@ const courbe = new THREE.CatmullRomCurve3(pts, false, "centripetal");
 
 // vitesse le long du couloir : plus lente aux endroits importants
 const ZONES = [
-  ...[...PAIRES.map((p) => p.z), TISSUS[0].z, TISSUS[2].z, PROJECTION.z, ETAGERE.z].map((z) => ({ z: z + 1.5, f: 0.62, w: 3.2 })),
-  ...TITRES.map((t) => ({ z: t.z + 5, f: 0.55, w: 4 })),
+  ...[...PAIRES.map((p) => p.z), FIL.z, LUNETTES.z, SALON.z, ETAGERE.z].map((z) => ({ z: z + 1.5, f: 0.62, w: 3.2 })),
+  ...TITRES.map((t) => ({ z: t.z + 9, f: 0.55, w: 4.5 })),
   { z: COULOIR.porte + 4, f: 0.5, w: 3 },
 ];
 const vitesse = (z) => Math.max(0.18, 1 - ZONES.reduce((s, Z) => s + Z.f * Math.exp(-(((z - Z.z) / Z.w) ** 2)), 0));

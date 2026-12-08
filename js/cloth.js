@@ -1,16 +1,16 @@
-/* Tissus tendus sur châssis : vraie simulation de tissu (Verlet + contraintes), bords cloués au cadre.
-   Quand on s'est approché (clic), on attrape le tissu à la souris et on tire dessus : il se déforme,
-   fait des plis, puis se retend quand on lâche. Simulé seulement quand on est à côté. */
+/* Un fil à linge tendu devant le mur, quatre bandes de tissu pincées dessus (motif rouge de goat, wax,
+   natte, kente). Vraie simulation (Verlet) : les bandes pendent, ondulent, et on les attrape à la souris
+   pour tirer dessus. Tire trop fort : la bande se décroche et tombe ; elle revient quand on s'éloigne. */
 import * as THREE from "three";
-import { TISSUS } from "./data.js";
-import { groupeMur, lampeTableau, ombreContact } from "./paintings.js";
+import { FIL } from "./data.js";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js";
 import { ajouterLampe } from "./lights.js";
 
-const NX = 26, NY = 34, LARG = 1.9, HAUTT = 2.5, CY = 2.15, Z0 = 0.07;
+const NX = 9, NY = 30, LB = 0.5, HB = 2.6, ECART = 0.12, Y_FIL = 3.85, Z_FIL = 0.32;
 
 // ---------- motifs ----------
 function toile(dessin) { const c = document.createElement("canvas"); c.width = c.height = 1024; dessin(c.getContext("2d"), 1024); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-function motif(nom) {
+export function motif(nom) {
   if (nom === "rouge") {
     // le motif rouge de goat, posé sur son fond rouge
     const c = document.createElement("canvas"); c.width = c.height = 1024; const ctx = c.getContext("2d");
@@ -48,111 +48,127 @@ function motif(nom) {
   });
 }
 
-// ---------- un tissu ----------
-function creerTissu(scene, T) {
-  const g = groupeMur(scene, T.cote, T.z);
-  const geo = new THREE.PlaneGeometry(LARG, HAUTT, NX - 1, NY - 1);
-  const mat = new THREE.MeshStandardMaterial({ map: motif(T.motif), roughness: 0.88, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, mat); g.add(mesh);
-  // châssis en bois clair
-  const bois = new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 0.7 });
-  for (const [w, h, x, y] of [[LARG + 0.12, 0.06, 0, HAUTT / 2 + 0.03], [LARG + 0.12, 0.06, 0, -HAUTT / 2 - 0.03], [0.06, HAUTT, -LARG / 2 - 0.03, 0], [0.06, HAUTT, LARG / 2 + 0.03, 0]]) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.07), bois); b.position.set(x, CY + y, 0.04); g.add(b);
-  }
-  const ombre = ombreContact(LARG, HAUTT); ombre.position.set(0.05, CY - 0.1, 0.012); g.add(ombre);
-  const lampe = lampeTableau(0.7); lampe.position.set(0, CY + HAUTT / 2 + 0.3, 0.4); g.add(lampe);
+// ---------- le fil et ses bandes ----------
+export function creerFil(scene) {
+  const F = FIL;
+  const g = groupeMur(scene, F.cote, F.z);
+  const it = { type: "fil", ...F, groupe: g, survol: 0, k: 0, hauteurVue: 3.3, interactif: true };
+  const nb = F.bandes.length, total = nb * LB + (nb - 1) * ECART;
 
-  // particules
-  const N = NX * NY, P = new Float32Array(N * 3), Q = new Float32Array(N * 3), R = new Float32Array(N * 3), fixe = new Uint8Array(N);
-  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
-    const k = j * NX + i;
-    R[k * 3] = -LARG / 2 + (i / (NX - 1)) * LARG; R[k * 3 + 1] = CY + HAUTT / 2 - (j / (NY - 1)) * HAUTT; R[k * 3 + 2] = Z0;
-    fixe[k] = i === 0 || j === 0 || i === NX - 1 || j === NY - 1 ? 1 : 0;
+  // fil, crochets, pinces
+  const metal = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, metalness: 0.9, roughness: 0.35 });
+  const fil = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, total + 0.7, 8), metal);
+  fil.rotation.z = Math.PI / 2; fil.position.set(0, Y_FIL, Z_FIL); g.add(fil);
+  for (const x of [-(total + 0.7) / 2, (total + 0.7) / 2]) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, Z_FIL, 8), metal); c.rotation.x = Math.PI / 2; c.position.set(x, Y_FIL, Z_FIL / 2); g.add(c);
   }
-  P.set(R); Q.set(R);
-  const liens = [];
-  const lier = (a, b) => liens.push(a, b, Math.hypot(R[a * 3] - R[b * 3], R[a * 3 + 1] - R[b * 3 + 1]));
-  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
-    const k = j * NX + i;
-    if (i < NX - 1) lier(k, k + 1);
-    if (j < NY - 1) lier(k, k + NX);
-    if (i < NX - 1 && j < NY - 1) { lier(k, k + NX + 1); lier(k + 1, k + NX); }
-  }
-  const pos = geo.attributes.position;
-  let saisi = -1, actif = false, repos = 0;
-  const cibleL = new THREE.Vector3(), depart = new THREE.Vector3(), inv = new THREE.Matrix4(), rayL = new THREE.Ray(), plan = new THREE.Plane();
+  const bois = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.7 });
+  const geoPince = new THREE.BoxGeometry(0.018, 0.075, 0.03);
 
-  function pas(dt, t) {
-    const amort = 0.97, g2 = dt * dt;
+  const bandes = [];
+  const cibles = [];
+  F.bandes.forEach((nom, b) => {
+    const x0 = -total / 2 + b * (LB + ECART);
+    const tex = motif(nom); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(LB, HB);
+    const geo = new THREE.PlaneGeometry(LB, HB, NX - 1, NY - 1);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide }));
+    mesh.frustumCulled = false; g.add(mesh); cibles.push(mesh);
+    for (const px of [x0 + 0.03, x0 + LB / 2, x0 + LB - 0.03]) { const p = new THREE.Mesh(geoPince, bois); p.position.set(px, Y_FIL - 0.01, Z_FIL + 0.012); g.add(p); }
+    const N = NX * NY, P = new Float32Array(N * 3), Q = new Float32Array(N * 3), R = new Float32Array(N * 3), fixe = new Uint8Array(N);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const k = j * NX + i;
+      R[k * 3] = x0 + (i / (NX - 1)) * LB; R[k * 3 + 1] = Y_FIL - (j / (NY - 1)) * HB; R[k * 3 + 2] = Z_FIL;
+      fixe[k] = j === 0 ? 1 : 0;
+    }
+    P.set(R); Q.set(R);
+    const liens = [];
+    const lier = (a, c) => liens.push(a, c, Math.hypot(R[a * 3] - R[c * 3], R[a * 3 + 1] - R[c * 3 + 1]));
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const k = j * NX + i;
+      if (i < NX - 1) lier(k, k + 1);
+      if (j < NY - 1) lier(k, k + NX);
+      if (i < NX - 1 && j < NY - 1) { lier(k, k + NX + 1); lier(k + 1, k + NX); }
+      if (j < NY - 2) lier(k, k + 2 * NX);                    // un peu de raideur : le tissu ne se froisse pas en boule
+    }
+    const bd = { mesh, geo, P, Q, R, fixe, liens, N, saisi: -1, decroche: false, cible: new THREE.Vector3(), depart: new THREE.Vector3() };
+    mesh.userData = { station: it, bande: bd };
+    bandes.push(bd);
+    poser(bd);
+  });
+
+  function poser(bd) {
+    bd.P.set(bd.R); bd.Q.set(bd.R); bd.decroche = false; bd.saisi = -1;
+    for (let k = 0; k < bd.N; k++) bd.fixe[k] = k < NX ? 1 : 0;
+    ecrire(bd);
+  }
+  function ecrire(bd) {
+    const pos = bd.geo.attributes.position;
+    for (let k = 0; k < bd.N; k++) pos.setXYZ(k, bd.P[k * 3], bd.P[k * 3 + 1], bd.P[k * 3 + 2]);
+    pos.needsUpdate = true; bd.geo.computeVertexNormals(); bd.geo.computeBoundingSphere();
+  }
+  function pas(bd, h, t) {
+    const { P, Q, fixe, liens, N } = bd, g2 = h * h;
     for (let k = 0; k < N; k++) {
       if (fixe[k]) continue;
       const i3 = k * 3;
-      for (let a = 0; a < 3; a++) {
-        const v = (P[i3 + a] - Q[i3 + a]) * amort;
-        Q[i3 + a] = P[i3 + a];
-        // ressort léger vers la position tendue + un souffle d'air très discret
-        let f = (R[i3 + a] - P[i3 + a]) * 18;
-        if (a === 2) f += Math.sin(t * 1.3 + R[i3] * 3 + R[i3 + 1] * 2) * 0.05;
-        P[i3 + a] += v + f * g2;
-      }
+      const vx = (P[i3] - Q[i3]) * 0.985, vy = (P[i3 + 1] - Q[i3 + 1]) * 0.985, vz = (P[i3 + 2] - Q[i3 + 2]) * 0.985;
+      Q[i3] = P[i3]; Q[i3 + 1] = P[i3 + 1]; Q[i3 + 2] = P[i3 + 2];
+      const vent = Math.sin(t * 0.9 + P[i3] * 2.0 + P[i3 + 1] * 1.3) * 0.35 + 0.15;
+      P[i3] += vx; P[i3 + 1] += vy - 9.8 * g2; P[i3 + 2] += vz + vent * g2;
     }
-    if (saisi >= 0) { P[saisi * 3] = cibleL.x; P[saisi * 3 + 1] = cibleL.y; P[saisi * 3 + 2] = cibleL.z; }
-    for (let it = 0; it < 8; it++) {
+    if (bd.saisi >= 0) { const s = bd.saisi * 3; P[s] = bd.cible.x; P[s + 1] = bd.cible.y; P[s + 2] = bd.cible.z; }
+    for (let it2 = 0; it2 < 10; it2++) {
       for (let l = 0; l < liens.length; l += 3) {
-        const a = liens[l] * 3, b = liens[l + 1] * 3, L0 = liens[l + 2];
-        const dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], dz = P[b + 2] - P[a + 2];
+        const ia = liens[l], ib = liens[l + 1], a = ia * 3, c = ib * 3, L0 = liens[l + 2];
+        const dx = P[c] - P[a], dy = P[c + 1] - P[a + 1], dz = P[c + 2] - P[a + 2];
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
-        if (d <= L0 * 1.0) continue;                              // un tissu ne résiste qu'à l'étirement
-        const c = (d - L0) / d * 0.5;
-        const fa = fixe[liens[l]] || liens[l] * 3 === saisi * 3 ? 0 : 1, fb = fixe[liens[l + 1]] || liens[l + 1] * 3 === saisi * 3 ? 0 : 1;
+        const fa = fixe[ia] || ia === bd.saisi ? 0 : 1, fb = fixe[ib] || ib === bd.saisi ? 0 : 1;
         const s = fa + fb; if (!s) continue;
-        const ka = (fa / s) * 2 * c, kb = (fb / s) * 2 * c;
+        const e = (d - L0) / d;
+        const ka = (fa / s) * e, kb = (fb / s) * e;
         P[a] += dx * ka; P[a + 1] += dy * ka; P[a + 2] += dz * ka;
-        P[b] -= dx * kb; P[b + 1] -= dy * kb; P[b + 2] -= dz * kb;
+        P[c] -= dx * kb; P[c + 1] -= dy * kb; P[c + 2] -= dz * kb;
       }
-      for (let k = 0; k < N; k++) if (P[k * 3 + 2] < 0.03) P[k * 3 + 2] = 0.03;   // ne traverse pas le mur
     }
-    for (let k = 0; k < N; k++) pos.setXYZ(k, P[k * 3], P[k * 3 + 1], P[k * 3 + 2]);
-    pos.needsUpdate = true; geo.computeVertexNormals();
+    for (let k = 0; k < N; k++) { if (P[k * 3 + 2] < 0.04) P[k * 3 + 2] = 0.04; if (P[k * 3 + 1] < 0.02) P[k * 3 + 1] = 0.02; }
+    // tirée trop fort : la bande se décroche du fil
+    if (bd.saisi >= 0 && !bd.decroche) {
+      let tension = 0; for (let i = 0; i < NX; i++) tension = Math.max(tension, Math.hypot(P[(i + NX) * 3] - P[i * 3], P[(i + NX) * 3 + 1] - P[i * 3 + 1], P[(i + NX) * 3 + 2] - P[i * 3 + 2]));
+      if (tension > (HB / (NY - 1)) * 3.2) { bd.decroche = true; for (let i = 0; i < NX; i++) bd.fixe[i] = 0; }
+    }
   }
-  // première mise en place (la géométrie de PlaneGeometry est centrée en 0 : on la remplace par R)
-  for (let k = 0; k < N; k++) pos.setXYZ(k, R[k * 3], R[k * 3 + 1], R[k * 3 + 2]);
-  pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
 
-  const it = { type: "tissu", ...T, groupe: g, survol: 0, k: 0, hauteurVue: HAUTT * 1.05, cibles: [mesh], interactif: true };
-  it.cible = new THREE.Object3D(); it.cible.position.set(0, CY, 0); g.add(it.cible);
-  it.lampe = ajouterLampe(g, new THREE.Vector3(0, CY + HAUTT / 2 + 1.9, 1.7), new THREE.Vector3(0, CY - 0.1, 0), 0.9);
-  mesh.userData.station = it;
+  it.cible = new THREE.Object3D(); it.cible.position.set(0, 2.3, 0); g.add(it.cible);
+  it.cibles = cibles;
+  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.6, 1.9), new THREE.Vector3(0, 2.4, 0.2), 1.05);
+  texteMur(g, { date: "Fil à linge", titre: "Tissus", technique: ["Wax, kente, natte en plastique", "et le motif rouge", "Tirez sur les bandes"], paragraphes: ["Texte provisoire. Hajjaj coud lui-même les fonds de ses portraits et les tenues de ses modèles : wax, nattes, faux logos de luxe, tissus du marché."] }, total + 0.6, 2.3)
+    .forEach((m) => (it.textes ||= []).push(m));
 
-  const versLocal = (ray) => { g.updateMatrixWorld(); inv.copy(g.matrixWorld).invert(); rayL.copy(ray).applyMatrix4(inv); };
-  it.saisir = (hit, ray) => {
-    versLocal(ray);
+  const inv = new THREE.Matrix4(), rl = new THREE.Ray(), plan = new THREE.Plane(), tmp = new THREE.Vector3();
+  let tenue = null, actif = 0;
+  const versLocal = (ray) => { g.updateMatrixWorld(); inv.copy(g.matrixWorld).invert(); rl.copy(ray).applyMatrix4(inv); };
+  it.saisir = (hit) => {
+    const bd = hit.object.userData.bande; if (!bd) return false;
+    g.updateMatrixWorld(); inv.copy(g.matrixWorld).invert();
     const pl = hit.point.clone().applyMatrix4(inv);
-    let best = -1, bd = 1e9;
-    for (let k = 0; k < N; k++) { if (fixe[k]) continue; const d = (P[k * 3] - pl.x) ** 2 + (P[k * 3 + 1] - pl.y) ** 2; if (d < bd) { bd = d; best = k; } }
+    let best = -1, bdist = 1e9;
+    for (let k = 0; k < bd.N; k++) { if (bd.fixe[k]) continue; const d = (bd.P[k * 3] - pl.x) ** 2 + (bd.P[k * 3 + 1] - pl.y) ** 2 + (bd.P[k * 3 + 2] - pl.z) ** 2; if (d < bdist) { bdist = d; best = k; } }
     if (best < 0) return false;
-    saisi = best; actif = true; depart.copy(pl); cibleL.set(P[best * 3], P[best * 3 + 1], P[best * 3 + 2]);
+    bd.saisi = best; tenue = bd; bd.cible.set(bd.P[best * 3], bd.P[best * 3 + 1], bd.P[best * 3 + 2]);
+    plan.set(new THREE.Vector3(0, 0, 1), -Math.max(Z_FIL + 0.25, bd.cible.z));
+    actif = 6;
     return true;
   };
-  it.glisser = (ray) => {
-    if (saisi < 0) return;
-    versLocal(ray);
-    // on tire vers soi : plus la souris s'éloigne du point saisi, plus le tissu vient vers la caméra
-    plan.set(new THREE.Vector3(0, 0, 1), -(Z0 + 0.25));
-    if (!rayL.intersectPlane(plan, cibleL)) return;
-    const ecart = Math.hypot(cibleL.x - depart.x, cibleL.y - depart.y);
-    cibleL.z = Z0 + Math.min(0.85, 0.15 + ecart * 0.9);
-  };
-  it.lacher = () => { saisi = -1; repos = 0; };
+  it.glisser = (ray) => { if (!tenue) return; versLocal(ray); if (rl.intersectPlane(plan, tmp)) tenue.cible.copy(tmp); };
+  it.lacher = () => { if (tenue) tenue.saisi = -1; tenue = null; };
   it.maj = (dt, t, camZ) => {
+    ecrireTextes(it, dt);
     it.lampe.bonus = it.survol;
-    const pres = Math.abs(camZ - T.z) < 16;
-    if (!pres && !actif) return;
+    const d = Math.abs(camZ - F.z);
+    if (d > 30) { if (bandes.some((b) => b.decroche)) bandes.forEach(poser); return; }
+    if (d > 18 && !tenue) return;
     const h = Math.min(dt, 1 / 30);
-    pas(h, t);
-    if (saisi < 0) { repos += dt; if (repos > 4) actif = false; }
+    for (const bd of bandes) { pas(bd, h, t); ecrire(bd); }
   };
   return it;
 }
-
-export function creerTissus(scene) { return TISSUS.map((T) => creerTissu(scene, T)); }

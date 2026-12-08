@@ -51,6 +51,37 @@ export function ombreContact(l, h) {
   return m;
 }
 
+// Animation d'écriture : les lignes apparaissent l'une après l'autre, de gauche à droite, avec une pointe
+// d'encre dorée au bout du trait et un léger flou qui se resserre.
+const vertEcrit = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+const fragEcrit = `
+  uniform sampler2D map, ordre; uniform float uP; varying vec2 vUv;
+  void main(){
+    vec4 o = texture2D(ordre, vec2(0.5, vUv.y));
+    if (o.r > 0.999) discard;
+    float local = (uP - o.r) / max(o.g, 0.004);            // 0 → 1 le long de la ligne
+    float x = vUv.x / max(o.b, 0.05);
+    float bord = local - x;
+    if (bord < 0.0) discard;
+    float net = smoothstep(0.0, 0.25, bord);
+    vec2 flou = vec2((1.0 - net) * 0.004, 0.0);
+    vec4 c = (texture2D(map, vUv) + texture2D(map, vUv + flou) + texture2D(map, vUv - flou)) / 3.0;
+    vec3 encre = mix(vec3(1.0, 0.78, 0.4), vec3(1.0), net);
+    gl_FragColor = vec4(c.rgb * encre, c.a * (0.25 + 0.75 * net) * 0.95);
+  }`;
+
+// fait avancer l'écriture des textes d'une station (s'écrit quand on s'est approché, s'efface vite en partant)
+export function ecrireTextes(it, dt) {
+  if (!it.textes) return;
+  const cible = it.k > 0.6 ? 1 : 0;
+  it.ecrit = it.ecrit || 0;
+  it.ecrit = cible ? Math.min(1, it.ecrit + dt * 0.32) : Math.max(0, it.ecrit - dt * 1.5);
+  it.textes.forEach((m, i) => {
+    const p = THREE.MathUtils.clamp(it.ecrit * 1.5 - i * 0.45, 0, 1);
+    m.material.uniforms.uP.value = p; m.visible = p > 0;
+  });
+}
+
 // texte écrit sur le mur, à gauche (titre) et à droite (paragraphes) de l'élément
 export function texteMur(g, { date, titre, technique, paragraphes }, largeurElement, centreY) {
   const blocs = [];
@@ -63,7 +94,10 @@ export function texteMur(g, { date, titre, technique, paragraphes }, largeurElem
   const LG = 1.35, LD = 1.45;
   for (const [tex, larg, sens] of [[gauche, LG, -1], [droite, LD, 1]]) {
     const h = larg / tex.ratio;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(larg, h), new THREE.MeshBasicMaterial({ map: tex.texture, transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(larg, h), new THREE.ShaderMaterial({
+      uniforms: { map: { value: tex.texture }, ordre: { value: tex.ordre }, uP: { value: 0 } },
+      vertexShader: vertEcrit, fragmentShader: fragEcrit, transparent: true, depthWrite: false, toneMapped: false }));
+    m.visible = false;
     // en haut aligné avec le haut de l'élément, comme une mise en page de livre
     m.position.set(sens * (largeurElement / 2 + 0.38 + larg / 2), centreY + HAUT * 0.42 - h / 2, 0.012);
     g.add(m); blocs.push(m);
@@ -100,7 +134,7 @@ export function creerOeuvres(scene, loader, renderer) {
       it.maj = (dt) => {
         matImg.emissiveIntensity = it.survol * 0.06;
         it.lampe.bonus = it.survol;
-        if (it.textes) for (const m of it.textes) m.material.opacity = THREE.MathUtils.smoothstep(it.k, 0.35, 1) * 0.95;
+        ecrireTextes(it, dt);
       };
       tirage.userData.station = it;
       items.push(it);

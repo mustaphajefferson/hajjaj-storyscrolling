@@ -5,10 +5,11 @@
    derbouka, basse) en attendant un vrai morceau. */
 import * as THREE from "three";
 import { VINYLE } from "./data.js";
-import { groupeMur, texteMur } from "./paintings.js";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js";
 import { ajouterLampe } from "./lights.js";
+import { audio as contexteAudio, boucle, STYLES } from "./musique.js";
 
-const CY = 2.0, R_DISQUE = 0.48, Z_DISQUE = 0.135;
+const CY = 2.15, Y_REBORD = 1.02, R_DISQUE = 0.48, Z_DISQUE = 0.135;
 const PIVOT = new THREE.Vector2(0.56, 0.44), L_BRAS = 0.6;
 const A_REPOS = -1.45, A_MIN = -2.3;
 const OMEGA0 = (33.33 / 60) * Math.PI * 2;     // 33 tours : rad/s
@@ -17,7 +18,7 @@ const OMEGA0 = (33.33 / 60) * Math.PI * 2;     // 33 tours : rad/s
 const CODE_WORKLET = `
 class Platine extends AudioWorkletProcessor {
   constructor(){ super(); this.buf = null; this.pos = 0; this.v = 0; this.cible = 0; this.k = 0.004;
-    this.port.onmessage = (e) => { const d = e.data; if (d.buf) this.buf = d.buf; if ('vitesse' in d) { this.cible = d.vitesse; this.k = d.k || 0.004; } }; }
+    this.port.onmessage = (e) => { const d = e.data; if (d.buf) { this.buf = d.buf; this.pos = 0; } if ('vitesse' in d) { this.cible = d.vitesse; this.k = d.k || 0.004; } }; }
   process(_i, out){
     const L = out[0][0], R = out[0][1] || L, b = this.buf; if (!b) return true;
     const n = b.length;
@@ -34,65 +35,30 @@ class Platine extends AudioWorkletProcessor {
 }
 registerProcessor('platine', Platine);`;
 
-// boucle de 4 mesures à 100 BPM, gamme hijaz sur ré
-function fabriquerBoucle(sr) {
-  const bpm = 100, temps = 60 / bpm, mesures = 4, n = Math.round(sr * temps * 4 * mesures);
-  const b = new Float32Array(n);
-  const add = (t0, f) => { const i0 = Math.round(t0 * sr); for (let i = 0; i0 + i < n; i++) { const v = f(i / sr); if (v === null) break; b[i0 + i] += v; } };
-  let graine = 1; const alea = () => ((graine = (graine * 16807) % 2147483647) / 2147483647) * 2 - 1;
-  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const D = 50;
-  for (let m = 0; m < mesures; m++) {
-    const T = m * 4 * temps;
-    // grosse caisse : 1, « et » du 2, 3
-    for (const p of [0, 1.5, 2]) add(T + p * temps, (t) => t > 0.45 ? null : Math.sin(2 * Math.PI * (45 * t + 90 * (1 - Math.exp(-t * 28)) / 28)) * Math.exp(-t * 7) * 0.9);
-    // clap sur 2 et 4
-    for (const p of [1, 3]) add(T + p * temps, (t) => t > 0.25 ? null : alea() * Math.exp(-t * 22) * 0.35 + Math.sin(2 * Math.PI * 190 * t) * Math.exp(-t * 30) * 0.2);
-    // derbouka : doum . tek tek doum . tek .
-    const derb = [[0, "d"], [0.75, "t"], [1, "t"], [1.5, "d"], [2.5, "t"], [3, "t"], [3.25, "k"], [3.5, "t"]];
-    for (const [p, k] of derb) add(T + p * temps, (t) => {
-      if (t > 0.3) return null;
-      if (k === "d") return Math.sin(2 * Math.PI * 95 * t) * Math.exp(-t * 14) * 0.35;
-      return (Math.sin(2 * Math.PI * (k === "k" ? 620 : 480) * t) * 0.4 + alea() * 0.5) * Math.exp(-t * 45) * 0.32;
-    });
-    // charleston en croches
-    for (let h = 0; h < 8; h++) { let prev = 0; add(T + h * temps / 2 + (h % 2 ? 0.02 : 0), (t) => { if (t > 0.08) return null; const x = alea(); const hp = x - prev; prev = x; return hp * Math.exp(-t * 60) * (h % 2 ? 0.08 : 0.12); }); }
-    // basse
-    const basse = [[0, 0, 1.5], [1.5, 0, 0.5], [2, 1, 1], [3, 4, 0.5], [3.5, 1, 0.5]];
-    for (const [p, deg, dur] of basse) { const f = hz(D - 12 + deg); let y = 0; add(T + p * temps, (t) => { if (t > dur * temps) return null; const s = ((t * f) % 1) * 2 - 1; y += (s - y) * 0.06; return y * 0.5 * Math.min(1, t * 200) * Math.min(1, (dur * temps - t) * 30); }); }
-  }
-  // mélodie au « oud » (Karplus-Strong), sur les mesures 2 et 4
-  const melodie = [[4, 7], [4.5, 8], [5, 7], [5.5, 5], [6, 4], [6.75, 5], [7, 4], [7.5, 1], [12, 4], [12.5, 5], [13, 7], [13.5, 8], [14, 10], [14.5, 8], [15, 7], [15.5, 4]];
-  for (const [p, deg] of melodie) {
-    const f = hz(D + 12 + deg), P = Math.round(sr / f);
-    const ligne = new Float32Array(P); for (let i = 0; i < P; i++) ligne[i] = alea() * 0.5;
-    let k = 0; add(p * temps, (t) => { if (t > 1.2) return null; const i = k % P, j = (k + 1) % P; const v = ligne[i]; ligne[i] = (ligne[i] + ligne[j]) * 0.4985; k++; return v * 0.55; });
-  }
-  // normalisation + saturation douce
-  let max = 0; for (let i = 0; i < n; i++) max = Math.max(max, Math.abs(b[i]));
-  for (let i = 0; i < n; i++) b[i] = Math.tanh((b[i] / max) * 1.4) * 0.8;
-  return b;
-}
-
 let audio = null;
 async function initAudio() {
   if (audio) return audio;
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  audio = { ctx, pret: false, noeud: null, gain: ctx.createGain() };
+  const ctx = contexteAudio();
+  audio = { ctx, pret: false, noeud: null, gain: ctx.createGain(), sons: {} };
   audio.gain.gain.value = 0; audio.gain.connect(ctx.destination);
   try {
     const url = URL.createObjectURL(new Blob([CODE_WORKLET], { type: "application/javascript" }));
     await ctx.audioWorklet.addModule(url);
     const noeud = new AudioWorkletNode(ctx, "platine", { outputChannelCount: [2] });
-    noeud.port.postMessage({ buf: fabriquerBoucle(ctx.sampleRate) });
     noeud.connect(audio.gain);
     audio.noeud = noeud; audio.pret = true;
   } catch (e) { console.warn("platine : pas d'AudioWorklet", e); }
   return audio;
 }
+function mettreDisque(style) {
+  if (!audio || !audio.pret) return;
+  const buf = audio.sons[style] ||= boucle(audio.ctx.sampleRate, style);
+  audio.noeud.port.postMessage({ buf });
+}
 
 /* ---------- le disque ---------- */
-function textureDisque() {
+function textureDisque(style) {
+  const St = STYLES[style];
   const S = 1024, c = document.createElement("canvas"); c.width = c.height = S; const ctx = c.getContext("2d");
   ctx.translate(S / 2, S / 2);
   ctx.fillStyle = "#0b0b0d"; ctx.beginPath(); ctx.arc(0, 0, S / 2, 0, 7); ctx.fill();
@@ -103,16 +69,33 @@ function textureDisque() {
   }
   // étiquette rouge
   const RL = S * 0.165;
-  ctx.fillStyle = "#c81d25"; ctx.beginPath(); ctx.arc(0, 0, RL, 0, 7); ctx.fill();
-  ctx.strokeStyle = "#f4f2ee"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, RL - 10, 0, 7); ctx.stroke();
-  ctx.fillStyle = "#f4f2ee"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = '400 54px "Rakkas"'; ctx.fillText("النجوم ديالي", 0, -48);
-  ctx.font = '700 22px "Manrope"'; ctx.fillText("HASSAN HAJJAJ", 0, 40);
-  ctx.font = '400 18px "Manrope"'; ctx.fillText("MY ROCK STARS · 33⅓", 0, 70);
-  ctx.fillStyle = "#ffd400"; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; ctx.beginPath(); ctx.arc(Math.cos(a) * (RL - 26), Math.sin(a) * (RL - 26), 4, 0, 7); ctx.fill(); }
+  ctx.fillStyle = St.fond; ctx.beginPath(); ctx.arc(0, 0, RL, 0, 7); ctx.fill();
+  ctx.strokeStyle = St.encre; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, RL - 10, 0, 7); ctx.stroke();
+  ctx.fillStyle = St.encre; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '400 60px "Rakkas"'; ctx.fillText(St.ar, 0, -48);
+  ctx.font = '700 24px "Manrope"'; ctx.fillText(St.titre, 0, 40);
+  ctx.font = '400 17px "Manrope"'; ctx.fillText("HAJJAJ SOUND SYSTEM · 33⅓", 0, 70);
+  ctx.fillStyle = St.accent || St.encre; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; ctx.beginPath(); ctx.arc(Math.cos(a) * (RL - 26), Math.sin(a) * (RL - 26), 4, 0, 7); ctx.fill(); }
   ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+// pochette : grands aplats, motif, titre en arabe et en latin (esprit affiche de souk)
+function texturePochette(style, i) {
+  const St = STYLES[style], S = 512, c = document.createElement("canvas"); c.width = c.height = S; const ctx = c.getContext("2d");
+  ctx.fillStyle = St.fond; ctx.fillRect(0, 0, S, S);
+  ctx.fillStyle = St.accent || St.encre; ctx.globalAlpha = 0.9;
+  if (i % 3 === 0) for (let y = 0; y < S; y += 64) for (let x = (y / 64 % 2) * 32; x < S; x += 64) { ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.fill(); }
+  else if (i % 3 === 1) for (let x = -S; x < S; x += 56) { ctx.beginPath(); ctx.moveTo(x, S); ctx.lineTo(x + S, 0); ctx.lineTo(x + S + 22, 0); ctx.lineTo(x + 22, S); ctx.fill(); }
+  else for (let y = 0; y < S; y += 80) for (let x = 0; x < S; x += 80) { ctx.beginPath(); ctx.moveTo(x + 40, y + 4); ctx.lineTo(x + 76, y + 40); ctx.lineTo(x + 40, y + 76); ctx.lineTo(x + 4, y + 40); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = St.fond; ctx.fillRect(40, 150, S - 80, 230);
+  ctx.fillStyle = St.encre; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '400 120px "Rakkas"'; ctx.fillText(St.ar, S / 2, 235);
+  ctx.font = '800 44px "Manrope"'; ctx.fillText(St.titre, S / 2, 338);
+  ctx.font = '600 20px "Manrope"'; ctx.fillText("HAJJAJ SOUND SYSTEM", S / 2, 470);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
 // reflet fixe (ne tourne pas avec le disque) : deux secteurs clairs
 function textureReflet() {
   const S = 512, c = document.createElement("canvas"); c.width = c.height = S; const ctx = c.getContext("2d");
@@ -126,7 +109,7 @@ function textureReflet() {
 export function creerVinyle(scene) {
   const V = VINYLE;
   const g = groupeMur(scene, V.cote, V.z);
-  const it = { type: "vinyle", ...V, groupe: g, survol: 0, k: 0, hauteurVue: 2.5, interactif: true, titre: "Platine" };
+  const it = { type: "vinyle", ...V, groupe: g, survol: 0, k: 0, hauteurVue: 2.65, interactif: true, titre: "Platine" };
   const base = new THREE.Group(); base.position.set(0, CY, 0); g.add(base);
 
   const noyer = new THREE.MeshStandardMaterial({ color: 0x4a2c1a, roughness: 0.45, metalness: 0.05 });
@@ -134,7 +117,10 @@ export function creerVinyle(scene) {
   const noir = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.5, metalness: 0.4 });
   const socle = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.22, 0.08), noyer); socle.position.set(0.08, 0.02, 0.04); base.add(socle);
   const plateau = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 64), alu); plateau.rotation.x = Math.PI / 2; plateau.position.z = 0.1; base.add(plateau);
-  const disque = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 96), new THREE.MeshStandardMaterial({ map: textureDisque(), roughness: 0.32, metalness: 0.2 }));
+  const styles = Object.keys(STYLES);
+  const texDisques = Object.fromEntries(styles.map((st) => [st, textureDisque(st)]));
+  let styleCourant = "gnawa";
+  const disque = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 96), new THREE.MeshStandardMaterial({ map: texDisques[styleCourant], roughness: 0.32, metalness: 0.2 }));
   disque.position.z = Z_DISQUE; base.add(disque);
   const reflet = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 64), new THREE.MeshBasicMaterial({ map: textureReflet(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   reflet.position.z = Z_DISQUE + 0.002; base.add(reflet);
@@ -160,9 +146,25 @@ export function creerVinyle(scene) {
   prise.userData = { station: it, part: "bras" };
   disque.userData = { station: it, part: "disque" };
   socle.userData = { station: it, part: "socle" };
-  it.cible = base; it.cibles = [prise, disque, socle];
-  it.lampe = ajouterLampe(g, new THREE.Vector3(0, CY + 2.4, 1.6), new THREE.Vector3(0, CY - 0.1, 0), 0.7);
-  texteMur(g, { date: "Face A", titre: "Sound system", technique: ["Posez le bras sur le disque", "Attrapez le disque pour scratcher", "Boucle provisoire, en attendant Acid Arab"], paragraphes: ["Texte provisoire. À Londres, Hajjaj grandit entre les sound systems, le reggae, le hip-hop naissant. Chez lui, une séance photo commence toujours par un morceau."] }, 1.45, CY)
+  // rebord avec les pochettes : on choisit son disque
+  const LP = 0.31, GAP = 0.07, LARGR = styles.length * LP + (styles.length - 1) * GAP;
+  const rebord = new THREE.Mesh(new THREE.BoxGeometry(LARGR + 0.16, 0.025, 0.1), noyer); rebord.position.set(0, Y_REBORD - 0.0125, 0.05); g.add(rebord);
+  const levre = new THREE.Mesh(new THREE.BoxGeometry(LARGR + 0.16, 0.04, 0.012), noyer); levre.position.set(0, Y_REBORD + 0.01, 0.1); g.add(levre);
+  const pochettes = styles.map((st, i) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(LP, LP, 0.008), [noir, noir, noir, noir, new THREE.MeshStandardMaterial({ map: texturePochette(st, i), roughness: 0.6 }), noir]);
+    const x = -LARGR / 2 + LP / 2 + i * (LP + GAP);
+    m.position.set(x, Y_REBORD + LP / 2, 0.055); m.rotation.x = -0.1;
+    m.userData = { station: it, part: "pochette", style: st, x, y0: m.position.y };
+    g.add(m); return m;
+  });
+  const volant = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 64), new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.2, side: THREE.DoubleSide }));
+  volant.visible = false; g.add(volant);
+  let vol = null;      // { style, t, depart }
+
+  it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.75, 0); g.add(it.cible);
+  it.cibles = [prise, disque, socle, ...pochettes];
+  it.lampe = ajouterLampe(g, new THREE.Vector3(0, CY + 2.4, 1.6), new THREE.Vector3(0, 1.7, 0), 0.75);
+  texteMur(g, { date: "Face A", titre: "Sound system", technique: ["Choisissez un disque,", "posez le bras, scratchez", "Boucles provisoires, en attendant Acid Arab"], paragraphes: ["Texte provisoire. À Londres, Hajjaj grandit entre les sound systems, le reggae, le hip-hop naissant. Chez lui, une séance photo commence toujours par un morceau."] }, LARGR + 0.1, 1.75)
     .forEach((m) => (it.textes ||= []).push(m));
 
   // état
@@ -173,8 +175,10 @@ export function creerVinyle(scene) {
   const local = (ray) => { base.updateMatrixWorld(); inv.copy(base.matrixWorld).invert(); rl.copy(ray).applyMatrix4(inv); return rl.intersectPlane(plan, p); };
 
   it.saisir = (hit, ray) => {
-    initAudio().then((a) => a.ctx.state === "suspended" && a.ctx.resume());
+    initAudio().then((a) => { if (a.ctx.state === "suspended") a.ctx.resume(); if (!a.charge) { a.charge = true; mettreDisque(styleCourant); } });
     const part = hit.object.userData.part;
+    if (part === "pochette") { if (!vol) choisir(hit.object); return true; }
+    if (vol) return true;
     if (part === "bras") { prisBras = true; posee = false; return true; }
     if (part === "disque" && local(ray)) {
       prisDisque = true; angleMain = Math.atan2(p.y, p.x); angleDisqueSaisi = rot - angleMain; omegaMain = 0; tPrec = performance.now(); return true;
@@ -201,8 +205,41 @@ export function creerVinyle(scene) {
     prisDisque = false;
   };
 
+  // un disque choisi sort de sa pochette, s'envole et se pose sur la platine ; le bras se pose tout seul
+  const depart = new THREE.Vector3(), arrivee = new THREE.Vector3(0, CY, Z_DISQUE + 0.01);
+  function choisir(poch) {
+    const st = poch.userData.style;
+    vol = { style: st, t: 0 };
+    depart.set(poch.userData.x, poch.userData.y0 + 0.05, 0.08);
+    volant.material.map = texDisques[st]; volant.material.needsUpdate = true;
+    posee = false; cibleBras = A_REPOS;
+    pochettes.forEach((m) => (m.userData.choisie = m === poch));
+  }
+  function atterrir() {
+    styleCourant = vol.style; vol = null; volant.visible = false;
+    disque.material.map = texDisques[styleCourant]; disque.material.needsUpdate = true;
+    mettreDisque(styleCourant);
+    cibleBras = A_REPOS; while (rayon(cibleBras) > R_DISQUE - 0.05) cibleBras -= 0.01;
+    posee = true;
+  }
+
   it.maj = (dt, t, camZ) => {
-    if (it.textes) for (const m of it.textes) m.material.opacity = THREE.MathUtils.smoothstep(it.k, 0.35, 1) * 0.95;
+    ecrireTextes(it, dt);
+    for (const m of pochettes) {
+      const viseY = m.userData.y0 + (m.userData.choisie ? 0.04 : 0);
+      m.position.y += (viseY - m.position.y) * (1 - Math.exp(-dt * 8));
+    }
+    if (vol) {
+      vol.t = Math.min(1, vol.t + dt / 1.5);
+      const a = THREE.MathUtils.smoothstep(vol.t, 0, 0.25), b = THREE.MathUtils.smoothstep(vol.t, 0.2, 1);
+      volant.visible = true;
+      // sortie de la pochette (vers le haut), puis vol en arc jusqu'au plateau en grandissant
+      const sortie = depart.clone(); sortie.y += a * 0.32;
+      volant.position.copy(sortie).lerp(arrivee, b); volant.position.z += Math.sin(b * Math.PI) * 0.6;
+      const e = THREE.MathUtils.lerp(0.3, 1, b); volant.scale.set(e, e, 1);
+      volant.rotation.z = -t * 6;
+      if (vol.t >= 1) atterrir();
+    }
     it.lampe.bonus = it.survol;
     const pres = Math.abs(camZ - V.z) < 30;
     if (!pres && !audio) return;
@@ -230,6 +267,6 @@ export function creerVinyle(scene) {
     }
   };
   it.joue = () => posee;
-  it.debug = () => ({ angleBras, cibleBras, r: rayon(cibleBras), rot, omega });
+  it.debug = () => ({ angleBras, cibleBras, r: rayon(cibleBras), rot, omega, styleCourant, vol: !!vol });
   return it;
 }

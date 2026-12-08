@@ -117,6 +117,7 @@ export function textureBloc(items, largeur = 900) {
   for (const it of items) { const ls = lignesDe(it); const lh = it.taille * (it.interligne || 1.35); plan.push({ it, ls, lh }); h += ls.length * lh + (it.apres || 0); }
   c.width = largeur; c.height = Math.ceil(h + 10);
   let y = 0;
+  const lignes = [];      // pour l'animation d'écriture : chaque ligne (y0, y1, largeur)
   for (const { it, ls, lh } of plan) {
     ctx.font = `${it.poids || 400} ${it.taille}px "${it.police || "Manrope"}"`; ctx.fillStyle = it.couleur || "#d9d4ca"; ctx.textBaseline = "top";
     ls.forEach((l, i) => {
@@ -127,10 +128,24 @@ export function textureBloc(items, largeur = 900) {
       }
       if (it.lettrine && i < 2) x = it.taille * 2.6;
       ctx.fillText(l, x, y + (lh - it.taille) / 2);
+      lignes.push([y, y + lh, Math.max(40, x + ctx.measureText(l).width)]);
       y += lh;
     });
     y += it.apres || 0;
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return { texture: t, ratio: c.width / c.height };
+  // ordre d'écriture : pour chaque rangée de pixels, quand sa ligne commence (R) et combien elle dure (G),
+  // proportionnellement à la longueur de la ligne ; B = fin de la ligne (en fraction de largeur)
+  const total = lignes.reduce((s, l) => s + l[2], 0);
+  const H = c.height, data = new Uint8Array(H * 4).fill(255);
+  let acc = 0;
+  for (const [y0, y1, w] of lignes) {
+    for (let r = Math.floor(y0); r < Math.min(H, Math.ceil(y1)); r++) {
+      const ligne = H - 1 - r;                     // la texture est retournée (v vers le haut)
+      data[ligne * 4] = Math.round((acc / total) * 255); data[ligne * 4 + 1] = Math.max(1, Math.round((w / total) * 255)); data[ligne * 4 + 2] = Math.round((w / largeur) * 255);
+    }
+    acc += w;
+  }
+  const ordre = new THREE.DataTexture(data, 1, H); ordre.needsUpdate = true;
+  return { texture: t, ratio: c.width / c.height, ordre };
 }
