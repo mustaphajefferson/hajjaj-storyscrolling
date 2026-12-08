@@ -47,8 +47,8 @@ const camera = new THREE.PerspectiveCamera(fovPour(innerWidth / innerHeight), in
 
 // lumière d'ambiance : très faible, bleutée ; + une « lanterne » chaude qui nous précède
 // (très faible : les murs restent noirs entre les œuvres, seuls les halos des lampes éclairent)
-scene.add(new THREE.HemisphereLight(0x6678b8, 0x2a1a0c, 0.28));
-const lanterne = new THREE.PointLight(0xffd9a8, 5, 12, 1.6);
+scene.add(new THREE.HemisphereLight(0x6678b8, 0x2a1a0c, 0.1));
+const lanterne = new THREE.PointLight(0xffd9a8, 1.6, 10, 1.6);
 scene.add(lanterne);
 initLumieres(scene);
 

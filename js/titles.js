@@ -20,11 +20,10 @@ function textureTitre(T) {
   while (ctx.measureText(T.ar).width > W * 0.96) { t -= 10; ctx.font = `400 ${t}px "Rakkas"`; }
   ctx.fillText(T.ar, W / 2, 700);
   ctx.direction = "ltr";
-  // le français : en grotesque très grasse, marqué dans le canal rouge (r = 0) pour être rempli de pois
-  let f = 190; ctx.font = `800 ${f}px "Manrope"`; if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
-  while (ctx.measureText(T.fr).width > W * 0.9) { f -= 6; ctx.font = `800 ${f}px "Manrope"`; }
-  ctx.fillStyle = "#00ffff"; ctx.fillText(T.fr, W / 2, 1060); ctx.fillStyle = "#fff";
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  // le français
+  let f = 170; ctx.font = `400 ${f}px "Bodoni Moda"`;
+  while (ctx.measureText(T.fr).width > W * 0.9) { f -= 6; ctx.font = `400 ${f}px "Bodoni Moda"`; }
+  ctx.fillText(T.fr, W / 2, 1050);
   // sous-titre
   ctx.font = `400 58px "Manrope"`; ctx.globalAlpha = 0.85;
   ctx.fillText(T.sous, W / 2, 1230);
@@ -47,23 +46,8 @@ const frag = /* glsl */`
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
   float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * n(p); p *= 2.07; a *= 0.5; } return v; }
   void main() {
-    vec4 tx = texture2D(map, vUv);
-    float a = tx.a;
+    float a = texture2D(map, vUv).a;
     if (a < 0.02) discard;
-    // ligne française : les lettres se remplissent de pois colorés (palette Hajjaj), de gauche à droite
-    float fr = 1.0 - step(0.5, tx.r);
-    vec3 couleurPois = vec3(0.0);
-    if (fr > 0.5) {
-      vec2 g = vUv * vec2(${(2400 / 1450 * 150).toFixed(1)}, 150.0);
-      vec2 cell = floor(g), fp = fract(g) - 0.5;
-      float hc = h(cell + uGraine);
-      float prog = clamp(uApp * 2.2 - 0.9 - vUv.x * 0.9 + hc * 0.25, 0.0, 1.0);
-      float r = 0.47 * smoothstep(0.0, 1.0, prog) + 0.035 * sin(uTemps * 3.0 + hc * 6.28) * prog;
-      a *= 1.0 - smoothstep(r - 0.06, r, length(fp));
-      if (a < 0.02) discard;
-      int k = int(floor(hc * 6.0));
-      couleurPois = k == 0 ? vec3(0.89,0.12,0.15) : k == 1 ? vec3(1.0,0.83,0.0) : k == 2 ? vec3(0.29,0.70,0.23) : k == 3 ? vec3(0.11,0.25,0.73) : k == 4 ? vec3(0.9,0.0,0.49) : vec3(1.0,0.48,0.0);
-    }
     // apparition : des fragments se « développent » depuis le noir
     float nA = fbm(vUv * vec2(7.0, 4.2) + uGraine);
     float sA = uApp * 1.3 - 0.15;
@@ -77,8 +61,7 @@ const frag = /* glsl */`
     float carbone = (1.0 - smoothstep(sD, sD + 0.14, nD)) * step(0.001, uDisp);   // bords noircis
     float vis = visA * visD;
     vec3 creme = vec3(0.93, 0.89, 0.82) * uSombre;
-    vec3 base = fr > 0.5 ? couleurPois * (0.55 + 0.45 * uSombre) : creme;
-    vec3 col = mix(base, base * 0.15, carbone * 0.8);
+    vec3 col = mix(creme, creme * 0.15, carbone * 0.8);
     float scint = 0.8 + 0.2 * sin(uTemps * 31.0 + vUv.x * 40.0);
     vec3 braise = mix(vec3(1.0, 0.33, 0.05), vec3(1.0, 0.85, 0.5), 0.5 + 0.5 * sin(uTemps * 7.0 + vUv.y * 30.0)) * 2.2 * scint;
     float b = max(braiseA, braiseD);

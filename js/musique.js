@@ -130,19 +130,3 @@ export function boucle(sr, style) {
   return b;
 }
 
-// caquètement de poule : « pok-pok-podêêk »
-export function caquet(sr) {
-  const n = Math.round(sr * 0.75), b = new Float32Array(n);
-  const notes = [[0, 0.07, 620, 700], [0.12, 0.07, 640, 720], [0.26, 0.38, 780, 1250]];
-  for (const [t0, d, f0, f1] of notes) {
-    let ph = 0; const i0 = Math.round(t0 * sr);
-    for (let i = 0; i < d * sr && i0 + i < n; i++) {
-      const t = i / sr, u = t / d, f = f0 + (f1 - f0) * Math.sin(u * Math.PI * 0.8);
-      ph += f / sr;
-      const env = Math.min(1, t * 120) * Math.pow(1 - u, 0.6);
-      const s = (ph % 1 < 0.3 ? 1 : -0.4) * 0.5 + Math.sin(ph * 2 * Math.PI * 2) * 0.3 + alea() * 0.25;
-      b[i0 + i] += s * env * 0.45;
-    }
-  }
-  return b;
-}

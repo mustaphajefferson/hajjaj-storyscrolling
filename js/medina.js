@@ -38,30 +38,16 @@ export function creerCouloir(scene, renderer) {
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uT: { value: 0 } },
     vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
     fragmentShader: `uniform float uT; varying vec3 vD;
-      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       void main(){
+        // le dégradé noir du début : un bleu nuit à peine perceptible en bas, du noir en haut
         float el = max(vD.y, 0.0);
-        vec3 c = mix(vec3(0.05,0.07,0.16), vec3(0.008,0.01,0.03), pow(el, 0.6));
-        vec2 uv = vec2(atan(vD.z, vD.x) * 120.0, vD.y * 160.0);
-        vec2 id = floor(uv), f = fract(uv) - 0.5;
-        float s = h(id); float etoile = step(0.985, s) * smoothstep(0.18, 0.0, length(f + (vec2(h(id+3.1), h(id+7.7)) - 0.5) * 0.6));
-        etoile *= 0.6 + 0.4 * sin(uT * (1.0 + s * 3.0) + s * 40.0);
-        c += vec3(1.0, 0.95, 0.85) * etoile * smoothstep(0.05, 0.3, el);
-        // voie lactée très discrète
-        float voie = exp(-pow((vD.x * 0.8 + vD.y * 0.6 - 0.35) * 5.0, 2.0)) * 0.05;
-        c += vec3(0.5, 0.55, 0.8) * voie * (0.6 + 0.4 * h(floor(uv * 0.3)));
-        // le croissant de lune au-dessus de la porte du fond
-        vec3 dl = normalize(vec3(0.15, 0.42, -1.0));
-        float d1 = distance(vD, dl), d2 = distance(vD, normalize(dl + vec3(0.012, 0.008, 0.0)));
-        float lune = smoothstep(0.03, 0.028, d1) * smoothstep(0.026, 0.03, d2);
-        c += vec3(1.0, 0.92, 0.75) * lune * 1.6 + vec3(0.4, 0.45, 0.7) * exp(-d1 * 18.0) * 0.12;
-        gl_FragColor = vec4(c, 1.0);
+        gl_FragColor = vec4(mix(vec3(0.03,0.035,0.06), vec3(0.004,0.004,0.008), pow(el, 0.5)), 1.0);
       }`,
   }));
   ciel.position.set(0, 0, zc); g.add(ciel);
 
   /* ---------- clair de lune : une lumière froide, rasante, venue d'en haut à gauche ---------- */
-  const lune = new THREE.DirectionalLight(0x9fb4e6, 0.55); lune.position.set(4, 10, -6); lune.target.position.set(0, 0, 0); g.add(lune, lune.target);
+  const lune = new THREE.DirectionalLight(0x9fb4e6, 0.1); lune.position.set(4, 10, -6); lune.target.position.set(0, 0, 0); g.add(lune, lune.target);
 
   /* ---------- façades ---------- */
   const enduits = [enduit(0), enduit(1)];
@@ -115,7 +101,7 @@ export function creerCouloir(scene, renderer) {
 
   /* ---------- portes, fenêtres, affiches, enseignes ---------- */
   const halo = textureHalo(), texFlaque = flaque();
-  const matFlaque = new THREE.MeshBasicMaterial({ map: texFlaque, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const matFlaque = new THREE.MeshBasicMaterial({ map: texFlaque, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const surMur = (obj, cote, z, y, dz = 0.01) => { obj.position.set(cote * (W / 2 - dz), y, z); obj.rotation.y = -cote * Math.PI / 2; g.add(obj); return obj; };
   const lumieres = [];      // éléments qui scintillent
   let iP = 0, iF = 0, iA = 0, iE = 0, iAuv = 0;
@@ -151,7 +137,7 @@ export function creerCouloir(scene, renderer) {
       const hm = hauteurA(cote, z);
       if (hm > 5.6 && r() < 0.55) {
         const allumee = r() < 0.5;
-        surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), allumee ? new THREE.MeshBasicMaterial({ map: fenetre(true, iF++), toneMapped: false }) : new THREE.MeshStandardMaterial({ map: fenetre(false, iF++), roughness: 0.8 })), cote, z + entre(-1, 1), entre(4.3, Math.min(hm - 0.8, 5.6)), 0.012);
+        surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), allumee ? new THREE.MeshBasicMaterial({ map: fenetre(true, iF++), color: 0x8a8a8a }) : new THREE.MeshStandardMaterial({ map: fenetre(false, iF++), roughness: 0.8 })), cote, z + entre(-1, 1), entre(4.3, Math.min(hm - 0.8, 5.6)), 0.012);
       }
       // enseigne en drapeau
       if (!occupe(cote, z, 2.4) && r() < 0.35) {
@@ -181,7 +167,7 @@ export function creerCouloir(scene, renderer) {
   for (const cote of [-1, 1]) { const a = new THREE.Vector3(cote * (W / 2 - 0.04), 4.9, debut), b = new THREE.Vector3(cote * (W / 2 - 0.04), 4.9, zFond); const pts = []; for (let z = debut; z > zFond; z -= 2.5) pts.push(...catenaire(new THREE.Vector3(a.x, 4.9, z), new THREE.Vector3(a.x, 4.9, z - 2.5), 0.12, 6).slice(0, -1)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length, 0.008, 4), noirFil)); }
   const imAmp = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false }), ampoules.length);
   const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  ampoules.forEach((A, i) => { m4.makeTranslation(A.p.x, A.p.y, A.p.z); imAmp.setMatrixAt(i, m4); imAmp.setColorAt(i, col.setHex(A.c).multiplyScalar(1.6)); });
+  ampoules.forEach((A, i) => { m4.makeTranslation(A.p.x, A.p.y, A.p.z); imAmp.setMatrixAt(i, m4); imAmp.setColorAt(i, col.setHex(A.c).multiplyScalar(0.9)); });
   g.add(imAmp);
   const gp = new THREE.BufferGeometry(); gp.setAttribute("position", new THREE.Float32BufferAttribute(ampoules.flatMap((A) => [A.p.x, A.p.y, A.p.z]), 3));
   gp.setAttribute("color", new THREE.Float32BufferAttribute(ampoules.flatMap((A) => col.setHex(A.c).toArray()), 3));
@@ -255,15 +241,14 @@ export function creerCouloir(scene, renderer) {
     const lant = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.34, 0.2), new THREE.MeshBasicMaterial({ color: 0xffc070, toneMapped: false })); lant.position.set(s * (RA + 0.85), 3.3, zFond + 0.2); g.add(lant);
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), matFlaque); fl.position.set(s * (RA + 0.85), 3.0, zFond + 0.03); g.add(fl);
   }
-  const eclaire = new THREE.PointLight(0xffb060, 6, 9, 1.8); eclaire.position.set(0, 4.5, zFond + 2.5); g.add(eclaire);
+  const eclaire = new THREE.PointLight(0xffb060, 2.5, 9, 1.8); eclaire.position.set(0, 4.5, zFond + 2.5); g.add(eclaire);
 
   function maj(camZ, t) {
     ciel.material.uniforms.uT.value = t;
     ciel.position.z = camZ;
     voile.material.uniforms.uTemps.value = t;
     voile.material.uniforms.uOuvert.value = THREE.MathUtils.smoothstep(zFond + 6 - camZ, 0, 5.5);
-    for (const L of lumieres) L.o.material.opacity = 1;   // (matériau partagé)
-    lueurs.material.opacity = 0.45 + 0.08 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
+    lueurs.material.opacity = 0.3 + 0.05 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
     // le linge bouge dans la brise (seulement celui qui est proche)
     for (const Lg of linge) {
       if (Math.abs(Lg.pl.position.z - camZ) > 30) continue;

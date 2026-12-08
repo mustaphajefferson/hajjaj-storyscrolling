@@ -32,8 +32,8 @@ export const VINYLE = { z: -73, cote: 1 };        // platine + bac de disques à
 export const ETAGERE = { z: -86, cote: -1 };      // étagère de pots (physique)
 // (-86 droite : emplacement libre)
 
-// Texte écrit sur le mur à côté des œuvres et des objets : désactivé pour l'instant (demande de goat)
-export const TEXTE_MUR = false;
+// Texte écrit sur le mur à côté des œuvres et des objets (s'écrit quand on s'approche)
+export const TEXTE_MUR = true;
 
 // Titres : une ligne en darija (arabe), une ligne en français, un sous-titre.
 export const TITRES = [

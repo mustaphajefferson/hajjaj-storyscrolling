@@ -107,13 +107,13 @@ export function creerFil(scene) {
     pos.needsUpdate = true; bd.geo.computeVertexNormals(); bd.geo.computeBoundingSphere();
   }
   function pas(bd, h, t) {
-    const { P, Q, fixe, liens, N } = bd, g2 = h * h;
+    const { P, Q, R, fixe, liens, N } = bd, g2 = h * h;
     for (let k = 0; k < N; k++) {
       if (fixe[k]) continue;
       const i3 = k * 3;
-      const vx = (P[i3] - Q[i3]) * 0.985, vy = (P[i3 + 1] - Q[i3 + 1]) * 0.985, vz = (P[i3 + 2] - Q[i3 + 2]) * 0.985;
+      const vx = (P[i3] - Q[i3]) * 0.97, vy = (P[i3 + 1] - Q[i3 + 1]) * 0.97, vz = (P[i3 + 2] - Q[i3 + 2]) * 0.97;
       Q[i3] = P[i3]; Q[i3 + 1] = P[i3 + 1]; Q[i3 + 2] = P[i3 + 2];
-      const vent = Math.sin(t * 0.9 + P[i3] * 2.0 + P[i3 + 1] * 1.3) * 0.35 + 0.15;
+      const vent = Math.sin(t * 0.6 + R[i3] * 1.5 + R[i3 + 1] * 0.8) * 0.12;
       P[i3] += vx; P[i3 + 1] += vy - 9.8 * g2; P[i3 + 2] += vz + vent * g2;
     }
     if (bd.saisi >= 0) { const s = bd.saisi * 3; P[s] = bd.cible.x; P[s + 1] = bd.cible.y; P[s + 2] = bd.cible.z; }
@@ -145,7 +145,7 @@ export function creerFil(scene) {
     .forEach((m) => (it.textes ||= []).push(m));
 
   const inv = new THREE.Matrix4(), rl = new THREE.Ray(), plan = new THREE.Plane(), tmp = new THREE.Vector3();
-  let tenue = null, actif = 0;
+  let tenue = null, actif = 0, accu = 0;
   const versLocal = (ray) => { g.updateMatrixWorld(); inv.copy(g.matrixWorld).invert(); rl.copy(ray).applyMatrix4(inv); };
   it.saisir = (hit) => {
     const bd = hit.object.userData.bande; if (!bd) return false;
@@ -167,8 +167,11 @@ export function creerFil(scene) {
     const d = Math.abs(camZ - F.z);
     if (d > 30) { if (bandes.some((b) => b.decroche)) bandes.forEach(poser); return; }
     if (d > 18 && !tenue) return;
-    const h = Math.min(dt, 1 / 30);
-    for (const bd of bandes) { pas(bd, h, t); ecrire(bd); }
+    // pas de temps FIXE (1/60 s) : un pas variable injecte de l'énergie et fait « sautiller » le tissu
+    accu = Math.min(accu + dt, 3 / 60);
+    let n = 0;
+    while (accu >= 1 / 60) { for (const bd of bandes) pas(bd, 1 / 60, t); accu -= 1 / 60; n++; }
+    if (n) for (const bd of bandes) ecrire(bd);
   };
   return it;
 }
