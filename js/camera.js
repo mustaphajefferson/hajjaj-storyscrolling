@@ -4,7 +4,7 @@
    sa cible : elle la rattrape avec un amorti indépendant de la fréquence d'affichage.
    La souris oriente légèrement le regard. On peut aussi « se pencher » sur une œuvre (focus). */
 import * as THREE from "three";
-import { COULOIR, PAIRES, TITRES, OCCUPE } from "./data.js";
+import { COULOIR, TITRES, OCCUPE } from "./data.js";
 
 const Y_OEIL = 1.62;
 export const Z_DEPART = COULOIR.debut - 3;
@@ -21,7 +21,7 @@ const courbe = new THREE.CatmullRomCurve3(pts, false, "centripetal");
 
 // vitesse le long du couloir : plus lente aux endroits importants
 const ZONES = [
-  ...[...new Set([...PAIRES.map((p) => p.z), ...OCCUPE.map((o) => o.z)])].map((z) => ({ z: z + 1.5, f: 0.62, w: 3.2 })),
+  ...[...new Set(OCCUPE.map((o) => o.z))].map((z) => ({ z: z + 1.5, f: 0.62, w: 3.2 })),
   ...TITRES.map((t) => ({ z: t.z + 9, f: 0.55, w: 4.5 })),
   { z: COULOIR.porte + 4, f: 0.5, w: 3 },
   { z: Z_DEPART - 3.5, f: 0.75, w: 3.5 },            // l'entrée : on avance lentement pendant que le titre apparaît
@@ -56,12 +56,14 @@ export function creerCameraCtrl(camera) {
     pos: new THREE.Vector3(), regard: new THREE.Vector3(),
     souris: new THREE.Vector2(), sourisL: new THREE.Vector2(),
     focus: null, k: 0,                    // œuvre regardée et mélange 0 → 1
+    zoom: 0, zoomCible: 0, zoomPt: new THREE.Vector3(),   // loupe sur une photo (clic), vers le point cliqué
     ciel: 0,                              // 0 → 1 : on lève la tête vers les étoiles
     quatMarche: new THREE.Quaternion(), quatFocus: new THREE.Quaternion(),
   };
   pointPourZ(Z_DEPART, etat.pos); camera.position.copy(etat.pos);
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), m = new THREE.Matrix4(), e = new THREE.Euler(0, 0, 0, "YXZ");
   const posFocus = new THREE.Vector3(), cibleFocus = new THREE.Vector3();
+  const posF = new THREE.Vector3(), cibF = new THREE.Vector3(); let focusVu = null;   // pose de focus amortie (passage d'une œuvre à l'autre)
 
   addEventListener("pointermove", (ev) => { etat.souris.set(ev.clientX / innerWidth - 0.5, ev.clientY / innerHeight - 0.5); });
 
@@ -83,12 +85,25 @@ export function creerCameraCtrl(camera) {
     if (etat.k > 0.0001 && etat.focus) {
       const o = etat.focus;
       o.cible.getWorldPosition(cibleFocus);
+      etat.zoom += (etat.zoomCible - etat.zoom) * (1 - Math.exp(-dt * 3.5));
+      const zm = THREE.MathUtils.smoothstep(etat.zoom, 0, 1);
+      if (zm > 0.001) {       // loupe : on s'approche du point cliqué, la souris promène la loupe
+        const pan = tmp.set(0, -etat.sourisL.y * 0.9, etat.sourisL.x * o.cote * 0.9);
+        cibleFocus.lerp(tmp2.copy(etat.zoomPt).add(pan), zm);
+      }
       const fov = THREE.MathUtils.degToRad(camera.fov);
-      const dist = (o.hauteurVue / 0.6) / (2 * Math.tan(fov / 2));
-      posFocus.copy(cibleFocus); posFocus.x += -o.cote * dist; posFocus.y = cibleFocus.y + 0.05;
+      const dist = (o.hauteurVue / 0.6) / (2 * Math.tan(fov / 2)) * (1 - 0.58 * zm);
+      const plonge = (o.plonge || 0) * (1 - zm);
+      posFocus.copy(cibleFocus); posFocus.x += -o.cote * dist * (plonge ? 0.85 : 1); posFocus.y = cibleFocus.y + 0.05 + plonge;
+      // d'une œuvre à l'autre (bouton « suivante ») : la pose glisse au lieu de sauter
+      if (focusVu !== o && etat.k < 0.99) { posF.copy(posFocus); cibF.copy(cibleFocus); }
+      focusVu = o;
+      const a = 1 - Math.exp(-dt * 3.2);
+      posF.lerp(posFocus, a); cibF.lerp(cibleFocus, a);
+      posFocus.copy(posF); cibleFocus.copy(cibF);
       m.lookAt(posFocus, cibleFocus, camera.up);
       etat.quatFocus.setFromRotationMatrix(m);
-      e.set(-etat.sourisL.y * 0.05, -etat.sourisL.x * 0.08, 0);
+      e.set(-etat.sourisL.y * 0.05 * (1 - zm), -etat.sourisL.x * 0.08 * (1 - zm), 0);
       etat.quatFocus.multiply(new THREE.Quaternion().setFromEuler(e));
       const kr = THREE.MathUtils.smoothstep(etat.k, 0, 0.7);     // on tourne d'abord la tête…
       const kp = THREE.MathUtils.smoothstep(etat.k, 0.15, 1);    // …puis on avance

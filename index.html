@@ -8,8 +8,8 @@
   <title>Hassan Hajjaj · My Rock Stars — Musée de la musique</title>
   <link rel="preload" href="assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=33">
-  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=33", "cannon-es": "./vendor/cannon-es.min.js?v=33" } }</script>
+  <link rel="stylesheet" href="css/style.css?v=34">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=34", "cannon-es": "./vendor/cannon-es.min.js?v=34" } }</script>
 </head>
 <body class="chargement">
   <!-- la scène 3D -->
@@ -29,6 +29,11 @@
   <!-- quand on s'est approché : le texte est écrit sur le mur ; ici, juste le bouton pour reculer -->
   <section class="fiche" id="fiche" aria-hidden="true">
     <button class="fermer" id="fermer" type="button"><span>Reculer</span><kbd>Échap</kbd><b>×</b></button>
+    <nav class="voisines" aria-label="Photos">
+      <button id="prec" type="button" aria-label="Photo précédente">←</button>
+      <span>Cliquez sur la photo pour la regarder de près</span>
+      <button id="suiv" type="button" aria-label="Photo suivante">Suivante →</button>
+    </nav>
   </section>
 
   <!-- fin : derrière la porte lumineuse -->
@@ -43,7 +48,7 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="chargeur" id="chargeur"><span id="pct">0</span></div>
 
-  <script src="vendor/gsap.min.js?v=33"></script>
-  <script type="module" src="js/main.js?v=33"></script>
+  <script src="vendor/gsap.min.js?v=34"></script>
+  <script type="module" src="js/main.js?v=34"></script>
 </body>
 </html>

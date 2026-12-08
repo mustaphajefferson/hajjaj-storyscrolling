@@ -67,7 +67,7 @@ export function creerCartes(scene) {
 /* ---------- valise ---------- */
 export function creerValise(scene) {
   const S = VALISE;
-  const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.9, cible: [0, 0.75, 0.6], lampe: [[0, 3.4, 2.2], [0, 0.6, 0.6]], force: 0.6 });
+  const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.15, plonge: 0.55, cible: [0, 0.75, 0.6], lampe: [[0, 3.4, 2.2], [0, 0.6, 0.6]], force: 0.6 });
   const cuir = toile(512, 256, (c, W, H) => { c.fillStyle = "#7a3b1c"; c.fillRect(0, 0, W, H); usure(c, W, H, 300, 0.12); c.fillStyle = "#4a2410"; c.fillRect(0, H * 0.45, W, 14); });
   const mc = new THREE.MeshStandardMaterial({ map: cuir, roughness: 0.6 });
   const W = 0.9, D = 0.55, Hb = 0.2, ep = 0.02;

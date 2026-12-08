@@ -6,7 +6,7 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { COULOIR, PAIRES, OCCUPE, TITRES } from "./data.js";
+import { COULOIR, OCCUPE, TITRES } from "./data.js";
 import { enduit, bandeau, paves, porte, fenetre, affiche, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js";
 import { textureHalo } from "./textures.js";
 import { motif } from "./cloth.js";
@@ -17,8 +17,8 @@ const entre = (a, b) => a + r() * (b - a);
 
 // zones occupées par les œuvres et les installations, par côté (on n'y met ni porte ni enseigne)
 function occupe(cote, z, marge) {
-  const st = [...PAIRES.flatMap((p) => [{ cote: -1, z: p.z }, { cote: 1, z: p.z }]), ...OCCUPE, ...TITRES.flatMap((t) => [{ cote: -1, z: t.z }, { cote: 1, z: t.z }])];
-  return st.some((s) => s.cote === cote && Math.abs(s.z - z) < marge);
+  const st = [...OCCUPE, ...TITRES.flatMap((t) => [{ cote: -1, z: t.z }, { cote: 1, z: t.z }])];
+  return st.some((s) => s.cote === cote && Math.abs(s.z - z) < marge + (s.l || 0));
 }
 
 // fenêtres allumées : la pièce derrière la grille (lumière qui vit, silhouettes qui passent)
@@ -130,9 +130,13 @@ export function creerCouloir(scene, renderer) {
   const surMur = (obj, cote, z, y, dz = 0.01) => { obj.position.set(cote * (W / 2 - dz), y, z); obj.rotation.y = -cote * Math.PI / 2; g.add(obj); return obj; };
   const lumieres = [];      // éléments qui scintillent
   const matFente = new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const matInterstice = new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  // interstice entre les battants : plus vif en bas, il s'éteint en douceur vers l'arc (pas de bout net)
+  const texInter = (() => { const c = document.createElement("canvas"); c.width = 4; c.height = 128; const x = c.getContext("2d"); const gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, "rgba(255,192,112,0)"); gr.addColorStop(0.3, "rgba(255,192,112,0.55)"); gr.addColorStop(1, "rgba(255,192,112,1)"); x.fillStyle = gr; x.fillRect(0, 0, 4, 128); return new THREE.CanvasTexture(c); })();
+  const matInterstice = new THREE.MeshBasicMaterial({ map: texInter, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   // halo doux autour de l'interstice (un dégradé horizontal)
-  const texRayon = (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 4; const x = c.getContext("2d"); const gr = x.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, "rgba(255,170,80,0)"); gr.addColorStop(0.5, "rgba(255,170,80,1)"); gr.addColorStop(1, "rgba(255,170,80,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 4); return new THREE.CanvasTexture(c); })();
+  const texRayon = (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 256; const x = c.getContext("2d");
+    for (let y = 0; y < 256; y++) { const v = Math.pow(y / 255, 1.4) * Math.min(1, (255 - y) / 25); const gr = x.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, "rgba(255,170,80,0)"); gr.addColorStop(0.5, `rgba(255,170,80,${v})`); gr.addColorStop(1, "rgba(255,170,80,0)"); x.fillStyle = gr; x.fillRect(0, y, 64, 1); }
+    return new THREE.CanvasTexture(c); })();
   const matRayon = new THREE.MeshBasicMaterial({ map: texRayon, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const matSousPorte = new THREE.MeshBasicMaterial({ map: halo, color: 0xff9a40, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   let iP = 0, iF = 0, iA = 0, iE = 0, iAuv = 0;
@@ -146,8 +150,8 @@ export function creerCouloir(scene, renderer) {
         if (r() < 0.7) {
           // un fil de lumière passe sous la porte et entre les deux battants, et s'étale sur les pavés
           const fente = surMur(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.035), matFente), cote, z, 0.135, 0.02);
-          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.022, 2.05), matInterstice), cote, z, 0.14 + 1.025, 0.021);
-          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.5, 2.3), matRayon), cote, z, 0.14 + 1.15, 0.025);
+          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.02, 2.0), matInterstice), cote, z, 0.14 + 1.0, 0.021);
+          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.6, 2.1), matRayon), cote, z, 0.14 + 1.05, 0.025);
           const sol = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), matSousPorte); sol.rotation.x = -Math.PI / 2; sol.position.set(cote * (W / 2 - 0.8), 0.012, z); g.add(sol);
           lumieres.push({ o: fente, ph: r() * 6, sous: sol });
         }
@@ -204,7 +208,8 @@ export function creerCouloir(scene, renderer) {
       fil(catenaire(a2, b2, entre(0.25, 0.9), 24), entre(0.005, 0.01));
     }
     // un fil qui descend vers une porte ou un compteur
-    if (r() < 0.4) { const cote = r() < 0.5 ? -1 : 1, x = cote * (W / 2 - 0.03); fil([new THREE.Vector3(x, ya, z), new THREE.Vector3(x, ya - 0.6, z - 0.1), new THREE.Vector3(x, 2.9, z - 0.2)], 0.006); const boite = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.22), new THREE.MeshStandardMaterial({ color: 0x6b6b66, roughness: 0.7 })); boite.position.set(cote * (W / 2 - 0.03), 2.75, z - 0.2); g.add(boite); }
+    const coteC = r() < 0.5 ? -1 : 1;
+    if (r() < 0.4 && !occupe(coteC, z - 0.2, 3.2)) { const cote = coteC, x = cote * (W / 2 - 0.03); fil([new THREE.Vector3(x, ya, z), new THREE.Vector3(x, ya - 0.6, z - 0.1), new THREE.Vector3(x, 2.9, z - 0.2)], 0.006); const boite = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.22), new THREE.MeshStandardMaterial({ color: 0x6b6b66, roughness: 0.7 })); boite.position.set(cote * (W / 2 - 0.03), 2.75, z - 0.2); g.add(boite); }
   }
   for (const cote of [-1, 1]) for (const hy of [4.9, 5.25]) {
     const x = cote * (W / 2 - 0.04), pts = [];
@@ -310,5 +315,16 @@ export function creerCouloir(scene, renderer) {
       pos.needsUpdate = true;
     }
   }
-  return { groupe: g, maj };
+  // le ciel est-il visible dans cette direction ? (les façades le cachent jusqu'à leur haut)
+  function versLeCiel(o, d) {
+    if (d.y < 0.05) return false;
+    for (const cote of [-1, 1]) {
+      const dx = d.x * cote; if (dx <= 1e-4) continue;
+      const t = (cote * W / 2 - o.x) / d.x, y = o.y + d.y * t, z = o.z + d.z * t;
+      const f = facades.find((F) => F.cote === cote && z <= F.z0 && z >= F.z1);
+      if (f ? y < f.h + 0.55 : y < 9) return false;
+    }
+    return true;
+  }
+  return { groupe: g, maj, versLeCiel };
 }

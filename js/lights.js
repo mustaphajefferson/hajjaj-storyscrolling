@@ -18,8 +18,8 @@ export function initLumieres(scene) {
 }
 
 // groupe : Object3D de la station ; pos / cible : en coordonnées locales du groupe ; force : multiplicateur
-export function ajouterLampe(groupe, pos, cible, force = 1) {
-  const l = { groupe, pos, cible, force, z: 0, lumiere: 0, bonus: 0, wp: new THREE.Vector3(), wc: new THREE.Vector3() };
+export function ajouterLampe(groupe, pos, cible, force = 1, angle = 0.46) {
+  const l = { groupe, pos, cible, force, angle, z: 0, lumiere: 0, bonus: 0, wp: new THREE.Vector3(), wc: new THREE.Vector3() };
   lampes.push(l);
   return l;
 }
@@ -44,7 +44,7 @@ export function majLumieres(camZ, dt) {
     const l = s.userData.l;
     if (!l) { s.intensity = 0; continue; }
     s.userData.f = Math.min(1, (s.userData.f || 0) + dt * 0.8);
-    s.position.copy(l.wp); s.target.position.copy(l.wc);
+    s.position.copy(l.wp); s.target.position.copy(l.wc); s.angle = l.angle;
     s.intensity = 70 * l.force * l.lumiere * (1 + l.bonus * 0.25) * s.userData.f * s.userData.f;
   }
 }

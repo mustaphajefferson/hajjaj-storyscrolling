@@ -21,7 +21,6 @@ import { creerBoombox } from "./boombox.js";
 import { creerCaisses } from "./caisses.js";
 import { creerGraffiti } from "./graffiti.js";
 import { creerStudio } from "./studio.js";
-import { creerCadreVide } from "./cadre-vide.js";
 import { creerCartes, creerValise, creerSono } from "./larache.js";
 import { creerKesh } from "./kesh.js";
 import { creerCiel } from "./ciel.js";
@@ -48,7 +47,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.3;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-const bloom = creerBloom(renderer);
+const bloom = creerBloom(renderer, { force: 0.45, diffus: 0.025 });
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020203);
 scene.fog = new THREE.FogExp2(0x070a16, 0.03);
@@ -82,14 +81,14 @@ function creerStations() {
     creerCartes(scene), creerValise(scene),
     creerVinyle(scene, loader), creerSono(scene), creerGraffiti(scene), creerBoombox(scene, () => ouvrirMusique()),
     creerEtagere(scene, loader), creerCaisses(scene), creerSalon(scene),
-    creerFil(scene), creerStudio(scene, loader), creerCadreVide(scene),
+    creerFil(scene), creerStudio(scene, loader),
     ...creerKesh(scene)];
   flottants = creerFlottants(scene, loader, mobile ? 18 : 30);
   cibles = stations.flatMap((s) => s.cibles);
 }
 // la poussière n'est pas reflétée dans l'eau (de près, ses reflets faisaient de grosses taches)
 { const rendreReflet = eau.onBeforeRender;
-  eau.onBeforeRender = function (...a) { particules.points.visible = false; rendreReflet.apply(this, a); particules.points.visible = true; }; }
+  eau.onBeforeRender = function (...a) { particules.points.visible = ciel.champ.visible = ciel.dome.visible = false; rendreReflet.apply(this, a); particules.points.visible = ciel.champ.visible = ciel.dome.visible = true; }; }
 let titres = { maj() {} };
 
 /* ---------- interface ---------- */
@@ -181,13 +180,15 @@ canvas.addEventListener("pointerup", (e) => {
     const st = hit && hit.object.userData.station;
     if (st?.lien) st.lien();
     else if (st) ouvrir(st);
-    else if (ndc.y > 0.35) ouvrirCiel();           // clic vers le ciel : on lève la tête
+    else if (couloir.versLeCiel(ray.ray.origin, ray.ray.direction)) ouvrirCiel();           // clic vers le ciel : on lève la tête
   } else if (etat === ETAT.CIEL) {
     if (cam.etat.ciel > 0.9) fermerCiel();
   } else if (etat === ETAT.VIEWING) {
     const f = cam.etat.focus;
-    // clic à côté (ou sur une œuvre simple) = on recule
-    if (!f?.interactif || !toucher(f.cibles, 12)) fermer();
+    const h = f && toucher(f.cibles, 12);
+    // clic sur une photo = loupe (re-clic : on revient), clic à côté = on recule
+    if (f?.type === "oeuvre" && h) { if (cam.etat.zoomCible) cam.etat.zoomCible = 0; else { cam.etat.zoomPt.copy(h.point); cam.etat.zoomCible = 1; } }
+    else if (!f?.interactif || !h) fermer();
   }
 });
 canvas.addEventListener("pointercancel", relacher);
@@ -218,18 +219,38 @@ $("#fermer").addEventListener("click", () => fermer());
 
 const fiche = $("#fiche");
 let scrollGarde = 0;
+// les photos dans l'ordre du parcours (pour « précédente / suivante » quand on en regarde une)
+const photos = () => stations.filter((s) => s.type === "oeuvre").sort((a, b) => b.z - a.z || a.cote - b.cote);
+function voisine(sens) {
+  if (etat !== ETAT.VIEWING || !cam.etat.focus) return;
+  const L = photos(), i = L.indexOf(cam.etat.focus), o = L[i + sens];
+  if (!o || i < 0) return;
+  cam.etat.zoomCible = 0; cam.etat.focus.k = 0; o.k = 1; cam.etat.focus = o;
+  scrollGarde = progressionPourZ(o.z + 4) * maxScroll();     // en reculant, on se retrouve devant elle
+  majVoisines();
+}
+function majVoisines() {
+  const L = photos(), i = L.indexOf(cam.etat.focus);
+  document.body.classList.toggle("focus-photo", i >= 0);
+  $("#prec").disabled = i <= 0; $("#suiv").disabled = i < 0 || i >= L.length - 1;
+}
+$("#prec").addEventListener("click", () => voisine(-1));
+$("#suiv").addEventListener("click", () => voisine(1));
+addEventListener("keydown", (e) => { if (etat !== ETAT.VIEWING || cam.etat.focus?.type !== "oeuvre") return; if (e.key === "ArrowRight") voisine(1); if (e.key === "ArrowLeft") voisine(-1); });
 function ouvrir(o) {
   setEtat(ETAT.VIEWING);
+  cam.etat.zoomCible = 0; cam.etat.zoom = 0;
   scrollGarde = scrollY;
   document.body.classList.add("verrou", "focus"); document.body.classList.remove("survol");
   document.body.classList.toggle("manip", !!o.interactif);
-  cam.etat.focus = o;
+  cam.etat.focus = o; majVoisines();
   gsap.to(cam.etat, { k: 1, duration: reduit ? 0.01 : 1.9, ease: "power3.inOut", overwrite: true });
   gsap.to(o, { k: 1, duration: reduit ? 0.01 : 2.2, ease: "power2.inOut", overwrite: true });
   gsap.delayedCall(reduit ? 0 : 1.2, () => { if (etat === ETAT.VIEWING) { fiche.classList.add("ouverte"); fiche.setAttribute("aria-hidden", "false"); } });
 }
 function fermer() {
   relacher();
+  cam.etat.zoomCible = 0; document.body.classList.remove("focus-photo");
   fiche.classList.remove("ouverte"); fiche.setAttribute("aria-hidden", "true");
   const o = cam.etat.focus;
   if (o) gsap.to(o, { k: 0, duration: reduit ? 0.01 : 0.8, ease: "power2.out", overwrite: true });
@@ -282,7 +303,7 @@ function boucle() {
     ray.setFromCamera(ndc, camera);
     const hit = toucher(cibles);
     const o = hit ? hit.object.userData.station || null : null;
-    const versCiel = !o && ndc.y > 0.35;
+    const versCiel = !o && couloir.versLeCiel(ray.ray.origin, ray.ray.direction);
     if (o !== survolee || versCiel !== surCiel) {
       survolee = o; surCiel = versCiel;
       document.body.classList.toggle("survol", !!o || versCiel);
@@ -324,7 +345,7 @@ function boucle() {
 
 /* ---------- démarrage ---------- */
 (async () => {
-  await Promise.all([document.fonts.load('400 64px "Manrope"'), document.fonts.load('700 64px "Manrope"'), document.fonts.load('400 64px "Bodoni Moda"'), document.fonts.load('400 64px "Rakkas"', "نجوم"), document.fonts.load('400 64px "Rakkas"', "A")]);
+  await Promise.all([document.fonts.load('400 64px "Manrope"'), document.fonts.load('700 64px "Manrope"'), document.fonts.load('400 64px "Bodoni Moda"'), document.fonts.load('400 64px "Alfa Slab One"'), document.fonts.load('400 64px "Rakkas"', "نجوم"), document.fonts.load('400 64px "Rakkas"', "A")]);
   creerStations();
   titres = await creerTitres(scene);
   await charge;
@@ -354,7 +375,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   if (etat !== ETAT.WALKING) return;
   setEtat(ETAT.MUSIQUE); scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=33"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=34"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner
 }

@@ -2,12 +2,12 @@
    lampe de tableau en laiton, ombre de contact, petit cartel, et le texte écrit sur le mur qui
    se révèle quand on s'approche (clic). */
 import * as THREE from "three";
-import { COULOIR, PAIRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js";
+import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js";
 import { textureBloc } from "./textures.js";
 import { ajouterLampe } from "./lights.js";
 
 export const HAUT = 2.0;          // hauteur des œuvres (m)
-export const CENTRE_Y = 2.05;     // centre des œuvres : un peu au-dessus des yeux
+export const CENTRE_Y = 2.25;     // centre des œuvres : un peu au-dessus des yeux
 
 let ombreTex = null;
 function textureOmbre() {
@@ -88,7 +88,7 @@ export function texteMur(g, { date, titre, technique, paragraphes }, largeurElem
   if (!TEXTE_MUR) return blocs;
   const gauche = textureBloc([
     { texte: date, taille: 34, couleur: "#a9a398", apres: 30 },
-    { texte: titre, police: "Bodoni Moda", taille: 92, interligne: 1.02, couleur: "#e9e3d7", majuscules: true, apres: 34 },
+    { texte: titre, police: "Alfa Slab One", taille: 70, interligne: 1.15, couleur: "#e9e3d7", majuscules: true, apres: 34 },
     ...technique.map((t) => ({ texte: t, taille: 34, couleur: "#a9a398", interligne: 1.4 })),
   ], 760);
   const droite = textureBloc(paragraphes.map((p, i) => ({ texte: p, taille: 34, couleur: "#c7c1b5", interligne: 1.6, apres: 26, lettrine: i === 0 })), 820);
@@ -111,19 +111,20 @@ export function creerOeuvres(scene, loader, renderer) {
   const matCote = new THREE.MeshStandardMaterial({ color: 0xe4ded3, roughness: 0.6 });
   const aniso = renderer.capabilities.getMaxAnisotropy();
 
-  for (const paire of PAIRES) {
-    for (const [cote, o] of [[-1, paire.g], [1, paire.d]]) {
-      const g = groupeMur(scene, cote, paire.z);
-      const it = { type: "oeuvre", ...o, sous: o.date, cote, z: paire.z, groupe: g, survol: 0, k: 0, hauteurVue: HAUT };
+  for (const o of OEUVRES) {
+    {
+      const cote = o.cote;
+      const g = groupeMur(scene, cote, o.z);
+      const it = { type: "oeuvre", ...o, sous: o.date, cote, z: o.z, groupe: g, survol: 0, k: 0, hauteurVue: HAUT };
 
       const tex = loader.load(`assets/oeuvres/${o.img}.jpg`, (t) => {
         const r = t.image.width / t.image.height;
         tirage.scale.x = r;
         ombre.scale.set(r * HAUT * 1.22, HAUT * 1.2, 1);
-        it.textes = texteMur(g, { date: o.date, titre: o.titre, technique: ["Hassan Hajjaj", "Tirage Lambda métallique,", "cadre d'objets", "Visuel provisoire"], paragraphes: TEXTE_OEUVRE }, r * HAUT, CENTRE_Y);
+        it.textes = texteMur(g, { date: o.date, titre: o.titre, technique: ["Hassan Hajjaj", "Tirage Lambda métallique,", "cadre d'objets", "Visuel provisoire"], paragraphes: o.texte || TEXTE_OEUVRE }, r * HAUT, CENTRE_Y);
       });
       tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso;
-      const matImg = new THREE.MeshStandardMaterial({ map: tex, color: 0xd6d6d6, roughness: 0.82, metalness: 0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 });
+      const matImg = new THREE.MeshStandardMaterial({ map: tex, color: 0xc4c4c4, roughness: 0.82, metalness: 0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 });
       const tirage = new THREE.Mesh(new THREE.BoxGeometry(HAUT, HAUT, 0.07), [matCote, matCote, matCote, matCote, matImg, matCote]);
       tirage.scale.x = 0.75; tirage.position.set(0, CENTRE_Y, 0.05);
       g.add(tirage);
@@ -131,7 +132,7 @@ export function creerOeuvres(scene, loader, renderer) {
       const lampe = lampeTableau(0.62); lampe.position.set(0, CENTRE_Y + HAUT / 2 + 0.3, 0.4); g.add(lampe);
 
       it.cible = tirage; it.cibles = [tirage]; it.matImg = matImg;
-      it.lampe = ajouterLampe(g, new THREE.Vector3(0, CENTRE_Y + HAUT / 2 + 1.9, 1.7), new THREE.Vector3(0, CENTRE_Y - 0.1, 0), 0.7);
+      it.lampe = ajouterLampe(g, new THREE.Vector3(0, CENTRE_Y + HAUT / 2 + 1.9, 1.7), new THREE.Vector3(0, CENTRE_Y - 0.1, 0), 0.36);
       it.maj = (dt) => {
         matImg.emissiveIntensity = it.survol * 0.06;
         it.lampe.bonus = it.survol;

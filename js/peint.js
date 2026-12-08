@@ -42,13 +42,13 @@ export function plan(w, h, map, { bas = false, double = false, rough = 0.8, alph
 }
 
 // squelette d'une station collée au mur
-export function station(scene, S, { type, titre, sous, hauteurVue = 3, interactif = true, cible = [0, 1.4, 0.4], lampe = null, force = 0.6 }) {
+export function station(scene, S, { type, titre, sous, hauteurVue = 3, interactif = true, cible = [0, 1.4, 0.4], lampe = null, force = 0.6, angle = 0.46, plonge = 0 }) {
   const g = groupeMur(scene, S.cote, S.z);
-  const it = { type, ...S, groupe: g, survol: 0, k: 0, hauteurVue, interactif, titre, sous, cibles: [] };
+  const it = { type, ...S, groupe: g, survol: 0, k: 0, hauteurVue, plonge, interactif, titre, sous, cibles: [] };
   it.ajoute = (m, part) => { m.userData = { station: it, part }; it.cibles.push(m); return m; };
   it.cible = new THREE.Object3D(); it.cible.position.set(...cible); g.add(it.cible);
   const [lp, lc] = lampe || [[0, 3.6, 2.2], [cible[0], cible[1] - 0.3, 0.2]];
-  it.lampe = ajouterLampe(g, new THREE.Vector3(...lp), new THREE.Vector3(...lc), force);
+  it.lampe = ajouterLampe(g, new THREE.Vector3(...lp), new THREE.Vector3(...lc), force, angle);
   it.saisir = () => false; it.glisser = () => {}; it.lacher = () => {};
   it.texte = (txt, largeur, centreY = 1.9) => { it.textes = texteMur(g, txt, largeur, centreY); };
   it.base = (dt) => { ecrireTextes(it, dt); it.lampe.bonus = it.survol; };

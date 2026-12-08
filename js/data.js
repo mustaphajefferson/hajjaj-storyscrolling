@@ -9,50 +9,68 @@ export const COULOIR = {
   eau: 4.4,            // largeur du bassin central
   hauteur: 7,
   debut: 8,            // z de l'entrée
-  porte: -180,         // z du mur du fond (la grande porte)
-  fin: -194,           // fond de la pièce lumineuse derrière
+  porte: -194,         // z du mur du fond (la grande porte)
+  fin: -208,           // fond de la pièce lumineuse derrière
 };
 
-// Le parcours, dans l'ordre de sa vie : I My Rock Stars (les photos seules) · II Larache → Londres ·
-// III Londres (sound systems, la rue) · IV Andy Wahloo (Marrakech, la récup) · V Le studio dans la rue ·
-// VI Kesh Angels. cote -1 = mur de gauche, 1 = mur de droite.
+// Le parcours : des photos ET des objets, partie par partie. Chaque objet a une photo en face (ou un autre
+// objet), pour que les deux murs racontent la même chose. cote -1 = mur de gauche, 1 = mur de droite.
+//   I    My Rock Stars        4 photos (l'ouverture)
+//   II   Larache → Londres    cartes postales | Keziah Jones · Maïa Barouh | valise
+//   III  Londres              Lee Scratch Perry | sound system · platine | ghetto-blaster · graffiti | Tierra Whack
+//   IV   Andy Wahloo          étagère | Rachid Taha · Caravane | caisses · salon | Ba Bohot
+//   V    Gnawa                Yakut | Khadija Ouarzazia
+//   VI   Le studio dans la rue  tissus | studio
+//   VII  Kesh Angels          deux photos
+//   puis la grande porte (la fin, à faire)
 
-// I. Six œuvres (trois paires), à intervalles égaux, face à face
-export const PAIRES = [
-  { z: -19, g: { img: "keziah-jones", titre: "Keziah Jones", date: "2011/1432" },
-            d: { img: "rachid-taha", titre: "Rachid Taha", date: "2011/1432" } },
-  { z: -25, g: { img: "mariam-amadou", titre: "Mariam & Amadou", date: "2017/1438" },
-            d: { img: "souad-massi", titre: "Souad Massi", date: "2018/1440" } },
-  { z: -31, g: { img: "lee-scratch-perry", titre: "Lee Scratch Perry", date: "2019/1441" },
-            d: { img: "tierra-whack", titre: "Tierra Whack", date: "2019/1441" } },
+const T = (...p) => p;     // paragraphes du texte écrit sur le mur (provisoires, à relire)
+export const OEUVRES = [
+  // I. My Rock Stars
+  { z: -19, cote: -1, img: "mariam-amadou", titre: "Mariam & Amadou", date: "2017/1438", texte: T("Le couple malien de Bamako, guitare à la main, sur un fond rouge à étoiles blanches. Sa robe jaune à gros pois répond au cadre turquoise.", "Hajjaj photographie ses amis musiciens comme il habille des stars : tout est choisi, du tissu au cadre.") },
+  { z: -19, cote: 1, img: "souad-massi", titre: "Souad Massi", date: "2018/1440", texte: T("La chanteuse algérienne, guitare posée, devant une grande fleur sur fond fuchsia. Cadre de boîtes jaune moutarde.", "« En shooting, j'écoute tout le temps de la musique. Je photographie en rythme. »") },
+  { z: -25, cote: -1, img: "billie-eilish", titre: "Billie Eilish", date: "2019/1440", texte: T("L'affiche de l'exposition. Cheveux vert fluo, lunettes bleu ciel, veste rouge à calligraphie arabe géante.", "Le fond est un tapis bleu nuit ; le cadre, des boîtes de thé vertes rangées dans une grille blanche.") },
+  { z: -25, cote: 1, img: "kente", titre: "Alicia & Swizz", date: "2023/1444", texte: T("Alicia Keys et Swizz Beatz devant un kente orange, noir et rouge. Robe à pois, wax, baskets.", "Un panthéon personnel où les stars mondiales côtoient les amis du quartier, « sans hiérarchie, avec une même intensité ».") },
+  // II. Larache → Londres
+  { z: -46, cote: 1, img: "keziah-jones", titre: "Keziah Jones", date: "2011/1432", texte: T("« Quand je fais le portrait de Keziah Jones, c'est tout à la fois Paris et le Nigeria en une seule photo. »", "Chemise blanche, pantalon à feuillage, natte framboise : des gens « constamment en mouvement », comme lui, parti de Larache à 13 ans.") },
+  { z: -53, cote: -1, img: "maia-barouh", titre: "Maïa Barouh", date: "2023/1445", texte: T("Chanteuse et flûtiste entre Tokyo et Paris. Tulle orange, lunettes blanches, fauteuil, fond bleu tissé.", "Les voyages de ses modèles croisent le sien : Larache, Londres, Marrakech.") },
+  // III. Londres
+  { z: -74, cote: -1, img: "lee-scratch-perry", titre: "Lee Scratch Perry", date: "2019/1441", texte: T("Le maître jamaïcain du dub. Veste noire à pois, bidon rose, fond jacquard bleu et jaune.", "À Londres, dans les années 80, Hajjaj grandit avec les sound systems : reggae, dub, puis hip-hop.") },
+  { z: -88, cote: 1, img: "tierra-whack", titre: "Tierra Whack", date: "2019/1441", texte: T("La rappeuse de Philadelphie, tout en rose, voile-masque perlé doré, assise sur des caisses en plastique jaunes.", "« Nous devions créer notre propre village dans la ville. » La rue, le hip-hop, la mode : son Londres.") },
+  // IV. Andy Wahloo
+  { z: -108, cote: 1, img: "rachid-taha", titre: "Rachid Taha", date: "2011/1432", texte: T("C'est lui qui a trouvé le surnom « Andy Wahloo » : « andi walou », « je n'ai rien du tout » en darija. Un clin d'œil à Andy Warhol.", "Costume blanc et rose, chapeau vert, fond vert gazon.") },
+  { z: -115, cote: -1, img: "caravane", titre: "Caravane", date: "2011/1432", texte: T("Venus Bushfires, de dos, dans une robe rouge au logo de Coca-Cola réécrit « CARAVANE ».", "Les logos de la consommation, détournés et faits main : c'est le cœur d'Andy Wahloo.") },
+  { z: -122, cote: 1, img: "gnawa-assis", titre: "Ba Bohot", date: "2015/1436", texte: T("Un maâlem gnawa, assis, qraqeb à la main, sur un fond vert tissé, dans un cadre vert.", "Le salon marocain pop, les nattes en plastique, les poufs en pneus : là où l'on écoute les gnawa.") },
+  // V. Gnawa
+  { z: -142, cote: -1, img: "yakut", titre: "Yakut", date: "2015/1436", texte: T("Le guembri, la basse à trois cordes des gnawa, devant un fond floral brun et rose.", "Gnawa et capoeira ont fait « un voyage similaire », dit Hajjaj : tous deux sont nés de l'esclavage.") },
+  { z: -142, cote: 1, img: "tbel", titre: "Khadija Ouarzazia", date: "2015/1436", texte: T("En rouge, penchée sur son tbel, le grand tambour des gnawa, sur un fond orange losangé.", "Les couleurs des esprits gnawa : bleu, vert, noir, rouge, jaune.") },
 ];
 
 // II. Larache → Londres : le départ
-export const CARTES = { z: -54, cote: -1 };       // cartes postales et timbres
-export const VALISE = { z: -54, cote: 1 };        // la valise, posée sur une malle
+export const CARTES = { z: -46, cote: -1 };       // cartes postales et timbres
+export const VALISE = { z: -53, cote: 1 };        // la valise, posée sur une malle
 
 // III. Londres : sound systems, musique, la rue
-export const VINYLE = { z: -76, cote: -1 };       // platine + pochettes
-export const SONO = { z: -76, cote: 1 };          // sound system
-export const GRAFFITI = { z: -84, cote: -1 };     // mur de graffiti + bombes
-export const CASSETTES = { z: -84, cote: 1 };     // ghetto-blaster → « Ma musique »
+export const SONO = { z: -74, cote: 1 };          // sound system
+export const VINYLE = { z: -81, cote: -1 };       // platine + pochettes
+export const CASSETTES = { z: -81, cote: 1 };     // ghetto-blaster → « Ma musique »
+export const GRAFFITI = { z: -88, cote: -1 };     // mur de graffiti + bombes
 
 // IV. Andy Wahloo : Marrakech, la récup
-export const ETAGERE = { z: -106, cote: -1 };     // étagère de canettes (physique)
-export const CAISSES = { z: -106, cote: 1 };      // tas de caisses + orgue de bouteilles
-export const SALON = { z: -114, cote: -1 };       // salon pop + néon
+export const ETAGERE = { z: -108, cote: -1 };     // étagère de canettes (physique)
+export const CAISSES = { z: -115, cote: 1 };      // tas de caisses + orgue de bouteilles
+export const SALON = { z: -122, cote: -1 };       // salon pop + néon
 
-// V. Le studio dans la rue
-export const FIL = { z: -136, cote: -1, bandes: ["rouge", "wax", "natte", "kente"] };
-export const STUDIO = { z: -136, cote: 1 };       // fond, flash, Polaroid
-export const CADRE_VIDE = { z: -144, cote: 1 };   // « À ton tour de poser »
+// VI. Le studio dans la rue
+export const FIL = { z: -162, cote: -1, bandes: ["rouge", "wax", "natte", "kente"] };
+export const STUDIO = { z: -162, cote: 1, l: 1.3 };       // fond, flash, Polaroid (large : pas de porte à côté)
 
-// VI. Kesh Angels
-export const KESH = { z: -166, img: ["kesh-1", "kesh-2"] };   // deux photos de la série (à fournir)
+// VII. Kesh Angels
+export const KESH = { z: -182, img: ["kesh-1", "kesh-2"] };   // deux photos de la série (à fournir)
 
 // toutes les stations collées aux murs (pour ne pas y mettre de porte, de gouttière, etc.)
-export const OCCUPE = [CARTES, VALISE, VINYLE, SONO, GRAFFITI, CASSETTES, ETAGERE, CAISSES, SALON, FIL, STUDIO, CADRE_VIDE,
-  { z: KESH.z, cote: -1 }, { z: KESH.z, cote: 1 }];
+export const OCCUPE = [CARTES, VALISE, VINYLE, SONO, GRAFFITI, CASSETTES, ETAGERE, CAISSES, SALON, FIL, STUDIO,
+  { z: KESH.z, cote: -1 }, { z: KESH.z, cote: 1 }, ...OEUVRES.map((o) => ({ z: o.z, cote: o.cote }))];
 
 // Titres en couleurs inversées (essai : la face avant inverse ce qu'il y a derrière)
 export const TITRES_INVERSES = false;
@@ -64,22 +82,24 @@ export const TEXTE_MUR = true;
 export const TITRES = [
   // titre d'ouverture : apparaît doucement dès les premiers pas, avant les photos
   { z: -11, intro: true, ar: "نجوم الروك ديالي", fr: "MY ROCK STARS", sous: "Hassan Hajjaj · Musée de la musique · 22.09.2026 → 25.04.2027" },
-  { z: -44, ar: "من العرايش لـ لندن", fr: "LARACHE → LONDRES.", sous: "Le port, le ferry, la valise · 1973" },
-  { z: -66, ar: "لندن", fr: "LONDRES.", sous: "Sound systems, reggae, hip-hop · années 80" },
-  { z: -96, ar: "عندي والو", fr: "ANDY WAHLOO.", sous: "« Je n'ai rien du tout », en darija" },
-  { z: -126, ar: "ستوديو فالزنقة", fr: "UN STUDIO DANS LA RUE.", sous: "Natte · caisses · canettes · Marrakech" },
-  { z: -156, ar: "ملائكة مراكش", fr: "KESH ANGELS.", sous: "Les motardes de Marrakech" },
+  { z: -36, ar: "من العرايش لـ لندن", fr: "LARACHE → LONDRES.", sous: "Le port, le ferry, la valise · 1973" },
+  { z: -64, ar: "لندن", fr: "LONDRES.", sous: "Sound systems, reggae, hip-hop · années 80" },
+  { z: -98, ar: "عندي والو", fr: "ANDY WAHLOO.", sous: "« Je n'ai rien du tout », en darija" },
+  { z: -132, ar: "كناوة", fr: "GNAWA.", sous: "Le guembri, les qraqeb, le tbel · Marrakech" },
+  { z: -152, ar: "ستوديو فالزنقة", fr: "UN STUDIO DANS LA RUE.", sous: "Natte · caisses · canettes · Marrakech" },
+  { z: -172, ar: "ملائكة مراكش", fr: "KESH ANGELS.", sous: "Les motardes de Marrakech" },
 ];
 
 // Les parties (barre de progression : au survol, on voit les parties et on peut y sauter)
 export const PARTIES = [
   { nom: "My Rock Stars", z: -11 },
-  { nom: "Larache → Londres", z: -44 },
-  { nom: "Londres", z: -66 },
-  { nom: "Andy Wahloo", z: -96 },
-  { nom: "Le studio dans la rue", z: -126 },
-  { nom: "Kesh Angels", z: -156 },
-  { nom: "Réserver", z: -180 },
+  { nom: "Larache → Londres", z: -36 },
+  { nom: "Londres", z: -64 },
+  { nom: "Andy Wahloo", z: -98 },
+  { nom: "Gnawa", z: -132 },
+  { nom: "Le studio dans la rue", z: -152 },
+  { nom: "Kesh Angels", z: -172 },
+  { nom: "Réserver", z: -194 },
 ];
 
 // Texte provisoire écrit sur le mur à côté d'une œuvre quand on s'en approche

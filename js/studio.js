@@ -10,7 +10,7 @@ const TIRAGES = ["billie-eilish", "caravane", "gnawa-assis", "maia-barouh", "yak
 
 export function creerStudio(scene, loader) {
   const S = STUDIO;
-  const { g, it } = station(scene, S, { type: "studio", titre: "Le studio", sous: "Cliquez : c'est vous qui prenez la photo", hauteurVue: 2.9, cible: [0.1, 1.5, 0.5], lampe: [[0.1, 4.7, 2.5], [0.1, 1.35, 0]], force: 0.7 });
+  const { g, it } = station(scene, S, { type: "studio", titre: "Le studio", sous: "Cliquez : c'est vous qui prenez la photo", hauteurVue: 2.9, cible: [0.1, 1.5, 0.5], lampe: [[0.2, 6.6, 3.4], [0.2, 1.3, 0]], force: 0.42, angle: 0.68 });
   // fond en natte (rose framboise, comme Keziah Jones), qui descend jusqu'au sol et s'y déroule
   const tn = motif("natte"); tn.wrapS = tn.wrapT = THREE.RepeatWrapping; tn.repeat.set(2.0, 2.4);
   const mn = new THREE.MeshStandardMaterial({ map: tn, color: 0xe0708e, roughness: 0.9, side: THREE.DoubleSide });

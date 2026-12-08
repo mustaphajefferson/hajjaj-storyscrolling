@@ -26,7 +26,7 @@ const frag = `uniform vec3 uC; uniform float uO; varying float vA;
 export function creerCiel(scene, camera) {
   const px = Math.min(devicePixelRatio, 2);
   /* ---------- le champ d'étoiles (fixe dans le monde → parallaxe) ---------- */
-  const N = 2200, pos = new Float32Array(N * 3), taille = new Float32Array(N), ph = new Float32Array(N);
+  const N = 950, pos = new Float32Array(N * 3), taille = new Float32Array(N), ph = new Float32Array(N);
   const z0 = COULOIR.debut + 40, z1 = COULOIR.fin - 80;
   for (let i = 0; i < N; i++) {
     const y = 26 + Math.pow(Math.random(), 0.7) * 60;
@@ -74,6 +74,7 @@ export function creerCiel(scene, camera) {
 
   const v = new THREE.Vector3();
   const api = {
+    champ, dome,
     k: 0, actif: false, t0: 0,
     ouvrir() { api.actif = true; api.t0 = performance.now(); intro.classList.add("visible"); aide.classList.add("visible"); },
     fermer() { api.actif = false; intro.classList.remove("visible"); aide.classList.remove("visible"); cons.forEach((K) => K.el.classList.remove("visible")); },
