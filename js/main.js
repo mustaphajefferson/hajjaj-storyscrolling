@@ -1,8 +1,7 @@
 /* =========================================================
    Hassan Hajjaj — My Rock Stars
    Le cadre d'étagères : petites cases tout autour de l'écran, un pot en pseudo-3D par case.
-   Au milieu, la compo de goat : rouge, motif rouge qui glisse, feuilles aux coins,
-   deux oiseaux, nom de l'expo en arabe doré.
+   Au milieu (TEST) : la boutique-souk en 3D, dont on fait le tour au scroll.
    ========================================================= */
 
 const OBJET = "assets/objets/pot-bechar.webp";   // l'objet des cases (changera selon les parties)
@@ -127,165 +126,87 @@ function drawPots() {
 }
 
 /* =========================================================
-   3. LA COMPO DU MILIEU (d'après la capture de goat)
-   Le motif rouge glisse sans fin le long de ses bandes ; les deux oiseaux flottent
-   en contretemps et se rapprochent quand la souris est au centre ; les feuilles
-   respirent dans les coins ; un reflet passe de temps en temps sur le titre doré.
-   Optimisation : uniquement des transformations (gérées par la carte graphique).
+   3. TEST : LA BOUTIQUE-SOUK EN 3D
+   Une vraie pièce en CSS 3D (aucune librairie, aucune 3D lourde) : 4 murs, un sol, un plafond.
+   On est debout au milieu. Le scroll fait tourner la caméra d'un mur à l'autre,
+   avec une pause face à chaque mur ; la souris fait regarder un peu autour.
+   Seul le mur de l'épicerie a un canvas animé, redessiné seulement quand il est visible.
    ========================================================= */
-const fabric = $("#fabric"), motifPlan = $("#motifPlan");
-const oG = $(".oiseau.g"), oD = $(".oiseau.d"), titreAr = $(".titre-ar"), reflet = $(".ar-reflet");
-const feuilles = [...document.querySelectorAll(".feuille")];
-const MOTIF = { tuile: 900, vx: 16, vy: -10, x: 0, y: 0 };
-let fondClock = 0;
+const fabric = $("#fabric"), souk = $("#souk"), camera = $("#camera");
+const etag = $("#etageres"), etagCtx = etag.getContext("2d");
+const tapis = [...document.querySelectorAll(".tapis")], mOiseaux = $(".m-oiseaux");
 const mouse = { x: -9999, y: -9999 };
 addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+const ROOM = { P: 600, D: 900, H: 900 };
+let fondClock = 0;
 
-function layoutCompo() {
-  MOTIF.tuile = Math.round(Math.max(fabric.clientWidth, fabric.clientHeight) * 0.85);
-  motifPlan.style.setProperty("--tuile", MOTIF.tuile + "px");
-  motifPlan.style.width = fabric.clientWidth + 2 * MOTIF.tuile + "px";
-  motifPlan.style.height = fabric.clientHeight + 2 * MOTIF.tuile + "px";
-}
-
-const sm = { x: 0, y: 0, near: 0 };
-function updateCompo(dt) {
-  const T = MOTIF.tuile;
-  MOTIF.x += MOTIF.vx * dt * motion; MOTIF.y += MOTIF.vy * dt * motion;
-  const mx = ((MOTIF.x % T) + T) % T, my = ((MOTIF.y % T) + T) % T;
-  motifPlan.style.transform = `translate3d(${mx - T}px, ${my - T}px, 0)`;
-  if (!entreeFinie) return;
-  // souris : les oiseaux s'approchent l'un de l'autre quand elle est au centre
-  const nx = mouse.x > 0 ? clamp(mouse.x / innerWidth - 0.5, -0.5, 0.5) : 0, ny = mouse.y > 0 ? clamp(mouse.y / innerHeight - 0.5, -0.5, 0.5) : 0;
-  sm.x += (nx - sm.x) * 0.05; sm.y += (ny - sm.y) * 0.05;
-  sm.near += ((1 - Math.min(1, Math.hypot(nx, ny) * 3.2)) * (mouse.x > 0 ? 1 : 0) - sm.near) * 0.05;
-  const t = fondClock * motion;
-  const w = oG.clientWidth;
-  const fy = Math.sin(t * 1.6) * w * 0.025, fr = Math.sin(t * 1.6 + 0.6) * 2.2;
-  const gy = Math.sin(t * 1.6 + Math.PI) * w * 0.025, gr = Math.sin(t * 1.6 + Math.PI + 0.6) * 2.2;
-  const pull = sm.near * w * 0.05;
-  oG.style.transform = `translate3d(${pull + sm.x * 14}px, ${fy + sm.y * 10}px, 0) rotate(${fr - sm.near * 3}deg)`;
-  oD.style.transform = `translate3d(${-pull + sm.x * 14}px, ${gy + sm.y * 10}px, 0) rotate(${-gr + sm.near * 3}deg)`;
-  // feuilles : respiration lente, chacune à son rythme
-  feuilles.forEach((f, i) => {
-    const k = 1 + Math.sin(t * 0.9 + i * 1.7) * 0.035;   // le retournement est dans la propriété CSS « scale »
-    f.style.transform = `scale(${k}) rotate(${Math.sin(t * 0.7 + i) * 1.5}deg)`;
-  });
-}
-let entreeFinie = false;
-
-/* =========================================================
-   4. LES OBJETS 3D DE LA COMPO
-   - La grosse canette : même technique que les pots, mais la vue est calculée
-     à la volée (aucune image stockée) dans son propre canvas, 30 i/s.
-   - Le palmier : dessiné en code (aucun fichier) : tronc en anneaux ombrés,
-     palmes en vraie 3D (chaque palme a un angle autour du tronc, on les projette,
-     les palmes du fond sont dessinées avant le tronc, celles de devant après).
-   ========================================================= */
-const canCv = $("#canette"), canCtx = canCv.getContext("2d");
-const CAN = { cyl: null, phase: 0, speed: 0.12, boost: 0 };
-canCv.addEventListener("pointerenter", () => { CAN.boost = Math.max(CAN.boost, 1.5); });
-canCv.addEventListener("click", () => { CAN.boost = 6; gsap.fromTo(canCv, { y: 0 }, { y: -30, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }); });
-
-function layoutCanette(img) {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  const want = Math.round(canCv.clientWidth * dpr);
-  if (!CAN.cyl || CAN.cyl.w !== Math.min(want, img.width)) CAN.cyl = cylinder(img, want, true);
-  canCv.width = CAN.cyl.w; canCv.height = CAN.cyl.h;
-}
-function drawCanette(dt) {
-  CAN.boost *= 0.97;
-  CAN.phase += CAN.speed * (1 + CAN.boost * 3) * dt * motion;
-  CAN.cyl.render(canCtx, CAN.phase * TAU);
-}
-
-const palmCv = $("#palmier"), palmCtx = palmCv.getContext("2d");
-const PALM = { rot: 0, w: 0, h: 0, dpr: 1, fronds: [] };
-for (let i = 0; i < 11; i++) PALM.fronds.push({ a: (i / 11) * TAU + rand(-0.15, 0.15), len: rand(0.85, 1.05), lift: rand(0.25, 0.5), ph: rand(0, TAU) });
-let palmBoost = 0;
-palmCv.addEventListener("pointerenter", () => { palmBoost = 1; });
-
-function layoutPalmier() {
-  PALM.dpr = Math.min(devicePixelRatio || 1, 1.5);
-  PALM.w = palmCv.clientWidth; PALM.h = palmCv.clientHeight;
-  palmCv.width = Math.round(PALM.w * PALM.dpr); palmCv.height = Math.round(PALM.h * PALM.dpr);
-}
-
-function drawPalmier(t) {
-  const x = palmCtx, { w, h } = PALM;
-  x.setTransform(PALM.dpr, 0, 0, PALM.dpr, 0, 0);
-  x.clearRect(0, 0, w, h);
-  const sway = Math.sin(t * 0.8) * 0.04 + Math.sin(t * 2.1) * 0.01 * (1 + palmBoost * 4);
-  // tronc : courbe de la base vers la couronne
-  const bx = w * 0.42, by = h, topX = w * 0.55 + sway * w, topY = h * 0.34;
-  const cx1 = w * 0.30, cy1 = h * 0.62;
-  const pt = (s) => [(1 - s) * (1 - s) * bx + 2 * (1 - s) * s * cx1 + s * s * topX, (1 - s) * (1 - s) * by + 2 * (1 - s) * s * cy1 + s * s * topY];
-  const R = w * 0.052, S = 22;
-  const L = Math.min(w, h * 0.55) * 0.62; // longueur des palmes
-  // palmes : points 3D projetés (caméra un peu au-dessus)
-  const fronds = PALM.fronds.map((f) => {
-    const a = f.a + PALM.rot;
-    const droop = 0.9 + Math.sin(t * 1.3 + f.ph) * 0.06 * (1 + palmBoost * 3);
-    const pts = [];
-    for (let k = 0; k <= 16; k++) {
-      const s = k / 16, r = L * f.len * s;
-      const y = L * f.len * (f.lift * s - droop * s * s);  // monte puis retombe
-      const X = r * Math.cos(a), Z = r * Math.sin(a);
-      pts.push([topX + X, topY - y + Z * 0.32, Z]);
-    }
-    // largeur visible : la palme vue de face est large, vue par la tranche est fine
-    const side = Math.abs(Math.sin(a)) * 0.6 + 0.4;
-    return { pts, z: Math.sin(a), side, a };
-  }).sort((p, q) => p.z - q.z);
-
-  const drawFrond = (f) => {
-    const { pts, side, z } = f;
-    const g = Math.round(110 + z * 35);
-    x.fillStyle = `rgb(${Math.round(30 + z * 10)}, ${g}, ${Math.round(45 + z * 10)})`;
-    x.strokeStyle = "#111"; x.lineWidth = 1.4; x.lineJoin = "round";
-    // folioles en dents de scie de chaque côté de la nervure
-    const left = [], right = [];
-    for (let k = 1; k < pts.length; k++) {
-      const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
-      const dx = x1 - x0, dy = y1 - y0, n = Math.hypot(dx, dy) || 1;
-      const px = -dy / n, py = dx / n, s = k / pts.length;
-      const wid = L * 0.16 * Math.pow(Math.sin(Math.PI * Math.min(1, s * 1.1)), 0.8) * side;
-      const tip = k % 2 ? 1 : 0.35;               // dent / creux
-      left.push([x1 + px * wid * tip + dx * 0.6, y1 + py * wid * tip + Math.abs(wid) * 0.35 * tip]);
-      right.push([x1 - px * wid * tip + dx * 0.6, y1 - py * wid * tip + Math.abs(wid) * 0.35 * tip]);
-    }
-    x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
-    left.forEach(([a, b]) => x.lineTo(a, b));
-    for (let k = right.length - 1; k >= 0; k--) x.lineTo(right[k][0], right[k][1]);
-    x.closePath(); x.fill(); x.stroke();
-    x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); pts.forEach(([a, b]) => x.lineTo(a, b));
-    x.strokeStyle = "rgba(10,40,10,.8)"; x.lineWidth = 1.2; x.stroke();
-  };
-
-  fronds.filter((f) => f.z < 0).forEach(drawFrond);
-  // tronc : anneaux ombrés, du bas vers le haut
-  for (let k = 0; k < S; k++) {
-    const s0 = k / S, s1 = (k + 1) / S;
-    const [x0, y0] = pt(s0), [x1, y1] = pt(s1);
-    const r0 = R * (1.25 - s0 * 0.45), r1 = R * (1.25 - s1 * 0.45);
-    const gr = x.createLinearGradient(x0 - r0, 0, x0 + r0, 0);
-    gr.addColorStop(0, "#4a2a12"); gr.addColorStop(0.35, "#b9824a"); gr.addColorStop(0.55, "#8d5a2b"); gr.addColorStop(1, "#3b200c");
-    x.fillStyle = gr; x.strokeStyle = "#111"; x.lineWidth = 1.3;
-    x.beginPath();
-    x.moveTo(x0 - r0, y0); x.lineTo(x1 - r1 * 1.12, y1 + 2); x.lineTo(x1 + r1 * 1.12, y1 + 2); x.lineTo(x0 + r0, y0);
-    x.closePath(); x.fill(); x.stroke();
+function layoutSouk() {
+  const fw = fabric.clientWidth, fh = fabric.clientHeight;
+  ROOM.P = fw * 0.36; ROOM.D = Math.max(fw, fh * 1.2) * 0.72; ROOM.H = fh * ROOM.D / ROOM.P * 0.74; // grand angle : on voit sol, plafond et murs voisins
+  const r = document.documentElement.style;
+  souk.style.setProperty("--P", ROOM.P + "px");
+  fabric.style.setProperty("--D", ROOM.D + "px"); fabric.style.setProperty("--H", ROOM.H + "px");
+  // étagères de l'épicerie
+  const W = Math.round(ROOM.D * 2), H = Math.round(ROOM.H), dpr = Math.min(devicePixelRatio || 1, 1.25);
+  etag.width = Math.round(W * dpr); etag.height = Math.round(H * dpr);
+  ETAG.dpr = dpr; ETAG.W = W; ETAG.H = H;
+  ETAG.pots = [];
+  const rows = 4, top = H * 0.1, rowH = (H * 0.84) / rows;
+  for (let r0 = 0; r0 < rows; r0++) {
+    const ph = rowH * 0.62, pw = ph * 0.53, n = Math.floor((W * 0.92) / (pw * 1.35));
+    for (let k = 0; k < n; k++) ETAG.pots.push({ x: W * 0.04 + (k + 0.5) * (W * 0.92 / n), y: top + (r0 + 1) * rowH - rowH * 0.12, h: ph,
+      phase: rand(0, 1), speed: rand(0.1, 0.22) * (Math.random() < 0.5 ? -1 : 1) });
   }
-  // noix de coco
-  [[-0.5, 0.2], [0.45, 0.35], [0, 0.55]].forEach(([dx, dy], i) => {
-    const a = PALM.rot + i * 2.1, zz = Math.sin(a);
-    x.beginPath(); x.arc(topX + Math.cos(a) * R * 1.1 + dx * 2, topY + R * (0.6 + dy) + zz * 3, R * 0.62, 0, TAU);
-    x.fillStyle = "#5b3410"; x.fill(); x.strokeStyle = "#111"; x.lineWidth = 1.3; x.stroke();
-  });
-  fronds.filter((f) => f.z >= 0).forEach(drawFrond);
+  ETAG.rows = rows; ETAG.top = top; ETAG.rowH = rowH;
+}
+const ETAG = { pots: [] };
+
+function drawEtageres(dt) {
+  const x = etagCtx, { W, H, dpr, rows, top, rowH } = ETAG;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, W, H);
+  // planches
+  for (let r0 = 0; r0 < rows; r0++) {
+    const y = top + (r0 + 1) * rowH - rowH * 0.12;
+    x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(W * 0.02, y, W * 0.96, rowH * 0.09);
+    const g = x.createLinearGradient(0, y - rowH * 0.02, 0, y + rowH * 0.07);
+    g.addColorStop(0, "#e9c25a"); g.addColorStop(1, "#9c6f1c");
+    x.fillStyle = g; x.fillRect(W * 0.02, y - rowH * 0.02, W * 0.96, rowH * 0.06);
+  }
+  for (const p of ETAG.pots) {
+    p.phase += p.speed * dt * motion;
+    const f = frames[Math.floor((((p.phase % 1) + 1) % 1) * frames.length)];
+    const pw = p.h * (f.width / f.height);
+    x.drawImage(f, p.x - pw / 2, p.y - rowH * 0.02 - p.h, pw, p.h);
+  }
+}
+
+// scroll : un mur par quart de tour, avec une pause face à chaque mur
+let scrollP = 0, smP = 0;
+function lireScroll() { const max = document.documentElement.scrollHeight - innerHeight; scrollP = max > 0 ? scrollY / max : 0; }
+addEventListener("scroll", lireScroll, { passive: true });
+const look = { x: 0, y: 0 }, cam = { intro: 0 };
+
+function updateSouk(dt) {
+  smP += (scrollP - smP) * Math.min(1, dt * 4);
+  const s = smP * 4, i = Math.floor(s), f = s - i;
+  const step = (v) => { const t = clamp((v - 0.3) / 0.7, 0, 1); return t * t * (3 - 2 * t); };
+  const yaw = 90 * (i + step(f)) + cam.intro;
+  const nx = mouse.x > 0 ? clamp(mouse.x / innerWidth - 0.5, -0.5, 0.5) : 0, ny = mouse.y > 0 ? clamp(mouse.y / innerHeight - 0.5, -0.5, 0.5) : 0;
+  look.x += (nx - look.x) * 0.05; look.y += (ny - look.y) * 0.05;
+  const t = fondClock * motion;
+  const breathe = Math.sin(t * 0.6) * 0.6;
+  camera.style.transform = `translateZ(${ROOM.P}px) rotateX(${-look.y * 14 + breathe * 0.5}deg) rotateY(${yaw + look.x * 22}deg)`;
+  // mur visible ? (pour ne redessiner l'épicerie que quand on la voit)
+  const yw = ((yaw % 360) + 360) % 360;
+  ETAG.visible = yw < 80 || yw > 280;
+  // tapis qui se balancent, oiseaux qui flottent
+  tapis.forEach((el, k) => { el.style.transform = `rotateX(${Math.sin(t * 1.1 + k * 1.3) * 3}deg) rotateZ(${Math.sin(t * 0.8 + k) * 0.8}deg)`; });
+  mOiseaux.style.transform = `translate(-50%, ${-55 + Math.sin(t * 1.4) * 2}%) scale(${1 + Math.sin(t * 0.9) * 0.015})`;
 }
 
 /* =========================================================
-   5. LANCEMENT
+   4. LANCEMENT
    ========================================================= */
 let started = false;
 const motion = reduce ? 0.2 : 1;
@@ -294,36 +215,21 @@ const motion = reduce ? 0.2 : 1;
   const img = await loadImg(OBJET);
   frames = cylinderFrames(img);
   buildShelf();
-  layoutCompo();
-  layoutCanette(img); layoutPalmier();
-  window.__img = img;
-  await document.fonts.ready;
+  layoutSouk();
+  lireScroll();
   document.body.classList.remove("is-loading");
-
-  // les cases s'ouvrent une à une, dans le sens des aiguilles d'une montre, et les pots tombent dedans
   cases.forEach((c) => { c.scaleIn = 0; c.drop = 1.2; });
   gsap.from(cases.map((c) => c.box), { rotationX: -95, duration: 0.7, ease: "back.out(1.4)", stagger: 0.012 });
   cases.forEach((c, i) => gsap.to(c, { drop: 0, scaleIn: 1, duration: 0.8, ease: "power2.out", delay: 0.35 + i * 0.012 }));
-
-  // la compo : le motif s'ouvre depuis le centre, les feuilles poussent depuis les coins,
-  // les deux oiseaux arrivent de chaque côté et se rejoignent, puis le titre doré se dévoile
-  const tl = gsap.timeline({ delay: 0.6, onComplete() { entreeFinie = true; } });
-  tl.fromTo(motifPlan, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power1.out" }, 0)
-    .from(feuilles, { scale: 0, rotation: (i) => (i % 2 ? 25 : -25), duration: 1.1, ease: "expo.out", stagger: 0.1}, 0.3)
-    .from(oG, { x: () => -innerWidth * 0.45, y: 60, rotation: -25, opacity: 0, duration: 1.6, ease: "expo.out" }, 0.5)
-    .from(oD, { x: () => innerWidth * 0.45, y: 60, rotation: 25, opacity: 0, duration: 1.6, ease: "expo.out" }, 0.5)
-    .fromTo(titreAr, { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 1.2, ease: "power3.inOut" }, 1.4)  // de droite à gauche, comme on lit l'arabe
-    .from(palmCv, { scaleY: 0, transformOrigin: "50% 100%", duration: 1.4, ease: "expo.out" }, 0.4)
-    .from(canCv, { y: -120, opacity: 0, duration: 1.1, ease: "power3.out" }, 0.9)
-    .from(".titre-fr", { opacity: 0, letterSpacing: "0.8em", duration: 1.2, ease: "power2.out" }, 1.9);
-  // un reflet passe sur le métal toutes les 6 secondes
-  gsap.fromTo(reflet, { "--reflet": "160%" }, { "--reflet": "-160%", duration: 1.6, ease: "power2.inOut", repeat: -1, repeatDelay: 4.5, delay: 3 });
+  // entrée : on arrive dans la pièce en pivotant, depuis le noir
+  gsap.fromTo(souk, { opacity: 0 }, { opacity: 1, duration: 1.4, delay: 0.4, ease: "power1.out" });
+  gsap.fromTo(cam, { intro: -70 }, { intro: 0, duration: 2.6, delay: 0.4, ease: "expo.out" });
   started = true;
 })();
 
-addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); layoutCompo(); layoutCanette(window.__img); layoutPalmier(); }, 200); });
+addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); layoutSouk(); lireScroll(); }, 200); });
 
-/* boucle : pots redessinés à 30 i/s max ; le reste = simples transformations */
+/* boucle : pots du cadre et de l'épicerie à 30 i/s max ; la pièce = simples transformations */
 let acc30 = 1;
 gsap.ticker.add((time, dtMs) => {
   if (!started) return;
@@ -333,8 +239,6 @@ gsap.ticker.add((time, dtMs) => {
     c.boost *= 0.97;
     c.phase += c.speed * (1 + c.boost * 4) * dt * motion;
   }
-  palmBoost *= 0.98;
-  PALM.rot += (0.12 + palmBoost * 0.5) * dt * motion;   // le palmier tourne lentement sur lui-même
-  if (acc30 >= 1 / 31) { drawPots(); drawCanette(acc30); drawPalmier(fondClock * motion); acc30 = 0; }
-  updateCompo(dt);
+  updateSouk(dt);
+  if (acc30 >= 1 / 31) { drawPots(); if (ETAG.visible) drawEtageres(acc30); acc30 = 0; }
 });

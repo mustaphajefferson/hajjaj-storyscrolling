@@ -6,35 +6,47 @@
   <title>Hassan Hajjaj — My Rock Stars</title>
   <meta name="description" content="Hassan Hajjaj, My Rock Stars. Musée de la musique, Philharmonie de Paris, 22 sept. 2026 – 25 avr. 2027.">
   <meta http-equiv="Cache-Control" content="no-cache">
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body class="is-loading">
 
-  <!-- LA COMPO DE GOAT : rouge, motif rouge qui glisse, feuilles aux coins, deux oiseaux, titre -->
+  <!-- TEST : LA BOUTIQUE-SOUK EN 3D (on est au milieu de la pièce, le scroll fait le tour) -->
   <div class="fabric" id="fabric">
-    <div class="motif-plan" id="motifPlan"></div>
-    <div class="coin tl"><img class="feuille" src="assets/compo/feuille.svg" alt=""></div>
-    <div class="coin tr"><img class="feuille" src="assets/compo/feuille.svg" alt=""></div>
-    <div class="coin bl"><img class="feuille" src="assets/compo/feuille.svg" alt=""></div>
-    <div class="coin br"><img class="feuille" src="assets/compo/feuille.svg" alt=""></div>
-    <canvas class="palmier" id="palmier"></canvas>
-    <div class="socle"><canvas class="canette" id="canette"></canvas></div>
-    <div class="centre">
-      <div class="oiseaux" id="oiseaux">
-        <div class="oiseau g"><img src="assets/compo/oiseaux.svg" alt=""></div>
-        <div class="oiseau d"><img src="assets/compo/oiseaux.svg" alt=""></div>
+    <div class="souk" id="souk">
+      <div class="camera" id="camera">
+        <div class="piece" id="piece">
+          <!-- mur 1 : l'épicerie, étagères de pots qui tournent -->
+          <div class="mur mur-epicerie" data-i="0">
+            <canvas class="etageres" id="etageres"></canvas>
+          </div>
+          <!-- mur 2 : le portrait, dans un cadre de pots, sur papier peint motif rouge -->
+          <div class="mur mur-portrait" data-i="1">
+            <div class="cadre-pots"><div class="portrait"><img src="assets/souk/acrobate.webp" alt=""></div></div>
+          </div>
+          <!-- mur 3 : les tapis suspendus -->
+          <div class="mur mur-tapis" data-i="2">
+            <div class="tapis t1" style="--img:url(../assets/souk/ndebele.webp)"></div>
+            <div class="tapis t2" style="--img:url(../assets/souk/wax.webp)"></div>
+            <div class="tapis t3" style="--img:url(../assets/souk/motif.webp)"></div>
+          </div>
+          <!-- mur 4 : les oiseaux -->
+          <div class="mur mur-oiseaux" data-i="3">
+            <img class="m-oiseaux" src="assets/compo/oiseaux.svg" alt="">
+            <img class="m-feuille f1" src="assets/compo/feuille.svg" alt="">
+            <img class="m-feuille f2" src="assets/compo/feuille.svg" alt="">
+          </div>
+          <div class="sol"></div>
+          <div class="plafond"><div class="etoile"></div></div>
+        </div>
       </div>
-      <h1 class="titre">
-        <span class="titre-ar" lang="ar" dir="rtl"><span class="ar-ombre" aria-hidden="true">نجوم الروك ديالي</span><span class="ar-or">نجوم الروك ديالي</span><span class="ar-reflet" aria-hidden="true">نجوم الروك ديالي</span></span>
-        <span class="titre-fr"><span class="orn">۞</span> Hassan Hajjaj <span class="sep">·</span> My Rock Stars <span class="orn">۞</span></span>
-      </h1>
     </div>
   </div>
+  <div class="scroll-space"></div>
 
   <!-- LE CADRE D'ÉTAGÈRES : des cases tout autour de l'écran, un objet par case -->
   <div class="shelf" id="shelf" aria-hidden="true"></div>
 
-<script src="vendor/gsap.min.js?v=16"></script>
-<script src="js/main.js?v=16"></script>
+<script src="vendor/gsap.min.js?v=17"></script>
+<script src="js/main.js?v=17"></script>
 </body>
 </html>
