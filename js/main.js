@@ -62,6 +62,12 @@ function cylinderFrames(img, N = 72, maxW = 120) {
 const shelf = $("#shelf");
 let cases = [], frames = [], S = 70;
 
+// Optimisation : un seul canvas pour tous les pots (au lieu d'un par case),
+// redessiné au plus 30 fois par seconde.
+const potsCv = document.createElement("canvas"), potsCtx = potsCv.getContext("2d");
+potsCv.className = "pots";
+let potsDpr = 1;
+
 function buildShelf() {
   shelf.innerHTML = ""; cases = [];
   const W = innerWidth, H = innerHeight;
@@ -74,17 +80,16 @@ function buildShelf() {
   for (let j = 0; j < m; j++) rects.push([W - S, S + j * chh, S, chh]);
   for (let i = n - 1; i >= 0; i--) rects.push([i * cw, H - S, cw, S]);
   for (let j = m - 1; j >= 0; j--) rects.push([0, S + j * chh, S, chh]);
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  potsDpr = Math.min(devicePixelRatio || 1, 2);
+  potsCv.width = Math.round(W * potsDpr); potsCv.height = Math.round(H * potsDpr);
+  const frag = document.createDocumentFragment();
   rects.forEach(([x, y, w, h], k) => {
     const el = document.createElement("div"); el.className = "case";
     Object.assign(el.style, { left: x + "px", top: y + "px", width: Math.ceil(w) + "px", height: Math.ceil(h) + "px" });
     const box = document.createElement("div"); box.className = "box";
     const sh = document.createElement("div"); sh.className = "shadow";
-    const cv = document.createElement("canvas");
-    box.append(sh, cv); el.appendChild(box); shelf.appendChild(el);
-    const bw = w - 6, bh = h - 6;
-    cv.width = Math.round(bw * dpr); cv.height = Math.round(bh * dpr);
-    const c = { el, box, cv, ctx: cv.getContext("2d"), bw, bh, dpr, k,
+    box.appendChild(sh); el.appendChild(box); frag.appendChild(el);
+    const c = { el, box, x: x + 3, y: y + 3, bw: w - 6, bh: h - 6, k,
       phase: rand(0, 1), speed: rand(0.14, 0.24) * (Math.random() < 0.5 ? -1 : 1), boost: 0, hopY: 0, drop: 0, scaleIn: 1 };
     el.addEventListener("pointerenter", () => {
       c.boost = 2.2;
@@ -93,18 +98,22 @@ function buildShelf() {
     });
     cases.push(c);
   });
+  frag.appendChild(potsCv);
+  shelf.appendChild(frag);
 }
 
-function drawCase(c) {
-  const { ctx, cv, bw, bh, dpr } = c;
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  const f = frames[Math.floor((((c.phase % 1) + 1) % 1) * frames.length)];
-  const ph = bh * 0.66, pw = ph * (f.width / f.height);
-  const y = bh * 0.9 - ph - c.hopY * bh - c.drop * bh;
-  ctx.save(); ctx.scale(dpr, dpr);
-  ctx.translate(bw / 2, y + ph); ctx.scale(c.scaleIn, c.scaleIn);
-  ctx.drawImage(f, -pw / 2, -ph, pw, ph);
-  ctx.restore();
+function drawPots() {
+  potsCtx.setTransform(1, 0, 0, 1, 0, 0);
+  potsCtx.clearRect(0, 0, potsCv.width, potsCv.height);
+  for (const c of cases) {
+    if (c.scaleIn <= 0) continue;
+    const f = frames[Math.floor((((c.phase % 1) + 1) % 1) * frames.length)];
+    const ph = c.bh * 0.66, pw = ph * (f.width / f.height);
+    const s = c.scaleIn * potsDpr;
+    const bx = c.x + c.bw / 2, by = c.y + c.bh * 0.9 - c.hopY * c.bh - c.drop * c.bh;
+    potsCtx.setTransform(s, 0, 0, s, bx * potsDpr, by * potsDpr);
+    potsCtx.drawImage(f, -pw / 2, -ph, pw, ph);
+  }
 }
 
 /* =========================================================
@@ -137,7 +146,7 @@ function arcLibre(lo, hi) {
 
 function layoutFond() {
   fw = fabric.clientWidth; fh = fabric.clientHeight;
-  fdpr = Math.min(devicePixelRatio || 1, 1.75);
+  fdpr = Math.min(devicePixelRatio || 1, 1.25); // optimisation : le fond n'a pas besoin de la pleine définition
   fcv.width = Math.round(fw * fdpr); fcv.height = Math.round(fh * fdpr);
   FS = Math.max(fw, fh) / DISQ.size;                       // le dessin couvre toute la feuille
   FO = { x: (fw - DISQ.size * FS) / 2, y: (fh - DISQ.size * FS) / 2 };
@@ -229,7 +238,7 @@ tableau.addEventListener("pointerleave", () => { survolTableau = false; });
 function layoutTableau() {
   const box = tableau.parentElement;
   const ratio = 576.09 / 845.79;
-  const h = Math.min(box.clientHeight * 0.86, box.clientWidth * 0.82 / ratio);
+  const h = Math.min(box.clientHeight * 0.8, box.clientWidth * 0.6 / ratio);
   tableau.style.height = h + "px";
   MOTIF.tuile = Math.round(h * 0.62);
   motifPlan.style.setProperty("--tuile", MOTIF.tuile + "px");
@@ -248,15 +257,16 @@ function updateTableau(dt) {
   const nx = mouse.x > 0 ? clamp(mouse.x / innerWidth - 0.5, -0.5, 0.5) : 0, ny = mouse.y > 0 ? clamp(mouse.y / innerHeight - 0.5, -0.5, 0.5) : 0;
   tilt.x += (nx - tilt.x) * 0.06; tilt.y += (ny - tilt.y) * 0.06;
   gsap.set(tableau, { rotationY: tilt.x * 14, rotationX: -tilt.y * 10 });
-  const sway = Math.sin(fondClock * 1.3) * 1.4 + Math.sin(fondClock * 3.1) * 0.4 - tilt.x * 4;
-  gsap.set(photo, { rotation: sway * motion, x: tilt.x * 18, z: 40 });
+  const sway = Math.sin(fondClock * 1.3) * 0.7 + Math.sin(fondClock * 3.1) * 0.2 - tilt.x * 1.5;
+  gsap.set(photo, { rotation: sway * motion, z: 40 });
 }
 const tilt = { x: 0, y: 0 };
 
 /* =========================================================
    5. LANCEMENT
    ========================================================= */
-let started = false;
+let started = false, fabRect = { left: 0, top: 0, right: 0, bottom: 0 };
+const majRect = () => { fabRect = fabric.getBoundingClientRect(); };
 const motion = reduce ? 0.2 : 1;
 const mouse = { x: -9999, y: -9999 };
 addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
@@ -275,6 +285,7 @@ addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.client
   buildShelf();
   layoutFond();
   layoutTableau();
+  majRect();
   document.body.classList.remove("is-loading");
 
   // les cases s'ouvrent une à une, dans le sens des aiguilles d'une montre, et les pots tombent dedans
@@ -290,28 +301,29 @@ addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.client
     gsap.to(A, { entree: 0, duration: 2.2, delay: 0.3 + i * 0.13, ease: "expo.out" });
   });
   // le tableau arrive : il bascule vers nous, le motif s'ouvre depuis le centre, l'acrobate tombe sur sa caisse
-  gsap.set(photo, { xPercent: -50, yPercent: -50, left: "50%", top: "50%" });
-  photo.style.transform = "";
-  gsap.from(tableau, { rotationX: 75, scale: 0.6, autoAlpha: 0, duration: 1.4, delay: 1.1, ease: "back.out(1.3)" });
-  gsap.fromTo(motifPlan.parentElement, { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)", duration: 1.2, delay: 1.6, ease: "power3.inOut" });
-  gsap.from(photo, { yPercent: -160, autoAlpha: 0, duration: 1.1, delay: 2.2, ease: "bounce.out", immediateRender: true });
+  // le tableau glisse depuis la droite, le motif monte depuis le bas du cadre, l'acrobate apparaît sur sa caisse (sans rebond)
+  gsap.set(photo, { xPercent: -50 });
+  gsap.from(tableau, { x: 160, autoAlpha: 0, duration: 1.5, delay: 0.9, ease: "expo.out" });
+  gsap.fromTo(motifPlan.parentElement, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 1.1, delay: 1.3, ease: "power3.inOut" });
+  gsap.from(photo, { y: 40, autoAlpha: 0, duration: 1.0, delay: 1.9, ease: "power2.out" });
   started = true;
 })();
 
-addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); if (DISQ) layoutFond(); layoutTableau(); }, 200); });
+addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); if (DISQ) layoutFond(); layoutTableau(); majRect(); }, 200); });
 
-/* boucle : pots et anneaux tournent en permanence ; près de la souris, ça s'emballe */
+/* boucle : pots et anneaux tournent en permanence ; près de la souris, ça s'emballe.
+   Optimisation : pots et disques (les deux gros canvas) sont redessinés à 30 i/s max ;
+   le motif et la photo (simples transformations, gérées par la carte graphique) à pleine vitesse. */
+let acc30 = 1;
 gsap.ticker.add((time, dtMs) => {
   if (!started) return;
   const dt = Math.min(dtMs / 1000, 0.05);
-  fondClock += dt;
+  fondClock += dt; acc30 += dt;
   for (const c of cases) {
     c.boost *= 0.97;
     c.phase += c.speed * (1 + c.boost * 4) * dt * motion;
-    drawCase(c);
   }
-  // l'anneau sous la souris accélère, ses voisins un peu
-  const fr = fabric.getBoundingClientRect();
+  const fr = fabRect;
   const mr = Math.hypot((mouse.x - fr.left - FO.x) / FS - DISQ.cx, (mouse.y - fr.top - FO.y) / FS - DISQ.cy);
   const dedans = mouse.x > fr.left && mouse.x < fr.right && mouse.y > fr.top && mouse.y < fr.bottom;
   for (const A of anneaux) {
@@ -321,6 +333,6 @@ gsap.ticker.add((time, dtMs) => {
     A.idle += A.vit * (1 + A.boost * 6) * dt * motion;
     A.rot = A.idle + A.entree;
   }
-  drawFond();
+  if (acc30 >= 1 / 31) { acc30 = 0; drawPots(); drawFond(); }
   updateTableau(dt);
 });

@@ -9,6 +9,6 @@ Projet étudiant LISAA, site non officiel. On construit brique par brique, à pa
 
 ## Fichiers
 - `assets/objets/pot-bechar.webp` : l'objet des cases (constante `OBJET` dans `js/main.js`).
-- **Le tableau du milieu** : le cadre de goat (`assets/cadre/cadre.svg`, recoloré : noir → pétrole #479e98, blanc → rouge #cd2d2d, d'après sa capture ; original dans `source-cadre.svg`), le motif rouge (`motif-rouge.svg`, tuile sans raccord) qui glisse en continu à l'intérieur et accélère au survol, et l'acrobate (`assets/photos/acrobate.webp`) au centre, qui se balance. Le tableau s'incline vers la souris. Entrée : il bascule vers nous, le motif s'ouvre depuis le centre, l'acrobate tombe sur sa caisse.
+- **Le tableau du milieu** : le cadre de goat (`assets/cadre/cadre.svg`, recoloré : noir → pétrole #479e98, blanc → rouge #cd2d2d, d'après sa capture ; original dans `source-cadre.svg`), le motif rouge (`motif-rouge.svg`, tuile sans raccord) qui glisse en continu à l'intérieur et accélère au survol, et l'acrobate (`assets/photos/acrobate.webp`) en grand, caisse posée sur le bord bas du cadre, jambes qui dépassent en haut. Tableau à droite (texte prévu à gauche), incliné vers la souris. Entrée : il glisse depuis la droite, le motif monte depuis le bas, l'acrobate apparaît en fondu. Optimisation : un seul canvas pour tous les pots, pots et disques redessinés à 30 i/s, fond en définition réduite, pas de filtre CSS.
 - `assets/fond/` : le fond de disques découpé en anneaux.
 - Code : `index.html`, `css/style.css`, `js/main.js`, et GSAP dans `vendor/`.

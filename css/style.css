@@ -8,12 +8,15 @@ html { background: var(--nuit); }
 .fabric canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* ---------- le tableau du milieu ---------- */
-.scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; perspective: 1400px; pointer-events: none; }
+.scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding: 5% 8% 0 0; perspective: 1400px; pointer-events: none; }
 .tableau { position: relative; aspect-ratio: 576.09 / 845.79; height: 86%; transform-style: preserve-3d; pointer-events: auto;
-  filter: drop-shadow(0 18px 30px rgba(10, 8, 20, .55)); }
+  will-change: transform; }
+/* ombre fixe (pas de filtre recalculé à chaque image) */
+.tableau::before { content: ""; position: absolute; inset: 2% 3%; border-radius: 3%; box-shadow: 0 22px 40px rgba(10, 8, 20, .6); }
 .tableau-motif { position: absolute; inset: 3% 3.6%; overflow: hidden; border-radius: 2%; }
 .motif-plan { position: absolute; left: 0; top: 0; background: url(../assets/cadre/motif-rouge.svg) 0 0 / var(--tuile, 420px) repeat; will-change: transform; }
-.tableau-photo { position: absolute; left: 50%; top: 50%; height: 74%; transform: translate(-50%, -50%); transform-origin: 50% 100%; will-change: transform; }
+/* la photo : caisse posée sur le bord bas du cadre, jambes qui dépassent en haut */
+.tableau-photo { position: absolute; left: 50%; bottom: 1.2%; height: 108%; transform-origin: 50% 100%; will-change: transform; }
 .tableau-cadre { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* ---------- le cadre d'étagères ---------- */
@@ -28,9 +31,9 @@ html { background: var(--nuit); }
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12%;
   background: linear-gradient(180deg, #00797c 0%, #005d60 100%); box-shadow: 0 -2px 4px rgba(0, 0, 0, .4);
 }
+.pots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .shadow { position: absolute; left: 50%; bottom: 8%; width: 46%; height: 7%; transform: translateX(-50%);
   background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); z-index: 1; }
-.case canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 2; }
 
 body { height: 100vh; overflow: hidden; }
 .is-loading .shelf, .is-loading .fabric { visibility: hidden; }
