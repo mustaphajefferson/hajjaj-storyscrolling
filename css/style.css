@@ -3,6 +3,10 @@
 :root { --jaune: #FFCB05; --nuit: #000026; --petrole: #006669; --case: 70px; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--nuit); }
+/* ---------- le fond de disques ---------- */
+.fabric { position: fixed; inset: var(--case); overflow: hidden; background: #171724; z-index: 1; }
+.fabric canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
 /* ---------- le cadre d'étagères ---------- */
 .shelf { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .case { position: absolute; background: var(--nuit); perspective: 500px; pointer-events: auto; }
@@ -20,4 +24,4 @@ html { background: var(--nuit); }
 .case canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; z-index: 2; }
 
 body { height: 100vh; overflow: hidden; }
-.is-loading .shelf { visibility: hidden; }
+.is-loading .shelf, .is-loading .fabric { visibility: hidden; }

@@ -1,7 +1,7 @@
 /* =========================================================
    Hassan Hajjaj — My Rock Stars
    Le cadre d'étagères : petites cases tout autour de l'écran, un pot en pseudo-3D par case.
-   Le centre est vide pour l'instant (on construit brique par brique).
+   Au centre, le fond de disques de goat : chaque anneau est séparé et tourne dans son sens.
    ========================================================= */
 
 const OBJET = "assets/objets/pot-bechar.webp";   // l'objet des cases (changera selon les parties)
@@ -107,32 +107,173 @@ function drawCase(c) {
 }
 
 /* =========================================================
-   3. LANCEMENT
+   3. LE FOND DE DISQUES
+   Les disques de goat ont leur centre hors cadre (en haut à gauche). Chaque anneau
+   (entre deux bandes crème) est un calque à part : assets/fond/anneau-N.svg.
+   Pour qu'un anneau puisse tourner sans laisser de trou, on garde la plus grande part
+   de l'anneau entièrement dans le dessin, puis on la répète tout autour du centre en
+   miroir (part, part retournée, part, …) : les raccords sont invisibles.
+   ========================================================= */
+const FOND = "assets/fond/";
+const fabric = $("#fabric"), fcv = $("#disques"), fctx = fcv.getContext("2d");
+let DISQ = null, anneaux = [], fw = 0, fh = 0, FS = 1, FO = { x: 0, y: 0 }, fdpr = 1, fondClock = 0;
+
+// plus grand arc [a, b] (radians) où l'anneau [lo, hi] est entièrement dans le dessin
+function arcLibre(lo, hi) {
+  const { cx, cy, size } = DISQ;
+  let best = [0, 0], cur = null;
+  for (let t = 0; t <= 90; t += 0.1) {
+    const a = t * Math.PI / 180;
+    let ok = true;
+    for (let j = 0; j <= 8 && ok; j++) {
+      const r = lo + (hi - lo) * j / 8, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+      if (x < 0 || x > size || y < 0 || y > size) ok = false;
+    }
+    if (ok) { if (!cur) cur = [a, a]; cur[1] = a; if (cur[1] - cur[0] > best[1] - best[0]) best = [...cur]; } else cur = null;
+  }
+  return best;
+}
+
+function layoutFond() {
+  fw = fabric.clientWidth; fh = fabric.clientHeight;
+  fdpr = Math.min(devicePixelRatio || 1, 1.75);
+  fcv.width = Math.round(fw * fdpr); fcv.height = Math.round(fh * fdpr);
+  FS = Math.max(fw, fh) / DISQ.size;                       // le dessin couvre toute la feuille
+  FO = { x: (fw - DISQ.size * FS) / 2, y: (fh - DISQ.size * FS) / 2 };
+  // angles visibles depuis le centre des disques
+  const pts = [[0, 0], [fw, 0], [0, fh], [fw, fh]].map(([x, y]) => Math.atan2((y - FO.y) / FS - DISQ.cy, (x - FO.x) / FS - DISQ.cx));
+  DISQ.vue = [Math.min(...pts), Math.max(...pts)];
+  const q = FS * fdpr;
+  for (const A of anneaux) {
+    const { cx, cy, size } = DISQ;
+    let [a, b] = A.libre;
+    const fixe = b - a < 0.06;
+    let x0 = 0, y0 = 0, x1 = size, y1 = size;
+    if (!fixe) {
+      // part de 180/n degrés, centrée dans l'arc libre
+      const n = Math.ceil(Math.PI / (b - a)), D = Math.PI / n, m = (a + b) / 2;
+      a = m - D / 2; b = m + D / 2;
+      Object.assign(A, { n, D, a });
+      const ov = 0.002; // léger recouvrement aux raccords
+      const xs = [], ys = [];
+      for (let k = 0; k <= 12; k++) for (const r of [A.lo, A.hi]) {
+        const t = a - ov + (D + 2 * ov) * k / 12; xs.push(cx + r * Math.cos(t)); ys.push(cy + r * Math.sin(t));
+      }
+      x0 = Math.max(0, Math.floor(Math.min(...xs))); y0 = Math.max(0, Math.floor(Math.min(...ys)));
+      x1 = Math.min(size, Math.ceil(Math.max(...xs))); y1 = Math.min(size, Math.ceil(Math.max(...ys)));
+      A.ov = ov;
+    }
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round((x1 - x0) * q)); c.height = Math.max(1, Math.round((y1 - y0) * q));
+    const x = c.getContext("2d");
+    x.setTransform(q, 0, 0, q, -x0 * q, -y0 * q);
+    x.drawImage(A.img, 0, 0, size, size);
+    if (!fixe) { // on ne garde que la part
+      x.globalCompositeOperation = "destination-in";
+      x.beginPath();
+      x.arc(cx, cy, A.hi + 1, a - A.ov, a + A.D + A.ov);
+      x.arc(cx, cy, Math.max(0, A.lo - 1), a + A.D + A.ov, a - A.ov, true);
+      x.closePath(); x.fill();
+    }
+    Object.assign(A, { part: c, box: [x0, y0, x1 - x0, y1 - y0], fixe });
+  }
+}
+
+function drawFond() {
+  const { cx, cy } = DISQ;
+  fctx.setTransform(1, 0, 0, 1, 0, 0);
+  fctx.clearRect(0, 0, fcv.width, fcv.height);
+  const base = new DOMMatrix().scale(fdpr).translate(FO.x, FO.y).scale(FS);
+  const [v0, v1] = DISQ.vue;
+  for (const A of anneaux) {
+    if (A.alpha <= 0) continue;
+    fctx.globalAlpha = Math.min(1, A.alpha);
+    const [bx, by, bw, bh] = A.box;
+    if (A.fixe) {
+      fctx.setTransform(base.translate(cx, cy).rotate(A.rot * 0).translate(-cx, -cy));
+      fctx.drawImage(A.part, bx, by, bw, bh);
+      continue;
+    }
+    const rot = A.rot * Math.PI / 180;
+    for (let m = 0; m < A.n; m++) {
+      for (const miroir of [0, 1]) {
+        // angle couvert par cette copie
+        let s = A.a + rot + (2 * m + miroir) * A.D;
+        s = v0 + ((((s - v0 + A.D) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - A.D;
+        if (s > v1 + 0.01 || s + A.D < v0 - 0.01) continue;
+        let M = base.translate(cx, cy).rotate((rot + 2 * m * A.D) * 180 / Math.PI);
+        if (miroir) { // symétrie par rapport au bord de la part
+          const be = 2 * (A.a + A.D);
+          M = M.multiply(new DOMMatrix([Math.cos(be), Math.sin(be), Math.sin(be), -Math.cos(be), 0, 0]));
+        }
+        fctx.setTransform(M.translate(-cx, -cy));
+        fctx.drawImage(A.part, bx, by, bw, bh);
+      }
+    }
+  }
+  fctx.globalAlpha = 1;
+}
+
+/* =========================================================
+   4. LANCEMENT
    ========================================================= */
 let started = false;
 const motion = reduce ? 0.2 : 1;
+const mouse = { x: -9999, y: -9999 };
+addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
 
 (async function init() {
-  const img = await loadImg(OBJET);
+  const [img, meta] = await Promise.all([loadImg(OBJET), fetch(FOND + "disques.json").then((r) => r.json())]);
+  DISQ = meta;
+  const imgs = await Promise.all(meta.anneaux.map((_, k) => loadImg(FOND + "anneau-" + k + ".svg")));
+  anneaux = meta.anneaux.map(([lo, hi], k) => ({
+    k, lo, hi, img: imgs[k], libre: arcLibre(lo, hi),
+    // idle : sens alternés, vitesses toutes différentes (°/s)
+    vit: (k % 2 ? -1 : 1) * [1.1, 2.3, 1.5, 0.9, 1.9, 1.2, 2.6, 1.4, 0.8][k % 9],
+    rot: 0, idle: 0, entree: 0, alpha: 0, boost: 0,
+  }));
   frames = cylinderFrames(img);
   buildShelf();
+  layoutFond();
   document.body.classList.remove("is-loading");
+
   // les cases s'ouvrent une à une, dans le sens des aiguilles d'une montre, et les pots tombent dedans
   cases.forEach((c) => { c.scaleIn = 0; c.drop = 1.2; });
   gsap.from(cases.map((c) => c.box), { rotationX: -95, duration: 0.7, ease: "back.out(1.4)", stagger: 0.012 });
   cases.forEach((c, i) => gsap.to(c, { drop: 0, scaleIn: 1, duration: 0.8, ease: "bounce.out", delay: 0.35 + i * 0.012 }));
+
+  // entrée des disques : les anneaux arrivent un par un depuis le centre, chacun en tournant
+  // dans son sens (comme une combinaison de coffre-fort), puis se calent et continuent en idle
+  anneaux.forEach((A, i) => {
+    A.entree = (A.vit > 0 ? -1 : 1) * (70 + i * 12);
+    gsap.to(A, { alpha: 1, duration: 0.35, delay: 0.3 + i * 0.13, ease: "power1.in" });
+    gsap.to(A, { entree: 0, duration: 2.2, delay: 0.3 + i * 0.13, ease: "expo.out" });
+  });
   started = true;
 })();
 
-addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(buildShelf, 200); });
+addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { buildShelf(); if (DISQ) layoutFond(); }, 200); });
 
-/* boucle : les pots tournent en permanence ; au survol, ils s'emballent */
+/* boucle : pots et anneaux tournent en permanence ; près de la souris, ça s'emballe */
 gsap.ticker.add((time, dtMs) => {
   if (!started) return;
   const dt = Math.min(dtMs / 1000, 0.05);
+  fondClock += dt;
   for (const c of cases) {
     c.boost *= 0.97;
     c.phase += c.speed * (1 + c.boost * 4) * dt * motion;
     drawCase(c);
   }
+  // l'anneau sous la souris accélère, ses voisins un peu
+  const fr = fabric.getBoundingClientRect();
+  const mr = Math.hypot((mouse.x - fr.left - FO.x) / FS - DISQ.cx, (mouse.y - fr.top - FO.y) / FS - DISQ.cy);
+  const dedans = mouse.x > fr.left && mouse.x < fr.right && mouse.y > fr.top && mouse.y < fr.bottom;
+  for (const A of anneaux) {
+    const mid = (A.lo + A.hi) / 2, w = (A.hi - A.lo);
+    const near = dedans ? Math.max(0, 1 - Math.abs(mr - mid) / (w * 1.2)) : 0;
+    A.boost += (near - A.boost) * 0.06;
+    A.idle += A.vit * (1 + A.boost * 6) * dt * motion;
+    A.rot = A.idle + A.entree;
+  }
+  drawFond();
 });
