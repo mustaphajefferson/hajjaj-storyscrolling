@@ -146,7 +146,7 @@ export function creerVinyle(scene, loader) {
   it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.75, 0); g.add(it.cible);
   it.cibles = [prise, disque, socle, ...pochettes];
   it.lampe = ajouterLampe(g, new THREE.Vector3(0, CY + 2.4, 1.6), new THREE.Vector3(0, 1.7, 0), 0.75);
-  texteMur(g, { date: "Face A", titre: "Sound system", technique: ["Choisissez un disque,", "posez le bras, scratchez", "Boucles provisoires, en attendant Acid Arab"], paragraphes: ["Texte provisoire. À Londres, Hajjaj grandit entre les sound systems, le reggae, le hip-hop naissant. Chez lui, une séance photo commence toujours par un morceau."] }, LARGR + 0.1, 1.75)
+  texteMur(g, { date: "Face A", titre: "Sound system", technique: ["Choisissez un disque,", "posez le bras, scratchez", "Boucles provisoires, en attendant Acid Arab"], paragraphes: ["Hip-hop, funk, soul, reggae : la bande-son de son adolescence à Londres.", "Chez lui, une séance photo commence toujours par un disque : « C'est presque comme si je dansais avec l'appareil photo et avec le modèle. »"] }, LARGR + 0.1, 1.75)
     .forEach((m) => (it.textes ||= []).push(m));
 
   // état

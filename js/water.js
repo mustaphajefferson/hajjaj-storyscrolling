@@ -59,7 +59,7 @@ const shader = {
       vec3 refl = texture2DProj(tDiffuse, uv).rgb;
       // eau sombre, reflets un peu atténués, petites crêtes de lumière
       float crete = smoothstep(0.8, 0.98, b) * 0.012;
-      vec3 c = mix(color, refl * 0.72, 0.86) + crete;
+      vec3 c = mix(color, refl * 0.95, 0.9) + crete;
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

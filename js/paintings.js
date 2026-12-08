@@ -119,6 +119,8 @@ export function creerOeuvres(scene, loader, renderer) {
 
       const tex = loader.load(`assets/oeuvres/${o.img}.jpg`, (t) => {
         const r = t.image.width / t.image.height;
+        // annotations : un point sur un détail de la photo + une explication (u, v depuis le haut à gauche)
+        it.notes = (o.notes || []).map(([u, v, t]) => ({ p: new THREE.Vector3((u - 0.5) * r * HAUT, CENTRE_Y + (0.5 - v) * HAUT, 0.095), u, t }));
         tirage.scale.x = r;
         ombre.scale.set(r * HAUT * 1.22, HAUT * 1.2, 1);
         it.textes = texteMur(g, { date: o.date, titre: o.titre, technique: ["Hassan Hajjaj", "Tirage Lambda métallique,", "cadre d'objets", "Visuel provisoire"], paragraphes: o.texte || TEXTE_OEUVRE }, r * HAUT, CENTRE_Y);

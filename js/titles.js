@@ -40,7 +40,7 @@ const vert = /* glsl */`
     #include <fog_vertex>
   }`;
 const frag = /* glsl */`
-  uniform sampler2D map; uniform float uApp, uDisp, uTemps, uSombre, uGraine;
+  uniform sampler2D map; uniform float uApp, uDisp, uTemps, uSombre, uGraine, uGras; uniform vec2 uSouris;
   varying vec2 vUv;
   #include <fog_pars_fragment>
   float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -49,6 +49,13 @@ const frag = /* glsl */`
   float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * n(p); p *= 2.07; a *= 0.5; } return v; }
   void main() {
     float a = texture2D(map, vUv).a;
+    // survol : les lettres s'épaississent (on « grossit » le tracé autour de la souris), comme un passage en gras
+    float gr = uGras * (1.0 - smoothstep(0.08, 0.42, length((vUv - uSouris) * vec2(1.9, 1.0))));
+    if (gr > 0.01) {
+      float r = gr * 0.0065;
+      for (int k = 0; k < 8; k++) { float ang = float(k) * 0.785; a = max(a, texture2D(map, vUv + vec2(cos(ang), sin(ang) * 1.9) * r).a); }
+      a = max(a, texture2D(map, vUv + vec2(r * 0.5, 0.0)).a);
+    }
     if (a < 0.02) discard;
     // apparition : des fragments se « développent » depuis le noir
     float nA = fbm(vUv * vec2(7.0, 4.2) + uGraine);
@@ -93,7 +100,7 @@ export async function creerTitres(scene) {
         vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
           map: { value: tex }, uApp: { value: 0 }, uDisp: { value: 0 }, uTemps: { value: 0 },
-          uSombre: { value: k === 0 ? 1.0 : 0.5 - k * 0.04 }, uGraine: { value: i * 13.7 },
+          uSombre: { value: k === 0 ? 1.0 : 0.5 - k * 0.04 }, uGraine: { value: i * 13.7 }, uGras: { value: 0 }, uSouris: { value: new THREE.Vector2(0.5, 0.5) },
         }]),
       });
       if (TITRES_INVERSES && k === 0) {
@@ -105,19 +112,26 @@ export async function creerTitres(scene) {
       m.position.z = -k * PAS; m.renderOrder = 10 - k;
       g.add(m); mats.push(mat);
     }
-    titres.push({ z: T.z, g, mats, intro: !!T.intro });
+    g.children[TRANCHES - 1].userData.titre = true;
+    titres.push({ z: T.z, g, mats, intro: !!T.intro, app: 0, disp: 0, gras: 0, face: g.children[TRANCHES - 1] });
   });
 
-  function maj(camZ, t) {
+  // apparition ET disparition lentes : la cible dépend de la distance, mais on ne la suit qu'à vitesse
+  // limitée (même en scrollant vite, ça prend quelques secondes)
+  const suivre = (v, c, dt, vit) => v + THREE.MathUtils.clamp(c - v, -vit * dt, vit * dt);
+  function maj(camZ, t, dt = 0.016, survol = null) {
     for (const T of titres) {
       const d = camZ - T.z;                                         // distance restante (négative = traversé)
       const app = T.intro
         ? THREE.MathUtils.smoothstep(Z_DEPART - camZ, 0.4, 7.5)    // titre de l'expo : se développe lentement sur les premiers mètres
-        : THREE.MathUtils.smoothstep(21 - d, 0, 6.5);              // invisible au loin, apparaît vers 21 → 14,5 m
-      const disp = THREE.MathUtils.smoothstep(8 - d, 0, 5.5);        // brûle avant qu'on y arrive (8 m → 2,5 m)
-      T.g.visible = app > 0.001 && disp < 0.999;
-      for (const m of T.mats) { m.uniforms.uApp.value = app; m.uniforms.uDisp.value = disp; m.uniforms.uTemps.value = t; }
+        : THREE.MathUtils.smoothstep(25 - d, 0, 8);                // invisible au loin, apparaît vers 25 → 17 m
+      const disp = THREE.MathUtils.smoothstep(12 - d, 0, 10);        // brûle doucement, de 12 m à 2 m
+      T.app = suivre(T.app, app, dt, 0.32); T.disp = suivre(T.disp, disp, dt, 0.3);
+      T.gras = suivre(T.gras, survol && survol.object === T.face ? 1 : 0, dt, 2.5);
+      if (survol && survol.object === T.face) T.mats[TRANCHES - 1 - 0] && T.mats.forEach((m) => m.uniforms.uSouris.value.lerp(survol.uv, 0.25));
+      T.g.visible = T.app > 0.001 && T.disp < 0.999;
+      for (const m of T.mats) { m.uniforms.uApp.value = T.app; m.uniforms.uDisp.value = T.disp; m.uniforms.uTemps.value = t; m.uniforms.uGras.value = T.gras; }
     }
   }
-  return { maj };
+  return { maj, faces: titres.map((T) => T.face) };
 }

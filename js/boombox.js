@@ -48,8 +48,14 @@ function faceCassette(i) {
 
 export function creerBoombox(scene, ouvrirMusique) {
   const S = CASSETTES;
-  const { g, it } = station(scene, S, { type: "boombox", titre: "Ma musique", sous: "Les cassettes de Hajjaj", hauteurVue: 2.2, interactif: false, cible: [0, 1.1, 0.5], force: 0.6 });
-  it.lien = () => ouvrirMusique();
+  const { g, it } = station(scene, S, { type: "boombox", titre: "Ma musique", sous: "Les cassettes de Hajjaj", hauteurVue: 2.2, cible: [0, 1.1, 0.5], force: 0.6 });
+  it.sous = "Cliquez pour approcher, puis sur le poste pour choisir la musique";
+  // 1er clic : on s'approche et le texte s'écrit ; 2e clic sur le poste ou les cassettes : « Ma musique »
+  it.saisir = (hit) => { if (hit.object.userData.part !== "caisse") ouvrirMusique(); return false; };
+  it.texte({ date: "Londres · années 80", titre: "Le ghetto-blaster", technique: ["Cassettes, poste à piles,", "caisse de soda"], paragraphes: [
+    "Le poste qu'on porte sur l'épaule : la musique de la rue, du hip-hop au reggae. Les compilations s'échangeaient sur cassette.",
+    "Hajjaj photographie toujours en musique : « Je mets un morceau et je photographie en rythme. »",
+    "Cliquez sur le poste pour ouvrir ses cassettes et choisir la musique de la visite." ] }, 1.0, 1.2);
   const rouge = new THREE.MeshStandardMaterial({ color: 0xc8202a, roughness: 0.55 });
   // caisse rouge debout (ajourée)
   const caisse = new THREE.Group(); caisse.position.set(0, 0, 0.45); g.add(caisse);

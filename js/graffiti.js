@@ -71,7 +71,7 @@ export function creerGraffiti(scene) {
   consigne.position.set(-LW / 2 + 0.85, 0.25 + LH + 0.2, 0.025); g.add(consigne);
   const effacer = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.21), new THREE.MeshStandardMaterial({ map: plaque("✕ EFFACER MES TAGS", 1.1, "#f4f2ee", "#111111"), roughness: 0.6 })), "effacer");
   effacer.position.set(LW / 2 - 0.6, 0.25 + LH + 0.2, 0.025); g.add(effacer);
-  it.texte({ date: "La rue", titre: "Le mur", technique: ["Bombes de peinture", "Cliquez une bombe, peignez"], paragraphes: ["Texte provisoire. Londres dans les années 80 : hip-hop, sound systems, graffitis. Hajjaj vient de là. À votre tour de laisser une trace."] }, LW, 1.7);
+  it.texte({ date: "La rue", titre: "Le mur", technique: ["Bombes de peinture", "Cliquez une bombe, peignez"], paragraphes: ["Londres, années 80 : hip-hop, funk, soul, reggae. En 1984, Hajjaj ouvre sur Carnaby Street sa boutique R.A.P., pour « Real Artistic People », qui devient le repaire de ses amis artistes.", "À votre tour de laisser une trace sur le mur."] }, LW, 1.7);
 
   let couleur = COULEURS[0], peint = false, dernier = null, sifflement = null;
   bombes[0].e = 1;

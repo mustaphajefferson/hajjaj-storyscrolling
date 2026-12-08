@@ -38,7 +38,7 @@ const amorti = (k, dt) => 1 - Math.exp(-k * dt);
 const racine = document.createElement("section"); racine.className = "kas"; racine.setAttribute("aria-hidden", "true");
 racine.innerHTML = `<canvas class="kas-gl" aria-label="Cassettes en 3D : faites défiler, survolez, cliquez pour choisir"></canvas><canvas class="kas-hud" aria-hidden="true"></canvas>
   <div class="kas-titre"><h2>Ma musique</h2><p>Gnawa de Marrakech, dub et reggae des sound systems de Londres, hip-hop, raï, chaâbi, rock… Hajjaj photographie toujours en musique.</p><blockquote>« Je mets un morceau et je photographie en rythme. C'est presque comme si je dansais avec l'appareil photo et avec le modèle. »<cite>Hassan Hajjaj, entretien avec Taous Dahmani, 2026</cite></blockquote></div>
-  <button class="kas-retour" type="button"><span class="kas-fleche">←</span> Revenir dans la ruelle <kbd>Échap</kbd></button>
+  <button class="kas-retour" type="button"><span>Revenir dans la ruelle</span><kbd>Échap</kbd><b>×</b></button>
   <button class="kas-play" type="button" aria-label="Écouter / arrêter"><span class="kas-bobines"><i></i><i></i></span><b></b></button>`;
 document.body.appendChild(racine);
 let actif = false;
@@ -272,7 +272,7 @@ let toucheY = null;
 racine.addEventListener("touchstart", (e) => { toucheY = e.touches[0].clientY; }, { passive: true });
 racine.addEventListener("touchmove", (e) => { if (toucheY === null) return; const y = e.touches[0].clientY; bouge(); cibleS += (toucheY - y) * 0.004; toucheY = y; }, { passive: true });
 addEventListener("touchend", () => (toucheY = null));
-addEventListener("keydown", (e) => { if (!actif) return; bouge(); if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); cibleS += 0.5; } if (e.key === "ArrowUp") cibleS -= 0.5; if (e.key === "Escape") { if (choisie) choisir(null); else fermer(); } });
+addEventListener("keydown", (e) => { if (!actif) return; bouge(); if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); cibleS += 0.5; } if (e.key === "ArrowUp") cibleS -= 0.5; if (e.key === "Escape") fermer(); });
 racine.addEventListener("pointermove", (e) => { souris.x = e.clientX; souris.y = e.clientY; souris.nx = e.clientX / innerWidth * 2 - 1; souris.ny = -(e.clientY / innerHeight) * 2 + 1; souris.dedans = true; });
 racine.addEventListener("pointerleave", () => (souris.dedans = false));
 
@@ -418,8 +418,7 @@ function ouvrir(x = innerWidth / 2, y = innerHeight / 2) {
 }
 function fermer() {
   if (!actif || racine.classList.contains("sort")) return;
-  if (lecture) arreter();
-  choisir(null);
+  // la musique choisie continue : elle accompagne la visite
   racine.classList.add("sort");
   setTimeout(() => { actif = false; racine.classList.remove("ouvert", "sort"); racine.setAttribute("aria-hidden", "true"); auFermer?.(); }, 900);
 }

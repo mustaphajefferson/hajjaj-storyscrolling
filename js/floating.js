@@ -35,5 +35,5 @@ export function creerFlottants(scene, loader, nombre = 26) {
   }
   maj(0);
   scene.add(im);
-  return { maj };
+  return { maj, objet: im };
 }

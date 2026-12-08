@@ -1,0 +1,35 @@
+@font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Alfa Slab One"; src: url("../assets/fonts/alfa-slab-one-latin.woff2") format("woff2"); font-display: swap; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: radial-gradient(ellipse at 50% 30%, #1d1a22 0%, #0c0b10 70%); color: #efe7d6; font-family: "Manrope", system-ui, sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.o-haut { position: fixed; left: 0; right: 0; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; padding: 30px 40px; }
+.o-haut h1 { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: clamp(26px, 3vw, 46px); text-transform: uppercase; line-height: 1; }
+.o-haut small { display: block; font-family: "Manrope", sans-serif; font-size: 13px; font-weight: 500; text-transform: none; opacity: .65; margin-top: 10px; letter-spacing: .02em; }
+.o-retour { display: flex; align-items: center; gap: 12px; color: rgba(239,231,214,.8); text-decoration: none; font-size: 14px; }
+.o-retour b { width: 44px; height: 44px; border: 1px solid rgba(239,231,214,.4); border-radius: 50%; display: grid; place-items: center; font-weight: 300; font-size: 22px; color: #efe7d6; transition: background .3s; }
+.o-retour:hover b { background: rgba(239,231,214,.12); }
+.o-scene { position: fixed; inset: 0; }
+/* le fil : une corde qui court sur toute la piste, avec un léger creux entre chaque pince */
+.o-piste { position: absolute; left: 0; top: 26vh; display: flex; gap: 70px; padding: 0 12vw; will-change: transform; }
+.o-piste::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='30'%3E%3Cpath d='M0 2 Q150 26 300 2' fill='none' stroke='%23d8cdb8' stroke-width='2'/%3E%3C/svg%3E") repeat-x; background-size: 300px 30px; opacity: .75; }
+.o-tirage { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; transform: rotate(var(--a, 0deg)); padding-top: 4px; }
+.o-pince { width: 14px; height: 36px; background: linear-gradient(90deg, #b98a55, #d9b27c 50%, #a8794a); border-radius: 3px; position: relative; z-index: 2; margin-bottom: -18px; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.o-papier { display: block; background: #f6f2ea; padding: 10px 10px 12px; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4); transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.o-papier img { display: block; height: min(52vh, 480px); width: auto; }
+.o-tirage:hover .o-papier { transform: translateY(6px) scale(1.02); }
+.o-legende { margin-top: 18px; font-size: 13px; color: rgba(239,231,214,.7); text-align: center; }
+.o-legende b { display: block; font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 17px; color: #efe7d6; text-transform: uppercase; margin-bottom: 4px; }
+.o-aide { position: fixed; right: 40px; bottom: 34px; font-size: 13px; color: rgba(239,231,214,.6); transition: opacity .6s; }
+.o-zoom { position: fixed; inset: 0; z-index: 5; background: rgba(8,7,12,.94); display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; cursor: zoom-out; padding: 40px; }
+.o-zoom.ouvert { opacity: 1; visibility: visible; transition: opacity .5s; }
+.o-zoom figure { display: flex; gap: 48px; align-items: center; max-width: 1200px; }
+.o-zoom img { height: min(84vh, 900px); width: auto; max-width: 56vw; object-fit: contain; box-shadow: 0 20px 60px rgba(0,0,0,.6); transform: scale(.96); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.o-zoom.ouvert img { transform: none; }
+.o-zoom figcaption { max-width: 380px; font-size: 15px; line-height: 1.6; color: rgba(239,231,214,.82); }
+.o-zoom figcaption small { display: block; font-size: 13px; opacity: .7; margin-bottom: 10px; }
+.o-zoom figcaption b { display: block; font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 34px; line-height: 1.05; text-transform: uppercase; color: #efe7d6; margin-bottom: 18px; }
+.o-zoom figcaption p + p { margin-top: 12px; }
+.o-fermer { display: block; margin-top: 24px; font-size: 12px; opacity: .6; }
+@media (max-width: 760px) { .o-haut { padding: 20px; } .o-retour span { display: none; } .o-piste { gap: 40px; } .o-papier img { height: 46vh; } .o-zoom figure { flex-direction: column; gap: 18px; } .o-zoom img { max-width: 90vw; height: auto; max-height: 56vh; } }

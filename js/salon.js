@@ -76,7 +76,7 @@ export function creerSalon(scene) {
   it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.3, 0.5); g.add(it.cible);
   it.cibles = cibles;
   it.lampe = ajouterLampe(g, new THREE.Vector3(0, 3.0, 2.4), new THREE.Vector3(0, 0.3, 0.7), 0.35);
-  texteMur(g, { date: "Andy Wahloo", titre: "Le salon", technique: ["Pneus, caisses, natte, wax", "Cliquez : poufs, théière, néon"], paragraphes: ["Texte provisoire. Pour son café-bar Andy Wahloo, Hajjaj meuble avec ce qu'on jette : pneus devenus poufs, caisses de soda en tables, plaques de rue en plateaux. « Andy Wahloo » : « je n'ai rien », en darija."] }, 2.6, 2.0)
+  texteMur(g, { date: "Andy Wahloo", titre: "Le salon", technique: ["Pneus, caisses, natte, wax", "Cliquez : poufs, théière, néon"], paragraphes: ["Andy Wahloo, c'est le nom de sa marque et du bar qu'il a décoré à Paris. « Wahloo » : « je n'ai rien », en darija, et un clin d'œil à Andy Warhol.", "Il meuble avec ce qu'on jette : pneus devenus poufs, caisses de soda en tables, plaques de rue en plateaux. Comme dans le Riad Yima, sa maison-galerie-café de Marrakech."] }, 2.6, 2.0)
     .forEach((m) => { m.position.y += 0.2; (it.textes ||= []).push(m); });
 
   let verse = 0, coupure = 0, gresil = 0;

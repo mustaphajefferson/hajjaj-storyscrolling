@@ -25,7 +25,8 @@ import { creerCartes, creerValise, creerSono } from "./larache.js";
 import { creerKesh } from "./kesh.js";
 import { creerCiel } from "./ciel.js";
 import { creerBloom } from "./bloom.js";
-import { couperSon, estMuet } from "./musique.js";
+import { monterAccueil } from "./home.js";
+import { couperSon, estMuet, audio } from "./musique.js";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -33,7 +34,7 @@ const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobile = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
 /* ---------- état central ---------- */
-const ETAT = { LOADING: "LOADING", INTRO: "INTRO", WALKING: "WALKING", VIEWING: "VIEWING_PAINTING", CIEL: "SKY", MUSIQUE: "MUSIC", FINAL: "FINAL_SCENE" };
+const ETAT = { ACCUEIL: "HOME", LOADING: "LOADING", INTRO: "INTRO", WALKING: "WALKING", VIEWING: "VIEWING_PAINTING", CIEL: "SKY", MUSIQUE: "MUSIC", FINAL: "FINAL_SCENE" };
 let etat = ETAT.LOADING;
 const setEtat = (e) => { etat = e; document.body.dataset.etat = e; };
 
@@ -66,7 +67,11 @@ let finChargement;
 const charge = new Promise((r) => (finChargement = r));
 const manager = new THREE.LoadingManager(() => finChargement());
 const pct = $("#pct");
-manager.onProgress = (_u, n, total) => { pct.textContent = Math.round((n / total) * 100); };
+// l'accueil (mur de rangées d'objets) s'affiche tout de suite, pendant le chargement de la ruelle ;
+// #ruelle dans l'adresse = on entre directement (retour depuis la page des œuvres)
+const accueil = location.hash === "#ruelle" || location.hash === "#musique" ? null : monterAccueil({ onMusique: (x, y) => ouvrirMusique(x, y) });
+if (accueil) document.body.classList.add("accueil-actif", "verrou");
+manager.onProgress = (_u, n, total) => { pct.textContent = Math.round((n / total) * 100); accueil?.progression(n / total); };
 const loader = new THREE.TextureLoader(manager);
 
 const couloir = creerCouloir(scene, renderer);
@@ -79,7 +84,7 @@ let stations = [], cibles = [], flottants = { maj() {} };
 function creerStations() {
   stations = [...creerOeuvres(scene, loader, renderer),
     creerCartes(scene), creerValise(scene),
-    creerVinyle(scene, loader), creerSono(scene), creerGraffiti(scene), creerBoombox(scene, () => ouvrirMusique()),
+    creerVinyle(scene, loader), creerSono(scene), creerGraffiti(scene), creerBoombox(scene, () => musiqueDepuisFocus()),
     creerEtagere(scene, loader), creerCaisses(scene), creerSalon(scene),
     creerFil(scene), creerStudio(scene, loader),
     ...creerKesh(scene)];
@@ -88,8 +93,9 @@ function creerStations() {
 }
 // la poussière n'est pas reflétée dans l'eau (de près, ses reflets faisaient de grosses taches)
 { const rendreReflet = eau.onBeforeRender;
-  eau.onBeforeRender = function (...a) { particules.points.visible = ciel.champ.visible = ciel.dome.visible = false; rendreReflet.apply(this, a); particules.points.visible = ciel.champ.visible = ciel.dome.visible = true; }; }
-let titres = { maj() {} };
+  eau.onBeforeRender = function (...a) { const f = flottants.objet || {}; particules.points.visible = ciel.champ.visible = ciel.dome.visible = f.visible = false; rendreReflet.apply(this, a); particules.points.visible = ciel.champ.visible = ciel.dome.visible = f.visible = true; }; }
+let titres = { maj() {}, faces: [] };
+let survolTitre = null;
 
 /* ---------- interface ---------- */
 const aide = $("#aide");
@@ -180,7 +186,7 @@ canvas.addEventListener("pointerup", (e) => {
     const st = hit && hit.object.userData.station;
     if (st?.lien) st.lien();
     else if (st) ouvrir(st);
-    else if (couloir.versLeCiel(ray.ray.origin, ray.ray.direction)) ouvrirCiel();           // clic vers le ciel : on lève la tête
+    else if (!survolTitre && couloir.versLeCiel(ray.ray.origin, ray.ray.direction)) ouvrirCiel();           // clic vers le ciel : on lève la tête
   } else if (etat === ETAT.CIEL) {
     if (cam.etat.ciel > 0.9) fermerCiel();
   } else if (etat === ETAT.VIEWING) {
@@ -203,13 +209,13 @@ function ouvrirCiel() {
   setEtat(ETAT.CIEL); scrollGarde = scrollY;
   document.body.classList.add("verrou", "focus", "ciel");
   ciel.ouvrir();
-  gsap.to(cam.etat, { ciel: 1, duration: reduit ? 0.01 : 2.2, ease: "power3.inOut", overwrite: true });
+  gsap.to(cam.etat, { ciel: 1, duration: reduit ? 0.01 : 2.8, ease: "sine.inOut", overwrite: true });
   gsap.to(ciel, { k: 1, duration: reduit ? 0.01 : 2.6, ease: "power2.inOut" });
 }
 function fermerCiel() {
   ciel.fermer();
   gsap.to(ciel, { k: 0, duration: reduit ? 0.01 : 0.8 });
-  gsap.to(cam.etat, { ciel: 0, duration: reduit ? 0.01 : 1.8, ease: "power3.inOut", overwrite: true, onComplete: () => {
+  gsap.to(cam.etat, { ciel: 0, duration: reduit ? 0.01 : 2.4, ease: "sine.inOut", overwrite: true, onComplete: () => {
     document.body.classList.remove("verrou", "focus", "ciel", "survol");
     scrollTo({ top: scrollGarde, behavior: "instant" });
     setEtat(ETAT.WALKING);
@@ -217,26 +223,26 @@ function fermerCiel() {
 }
 $("#fermer").addEventListener("click", () => fermer());
 
-const fiche = $("#fiche");
+const fiche = $("#fiche"), eclat = document.querySelector(".eclat");
 let scrollGarde = 0;
-// les photos dans l'ordre du parcours (pour « précédente / suivante » quand on en regarde une)
-const photos = () => stations.filter((s) => s.type === "oeuvre").sort((a, b) => b.z - a.z || a.cote - b.cote);
-function voisine(sens) {
-  if (etat !== ETAT.VIEWING || !cam.etat.focus) return;
-  const L = photos(), i = L.indexOf(cam.etat.focus), o = L[i + sens];
-  if (!o || i < 0) return;
-  cam.etat.zoomCible = 0; cam.etat.focus.k = 0; o.k = 1; cam.etat.focus = o;
-  scrollGarde = progressionPourZ(o.z + 4) * maxScroll();     // en reculant, on se retrouve devant elle
-  majVoisines();
+/* ---------- annotations : quand on regarde une photo de près, des points sur ses détails ---------- */
+const calqueNotes = document.createElement("div"); calqueNotes.className = "notes"; calqueNotes.setAttribute("aria-hidden", "true"); document.body.appendChild(calqueNotes);
+let notesDe = null; const pNote = new THREE.Vector3();
+function majNotes() {
+  const f = etat === ETAT.VIEWING ? cam.etat.focus : null;
+  const montre = f?.notes?.length && cam.etat.k > 0.97 && cam.etat.zoom < 0.05;
+  if (f !== notesDe) {
+    notesDe = f; calqueNotes.innerHTML = "";
+    (f?.notes || []).forEach((n, i) => { const d = document.createElement("div"); d.className = "note " + (n.u < 0.5 ? "g" : "d"); d.style.setProperty("--i", i); d.innerHTML = `<i></i><span>${n.t}</span>`; calqueNotes.appendChild(d); n.el = d; });
+  }
+  calqueNotes.classList.toggle("visible", !!montre);
+  if (!montre) return;
+  for (const n of f.notes) {
+    pNote.copy(n.p); f.groupe.localToWorld(pNote); pNote.project(camera);
+    n.el.style.transform = `translate(${((pNote.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-pNote.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px)`;
+  }
 }
-function majVoisines() {
-  const L = photos(), i = L.indexOf(cam.etat.focus);
-  document.body.classList.toggle("focus-photo", i >= 0);
-  $("#prec").disabled = i <= 0; $("#suiv").disabled = i < 0 || i >= L.length - 1;
-}
-$("#prec").addEventListener("click", () => voisine(-1));
-$("#suiv").addEventListener("click", () => voisine(1));
-addEventListener("keydown", (e) => { if (etat !== ETAT.VIEWING || cam.etat.focus?.type !== "oeuvre") return; if (e.key === "ArrowRight") voisine(1); if (e.key === "ArrowLeft") voisine(-1); });
+function majVoisines() { document.body.classList.toggle("focus-photo", cam.etat.focus?.type === "oeuvre"); }
 function ouvrir(o) {
   setEtat(ETAT.VIEWING);
   cam.etat.zoomCible = 0; cam.etat.zoom = 0;
@@ -283,6 +289,7 @@ function boucle() {
   if (enPause) { tPrec = performance.now(); requestAnimationFrame(boucle); return; }
   if (etat !== ETAT.VIEWING && etat !== ETAT.CIEL && etat !== ETAT.MUSIQUE) cam.etat.progression = scrollY / maxScroll();
   cam.maj(dt);
+  majNotes();
   const z = cam.etat.z;
 
   // lanterne : un peu devant et au-dessus de nous → zones de lumière qui avancent avec le visiteur
@@ -290,20 +297,22 @@ function boucle() {
 
   majLumieres(z, dt);
   for (const s of stations) s.maj(dt, t, z);
-  titres.maj(z, t);
+  titres.maj(z, t, dt, survolTitre);
   ciel.maj(dt, reduit ? 0 : t);
-  { const c = THREE.MathUtils.smoothstep(cam.etat.ciel, 0.15, 0.85); scene.fog.density = 0.03 + c * c * 0.9; couloir.groupe.visible = c < 0.9; }
+  { const c = THREE.MathUtils.smoothstep(cam.etat.ciel, 0.05, 0.95); scene.fog.density = 0.03 + Math.pow(c, 1.6) * 0.75; couloir.fondu(c); }
   couloir.maj(z, t);
   flottants.maj(reduit ? 0 : t);
   particules.maj(reduit ? 0 : t);
   eau.material.uniforms.uTemps.value = t;
 
   // survol (pas pendant qu'on regarde une œuvre)
+  if (etat !== ETAT.WALKING) survolTitre = null;
   if (etat === ETAT.WALKING) {
     ray.setFromCamera(ndc, camera);
     const hit = toucher(cibles);
     const o = hit ? hit.object.userData.station || null : null;
-    const versCiel = !o && couloir.versLeCiel(ray.ray.origin, ray.ray.direction);
+    survolTitre = o ? null : ray.intersectObjects(titres.faces, false).find((h) => h.object.parent.visible) || null;
+    const versCiel = !o && !survolTitre && couloir.versLeCiel(ray.ray.origin, ray.ray.direction);
     if (o !== survolee || versCiel !== surCiel) {
       survolee = o; surCiel = versCiel;
       document.body.classList.toggle("survol", !!o || versCiel);
@@ -322,6 +331,9 @@ function boucle() {
   aide.classList.toggle("cache", scrollY > 40 || etat !== ETAT.WALKING);
   majPartie(z);
 
+  // la porte s'ouvre : sa lumière grandit jusqu'à remplir l'écran, puis devient le fond de la fin
+  { const k = THREE.MathUtils.clamp((COULOIR.porte + 7 - z) / 4.5, 0, 1), e = k * k * (3 - 2 * k);
+    eclat.style.visibility = e > 0.001 ? "visible" : "hidden"; if (e > 0.001) eclat.style.clipPath = `circle(${(e * e * 120).toFixed(2)}% at 50% 52%)`; }
   // passage de la porte lumineuse → la fin
   if (etat === ETAT.WALKING && z < COULOIR.porte + 3.5 && scrollY / maxScroll() > 0.975) { setEtat(ETAT.FINAL); $("#fin").classList.add("visible"); }
   if (etat === ETAT.FINAL && scrollY / maxScroll() < 0.95) { setEtat(ETAT.WALKING); $("#fin").classList.remove("visible"); }
@@ -352,13 +364,22 @@ function boucle() {
   renderer.compile(scene, camera);
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   scrollTo(0, 0);
+  if (accueil) {
+    setEtat(ETAT.ACCUEIL); document.body.classList.remove("chargement");
+    accueil.pret();
+    requestAnimationFrame(boucle); enPause = true;          // la ruelle attend derrière le mur
+    await accueil.parti;
+    enPause = false; audio();
+    document.body.classList.remove("accueil-actif", "verrou");
+    await new Promise((r) => setTimeout(r, 700));         // les rangées commencent à s'écarter
+  }
   setEtat(ETAT.INTRO);
   document.body.classList.remove("chargement");
   // entrée : on arrive en glissant depuis un peu plus loin
   cam.etat.z = Z_DEPART + 4;
   gsap.from(".haut, .aide", { opacity: 0, y: -10, duration: 1.4, delay: 0.6, stagger: 0.15, clearProps: "opacity,transform" });
   setTimeout(() => setEtat(ETAT.WALKING), 600);
-  requestAnimationFrame(boucle);
+  if (!accueil) requestAnimationFrame(boucle);
 })();
 
 // pour les tests automatiques
@@ -367,19 +388,33 @@ function allerDirect(z) {
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
   scrollTo({ top: lo * maxScroll(), behavior: "instant" });
 }
-window.__hajjaj = { aller: allerDirect, ouvrir, fermer, get stations() { return stations; }, cam, camera, get etat() { return etat; } };
+window.__hajjaj = { aller: allerDirect, ouvrir, fermer, scene, ciel, particules, eau, couloir, get stations() { return stations; }, cam, camera, get etat() { return etat; } };
 
 /* ---------- « Ma musique » : les cassettes en calque, sans quitter le couloir ---------- */
 let musique = null, enPause = false;
+let musiqueDepuisAccueil = false;
+// depuis le ghetto-blaster (on s'en est approché) : on quitte le focus sans animation, le calque le cache
+function musiqueDepuisFocus() {
+  if (etat !== ETAT.VIEWING) return;
+  relacher(); gsap.killTweensOf(cam.etat);
+  const o = cam.etat.focus; if (o) { gsap.killTweensOf(o); o.k = 0; }
+  fiche.classList.remove("ouverte"); cam.etat.k = 0; cam.etat.focus = null;
+  document.body.classList.remove("focus", "manip", "focus-photo");
+  setEtat(ETAT.WALKING);
+  ouvrirMusique();
+}
 async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || innerHeight / 2) {
-  if (etat !== ETAT.WALKING) return;
-  setEtat(ETAT.MUSIQUE); scrollGarde = scrollY;
+  if (etat !== ETAT.WALKING && etat !== ETAT.ACCUEIL) return;
+  musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
+  setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=34"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=35"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner
 }
 function fermerMusique() {
+  if (musiqueDepuisAccueil) { setEtat(ETAT.ACCUEIL); document.body.classList.remove("musique"); return; }
   enPause = false;
   document.body.classList.remove("verrou", "musique");
   scrollTo({ top: scrollGarde, behavior: "instant" });

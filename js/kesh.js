@@ -45,7 +45,7 @@ export function creerKesh(scene) {
     tirage.position.set(0, CENTRE_Y, 0.05); g.add(tirage); it.cible = tirage;
     const ombre = ombreContact(HAUT * 0.75, HAUT); ombre.position.set(0.05, CENTRE_Y - 0.1, 0.012); g.add(ombre);
     const lampe = lampeTableau(0.62); lampe.position.set(0, CENTRE_Y + HAUT / 2 + 0.3, 0.4); g.add(lampe);
-    it.texte({ date: "2010/1431", titre: "Kesh Angels", technique: ["Hassan Hajjaj", "Visuel à fournir"], paragraphes: ["Texte provisoire. Les motardes de Marrakech, en djellabas taillées dans des écharpes du Wydad Casablanca, posent sur leurs Motobécane. Survolez : une mob passe."] }, HAUT * 0.75, CENTRE_Y);
+    it.texte({ date: "2010/1431", titre: "Kesh Angels", technique: ["Hassan Hajjaj", "Visuel à fournir"], paragraphes: ["« Kesh », c'est Marrakech ; « Angels », un clin d'œil aux Hell's Angels. Ce ne sont pas des motardes de gang mais des amies de son quartier, qui roulent en mobylette tous les jours.", "Djellabas et voiles aux faux logos, babouches marquées Nike ou Adidas : « Je montre ma culture à travers la culture de la moto. »"] }, HAUT * 0.75, CENTRE_Y);
     let prec = 0, repos = 0;
     it.maj = (dt) => {
       it.base(dt);

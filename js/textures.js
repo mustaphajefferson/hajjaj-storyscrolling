@@ -115,7 +115,9 @@ export function textureBloc(items, largeur = 900) {
   };
   let h = 0; const plan = [];
   for (const it of items) { const ls = lignesDe(it); const lh = it.taille * (it.interligne || 1.35); plan.push({ it, ls, lh }); h += ls.length * lh + (it.apres || 0); }
-  c.width = largeur; c.height = Math.ceil(h + 10);
+  // dessiné en double résolution : le texte reste net quand on s'approche du mur
+  const E = 2;
+  c.width = largeur * E; c.height = Math.ceil(h + 10) * E; ctx.scale(E, E);
   let y = 0;
   const lignes = [];      // pour l'animation d'écriture : chaque ligne (y0, y1, largeur)
   for (const { it, ls, lh } of plan) {
@@ -137,7 +139,7 @@ export function textureBloc(items, largeur = 900) {
   // ordre d'écriture : pour chaque rangée de pixels, quand sa ligne commence (R) et combien elle dure (G),
   // proportionnellement à la longueur de la ligne ; B = fin de la ligne (en fraction de largeur)
   const total = lignes.reduce((s, l) => s + l[2], 0);
-  const H = c.height, data = new Uint8Array(H * 4).fill(255);
+  const H = c.height / E, data = new Uint8Array(H * 4).fill(255);
   let acc = 0;
   for (const [y0, y1, w] of lignes) {
     for (let r = Math.floor(y0); r < Math.min(H, Math.ceil(y1)); r++) {
@@ -146,6 +148,6 @@ export function textureBloc(items, largeur = 900) {
     }
     acc += w;
   }
-  const ordre = new THREE.DataTexture(data, 1, H); ordre.needsUpdate = true;
+  const ordre = new THREE.DataTexture(data, 1, H); ordre.magFilter = THREE.NearestFilter; ordre.needsUpdate = true;
   return { texture: t, ratio: c.width / c.height, ordre };
 }

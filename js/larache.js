@@ -54,7 +54,7 @@ export function creerCartes(scene) {
     const t = toile(120, 150, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = ["#c0262d", "#1d3fbb", "#1e8c45", "#ff7a00", "#8e5ba8"][i % 5]; c.fillRect(10, 10, W - 20, H - 20); c.fillStyle = "#fff"; c.font = '400 26px "Rakkas"'; c.textAlign = "center"; c.fillText(i % 2 ? "المغرب" : "ROYAL", W / 2, H / 2); c.font = '400 20px "Alfa Slab One"'; c.fillText(i % 2 ? "1.20" : "12p", W / 2, H - 22); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.11), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 })); m.position.set(-1.2 + alea() * 2.5, 0.95 + alea() * 1.9, 0.02); m.rotation.z = (alea() - 0.5) * 0.6; g.add(m);
   }
-  it.texte({ date: "1961 → 1973", titre: "Larache, Londres", technique: ["Cartes postales, timbres", "Cliquez pour les retourner"], paragraphes: ["Texte provisoire. Hajjaj naît à Larache, port du nord du Maroc. À 13 ans, il part rejoindre son père à Londres. Entre les deux : des lettres, des photos, des cartes postales."] }, 2.6, 1.8);
+  it.texte({ date: "1961 → 1973", titre: "Larache, Londres", technique: ["Cartes postales, timbres", "Cliquez pour les retourner"], paragraphes: ["Hajjaj naît en 1961 à Larache, port de pêche sur l'Atlantique, au nord du Maroc. Son père, parti travailler à Londres, ne sait ni lire ni écrire.", "En 1973, à 12 ans, il le rejoint avec sa famille. Londres lui paraît « difficile, étrange et triste »."] }, 2.6, 1.8);
   it.saisir = (hit) => { const C = hit.object.userData.carte; if (C) { C.cible = C.cible ? 0 : 1; souffle(0.12, { freq: 3000, q: 0.6, gain: 0.08 }); } return true; };
   it.maj = (dt, t, camZ) => {
     it.base(dt);
@@ -67,7 +67,7 @@ export function creerCartes(scene) {
 /* ---------- valise ---------- */
 export function creerValise(scene) {
   const S = VALISE;
-  const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.15, plonge: 0.55, cible: [0, 0.75, 0.6], lampe: [[0, 3.4, 2.2], [0, 0.6, 0.6]], force: 0.6 });
+  const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.6, plonge: 0.35, cible: [0, 0.75, 0.6], lampe: [[0, 3.4, 2.2], [0, 0.6, 0.6]], force: 0.6 });
   const cuir = toile(512, 256, (c, W, H) => { c.fillStyle = "#7a3b1c"; c.fillRect(0, 0, W, H); usure(c, W, H, 300, 0.12); c.fillStyle = "#4a2410"; c.fillRect(0, H * 0.45, W, 14); });
   const mc = new THREE.MeshStandardMaterial({ map: cuir, roughness: 0.6 });
   const W = 0.9, D = 0.55, Hb = 0.2, ep = 0.02;
@@ -94,7 +94,7 @@ export function creerValise(scene) {
   const doublure = motif("kente"); doublure.wrapS = doublure.wrapT = THREE.RepeatWrapping;
   const plaque = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), [mc, mc, new THREE.MeshStandardMaterial({ map: etiq, roughness: 0.6 }), new THREE.MeshStandardMaterial({ map: doublure, roughness: 0.9 }), mc, mc]), "valise");
   plaque.position.set(0, 0.03, D / 2); couv.add(plaque);
-  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise en cuir", "Cliquez pour la fermer"], paragraphes: ["Texte provisoire. Le ferry, puis le train jusqu'à Londres. Dans la valise : du tissu, des photos, la musique de la radio."] }, 1.4, 1.3);
+  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["1973 : la famille quitte Larache pour Londres, avec ce qu'elle peut emporter.", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 1.5);
   let ferme = 0, cible = 0;
   it.saisir = () => { cible = cible ? 0 : 1; if (cible) setTimeout(() => { note(80, { duree: 0.2, gain: 0.3 }); souffle(0.08, { freq: 800, gain: 0.2 }); }, 650); return true; };
   it.maj = (dt, t, camZ) => {
@@ -134,7 +134,7 @@ export function creerSono(scene) {
       hp.push({ c, cap, z0: c.position.z });
     }
   });
-  it.texte({ date: "Londres, années 80", titre: "Sound system", technique: ["Enceintes empilées", "Cliquez : dub"], paragraphes: ["Texte provisoire. Reggae, dub, hip-hop : Hajjaj organise des soirées et des sound systems à Londres. La musique est le cœur de son travail."] }, 1.6, 1.6);
+  it.texte({ date: "Londres, années 80", titre: "Sound system", technique: ["Enceintes empilées", "Cliquez : dub"], paragraphes: ["Les sound systems, ces murs d'enceintes venus de Jamaïque, font vibrer le Londres caribéen de son adolescence : reggae, dub, puis hip-hop.", "La musique reste au cœur de son travail : ses modèles sont souvent des musiciens, et il photographie en rythme."] }, 1.6, 1.6);
   let joue = null, an = null, donnees = null, coup = 0;
   const lancer = () => {
     const a = audio();

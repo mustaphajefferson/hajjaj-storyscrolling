@@ -70,7 +70,7 @@ export function creerEtagere(scene, loader) {
   it.cibles = [im, ...meuble.children];
   meuble.children.forEach((c) => (c.userData.station = it));
   it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.2, 1.7), new THREE.Vector3(0, 1.9, 0), 1);
-  texteMur(g, { date: "Bechar El Kheir", titre: "Épicerie", technique: ["Attrapez un pot, lancez-le,", "ou tapez dedans", "Visuel provisoire"], paragraphes: ["Texte provisoire. Canettes, conserves, boîtes de thé : les objets du quotidien marocain deviennent les cadres de ses portraits, répétés comme une étagère de souk."] }, LARG, 1.35)
+  texteMur(g, { date: "Bechar El Kheir", titre: "Épicerie", technique: ["Attrapez un pot, lancez-le,", "ou tapez dedans"], paragraphes: ["Boîtes de sardines, d'olives, de thé, capsules de Coca : des produits arabes qu'il aligne autour de ses portraits pour, dit-il, « les arabiser de manière cool ».", "Répétés comme un zellige, ou comme les soupes Campbell de Warhol."] }, LARG, 1.35)
     .forEach((m) => { m.position.y -= 0.35; (it.textes ||= []).push(m); });
 
   const inv = new THREE.Matrix4(), rl = new THREE.Ray(), plan = new THREE.Plane(), cible = new THREE.Vector3(), t0 = new THREE.Vector3();

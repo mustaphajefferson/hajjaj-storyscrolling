@@ -32,7 +32,7 @@ export function creerStudio(scene, loader) {
   const matT = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.7 });
   const tirage = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.8), matT), "tirage"); tirage.position.set(1.25, 1.65, 0.05); g.add(tirage);
   const textures = TIRAGES.map((n) => { const t = loader.load(`assets/oeuvres/${n}.jpg`); t.colorSpace = THREE.SRGBColorSpace; return t; });
-  it.texte({ date: "Marrakech", titre: "Le studio", technique: ["Une natte, une barre, la rue", "Cliquez : flash"], paragraphes: ["Texte provisoire. Hajjaj installe son studio n'importe où : une natte en plastique au mur, une caisse pour s'asseoir, un réflecteur. La rue devient studio, le passant devient une star."] }, 3.6, 1.7);
+  it.texte({ date: "Marrakech", titre: "Le studio", technique: ["Une natte, une barre, la rue", "Cliquez : flash"], paragraphes: ["Ses portraits se font « toujours dans la rue, pas en studio » : une natte tendue au mur, des tissus du marché, et le passant devient une star.", "Il a appris la photo seul, en travaillant avec des réalisateurs."] }, 3.6, 1.7);
 
   let flash = 0, revele = 0, iT = -1;
   it.saisir = (hit) => {

@@ -67,7 +67,7 @@ export function creerCaisses(scene) {
       caisse(x + Math.sin(p * 3 + k * 1.7) * 0.03, k * (CH + 0.002), CD / 2 + 0.03 + Math.cos(p + k * 2.1) * 0.025, 0, Math.sin(p * 2 + k) * 0.05, cc, mm, k === h - 1);
     }
   });
-  it.texte({ date: "Andy Wahloo", titre: "Les caisses", technique: ["Caisses de soda, bouteilles", "Passez la souris : ça joue"], paragraphes: ["Texte provisoire. Chez Hajjaj, la caisse de soda est partout : tabouret, table, mur, scène. Ici elle devient instrument."] }, 2.7, 1.5);
+  it.texte({ date: "Andy Wahloo", titre: "Les caisses", technique: ["Caisses de soda, bouteilles", "Passez la souris : ça joue"], paragraphes: ["Chez Hajjaj, la caisse de soda en plastique est partout : tabouret pour ses modèles, table, mur, scène. Dans FIQ!, il bâtit une pièce entière en caisses rouges.", "Ici, elle devient instrument : chaque bouteille sonne sa note."] }, 2.7, 1.5);
 
   const jouerB = (B, fort = 1) => {
     if (B.joue > 0) return; B.joue = 0.18;

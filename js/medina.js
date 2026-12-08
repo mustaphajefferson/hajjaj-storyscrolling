@@ -22,9 +22,9 @@ function occupe(cote, z, marge) {
 }
 
 // fenêtres allumées : la pièce derrière la grille (lumière qui vit, silhouettes qui passent)
-const tempsFen = { value: 0 };
+const tempsFen = { value: 0 }, visFen = { value: 1 };
 const VERT_FEN = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }";
-const FRAG_FEN = `uniform float uT, uPh, uTele, uV; varying vec2 vUv;
+const FRAG_FEN = `uniform float uT, uPh, uTele, uV, uVis; varying vec2 vUv;
   float h(float n){ return fract(sin(n) * 43758.5453); }
   void main(){
     vec2 p = vUv;
@@ -42,7 +42,7 @@ const FRAG_FEN = `uniform float uT, uPh, uTele, uV; varying vec2 vUv;
     float corps = smoothstep(0.24, 0.2, abs(q.x)) * smoothstep(0.52, 0.48, p.y) * (1.0 - smoothstep(0.18, 0.26, abs(q.x) + (0.52 - p.y) * 0.0));
     float ombre = max(tete, corps) * (t < 1.0 ? 1.0 : 0.0);
     c *= 1.0 - ombre * 0.78;
-    gl_FragColor = vec4(c * 0.13, 1.0);
+    gl_FragColor = vec4(c * 0.13 * uVis, 1.0);
     #include <colorspace_fragment>
   }`;
 
@@ -183,7 +183,7 @@ export function creerCouloir(scene, renderer) {
         const zf = z + entre(-1, 1), yf = entre(4.3, Math.min(hm - 0.8, 5.6));
         if (allumee) {
           // la pièce derrière : lumière chaude (ou télé bleutée) et, de temps en temps, quelqu'un qui passe
-          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.ShaderMaterial({ uniforms: { uT: tempsFen, uPh: { value: r() * 40 }, uTele: { value: r() < 0.3 ? 1 : 0 }, uV: { value: 0.6 + r() * 0.5 } }, vertexShader: VERT_FEN, fragmentShader: FRAG_FEN })), cote, zf, yf, 0.011);
+          surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.ShaderMaterial({ uniforms: { uT: tempsFen, uVis: visFen, uPh: { value: r() * 40 }, uTele: { value: r() < 0.3 ? 1 : 0 }, uV: { value: 0.6 + r() * 0.5 } }, vertexShader: VERT_FEN, fragmentShader: FRAG_FEN })), cote, zf, yf, 0.011);
           surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshBasicMaterial({ map: fenetre(true, iF++, true), color: 0x4a4a4a, alphaTest: 0.5 })), cote, zf, yf, 0.013);
         } else surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshStandardMaterial({ map: fenetre(false, iF++), roughness: 0.8 })), cote, zf, yf, 0.012);
       }
@@ -317,7 +317,7 @@ export function creerCouloir(scene, renderer) {
   }
   // le ciel est-il visible dans cette direction ? (les façades le cachent jusqu'à leur haut)
   function versLeCiel(o, d) {
-    if (d.y < 0.05) return false;
+    if (d.y < 0.3) return false;            // le ciel, c'est vraiment en l'air
     for (const cote of [-1, 1]) {
       const dx = d.x * cote; if (dx <= 1e-4) continue;
       const t = (cote * W / 2 - o.x) / d.x, y = o.y + d.y * t, z = o.z + d.z * t;
@@ -326,5 +326,7 @@ export function creerCouloir(scene, renderer) {
     }
     return true;
   }
-  return { groupe: g, maj, versLeCiel };
+  // on lève la tête : ce qui n'est pas pris par le brouillard (fenêtres allumées) s'éteint en même temps
+  const fondu = (c) => { visFen.value = 1 - c; };
+  return { groupe: g, maj, versLeCiel, fondu };
 }
