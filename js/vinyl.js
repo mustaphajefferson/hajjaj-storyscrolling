@@ -139,7 +139,12 @@ export function creerVinyle(scene, loader) {
     m.userData = { station: it, part: "pochette", style: st, x, y0: m.position.y };
     g.add(m); return m;
   });
-  const volant = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 64), new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.2, side: THREE.DoubleSide }));
+  // le disque qui vole : légèrement émissif, pour qu'il ne passe jamais au noir en quittant la lumière
+  const volant = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 64), new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0.22, transparent: true }));
+  // l'ancien disque : il se soulève et s'efface au lieu de disparaître d'un coup
+  const partant = new THREE.Mesh(new THREE.CircleGeometry(R_DISQUE, 64), new THREE.MeshStandardMaterial({ roughness: 0.75, transparent: true, depthWrite: false }));
+  partant.visible = false; base.add(partant); let partT = 1;
+  let precharge = false;
   volant.visible = false; g.add(volant);
   let vol = null;      // { style, t, depart }
 
@@ -193,9 +198,13 @@ export function creerVinyle(scene, loader) {
     const st = poch.userData.style;
     vol = { style: st, t: 0 };
     depart.set(poch.userData.x, poch.userData.y0 + 0.05, 0.08);
-    volant.material.map = texDisque(st); volant.material.needsUpdate = true;
+    volant.material.map = volant.material.emissiveMap = texDisque(st); volant.material.needsUpdate = true;
     vol.cran = cran(st);
-    disque.visible = false;          // l'ancien disque repart (la platine se vide avant l'arrivée du nouveau)
+    if (disque.visible) {             // l'ancien disque se soulève et s'efface pendant que le nouveau arrive
+      partant.material.map = disque.material.map; partant.material.needsUpdate = true;
+      partant.rotation.z = disque.rotation.z; partant.position.copy(disque.position); partant.visible = true; partT = 0;
+    }
+    disque.visible = false;
     posee = false; cibleBras = A_REPOS;
     pochettes.forEach((m) => (m.userData.choisie = m === poch));
   }
@@ -217,18 +226,30 @@ export function creerVinyle(scene, loader) {
       m.position.y += (viseY - m.position.y) * (1 - Math.exp(-dt * 8));
     }
     if (vol) {
-      vol.t = Math.min(1, vol.t + dt / 1.5);
-      const a = THREE.MathUtils.smoothstep(vol.t, 0, 0.25), b = THREE.MathUtils.smoothstep(vol.t, 0.2, 1);
+      // un seul mouvement continu (pas de cassure) : il sort de la pochette, monte en arc vers nous en se
+      // redressant, puis se couche doucement sur le plateau
+      vol.t = Math.min(1, vol.t + dt / 1.9);
+      const u = vol.t, e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // easeInOutCubic
+      const sortie = THREE.MathUtils.smoothstep(u, 0, 0.3);
       volant.visible = true;
-      // sortie de la pochette (vers le haut), puis vol en arc jusqu'au plateau en grandissant
-      const sortie = depart.clone(); sortie.y += a * 0.32;
-      volant.position.copy(sortie).lerp(arrivee, b); volant.position.z += Math.sin(b * Math.PI) * 0.6;
-      const e = THREE.MathUtils.lerp(0.3, 1, b); volant.scale.set(e, e, 1);
+      volant.position.lerpVectors(depart, arrivee, e);
+      volant.position.y += sortie * 0.3 * (1 - e) + Math.sin(e * Math.PI) * 0.12;
+      volant.position.z += Math.sin(e * Math.PI) * 0.45;
+      volant.rotation.x = Math.sin(e * Math.PI) * 0.35;      // il se présente, puis se remet à plat
+      const k = THREE.MathUtils.lerp(0.32, 1, e); volant.scale.set(k, k, 1);
+      volant.material.opacity = THREE.MathUtils.smoothstep(u, 0, 0.08);
+      volant.material.emissiveIntensity = 0.22 * (1 - THREE.MathUtils.smoothstep(u, 0.8, 1));
       volant.rotation.z = 0;                 // immobile pendant le vol : il ne tourne qu'une fois posé
       if (vol.t >= 1) atterrir();
     }
+    if (partT < 1) {
+      partT = Math.min(1, partT + dt / 0.7);
+      partant.position.z = Z_DISQUE + partT * 0.12; partant.material.opacity = 1 - partT;
+      partant.rotation.z += dt * 0.6; partant.visible = partT < 1;
+    }
     it.lampe.bonus = it.survol;
     const pres = Math.abs(camZ - V.z) < 30;
+    if (pres && !precharge) { precharge = true; Object.keys(DISQUES).forEach(texDisque); }   // pas de disque noir le temps qu'il charge
     if (!pres && !audio) return;
     // bras
     angleBras += (cibleBras - angleBras) * (1 - Math.exp(-dt * (prisBras ? 25 : 5)));

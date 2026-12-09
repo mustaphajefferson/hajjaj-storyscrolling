@@ -102,6 +102,8 @@ export function textureTexte(lignes, { police = "Manrope", taille = 64, poids = 
 // largeur en px ; renvoie { texture, ratio }.
 export function textureBloc(items, largeur = 900) {
   const c = document.createElement("canvas"), ctx = c.getContext("2d");
+  // pas de lettrine sur un chiffre ou une ponctuation (« 1973 » avec un 1 géant, c'était laid)
+  items = items.map((it) => (it.lettrine && !/^[A-Za-zÀ-ÖØ-öø-ÿ]/.test(it.texte) ? { ...it, lettrine: false } : it));
   const lignesDe = (it) => {
     ctx.font = `${it.poids || 400} ${it.taille}px "${it.police || "Manrope"}"`;
     const mots = (it.majuscules ? it.texte.toUpperCase() : it.texte).split(" ");

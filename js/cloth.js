@@ -142,7 +142,7 @@ export function creerFil(scene) {
 
   it.cible = new THREE.Object3D(); it.cible.position.set(0, 2.05, 0); g.add(it.cible);
   it.cibles = cibles;
-  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.6, 1.9), new THREE.Vector3(0, 2.4, 0.2), 1.05);
+  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.6, 1.9), new THREE.Vector3(0, 2.4, 0.2), 0.55);
   texteMur(g, { date: "Fil à linge", titre: "Tissus", technique: ["Wax, kente, natte en plastique", "et le motif rouge", "Tirez sur les bandes"], paragraphes: ["Hajjaj chine au marché les tissus de ses fonds et des tenues de ses modèles : wax, kente, nattes en plastique, imprimés aux faux logos de luxe.", "Il dessine et fait coudre les vêtements lui-même : la mode est son premier métier."] }, total + 0.6, 2.3)
     .forEach((m) => (it.textes ||= []).push(m));
 

@@ -121,17 +121,17 @@ function faceBaffle(i) {
 export function creerSono(scene) {
   const S = SONO;
   const { g, it } = station(scene, S, { type: "sono", titre: "Sound system", sous: "Londres · cliquez pour lancer le dub", hauteurVue: 2.9, cible: [0, 1.4, 0.5], force: 0.6 });
-  it.noter([[0, 1.95, 0.64, "Un « set » : des caisses de basses empilées, à la jamaïcaine"], [-0.5, 0.45, 0.66, "Les basses du dub : on les sent dans le ventre"]]);
+  it.noter([[0.02, 1.93, 0.64, "Un « set » : des caisses de basses empilées, à la jamaïcaine"], [-0.5, 0.45, 0.66, "Les basses du dub : on les sent dans le ventre"]]);
   const noir = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.7 });
   const cone = new THREE.MeshStandardMaterial({ color: 0x262626, roughness: 0.8 });
-  const pile = [[-0.5, 0, 0.9, 0.9, 0], [0.5, 0, 0.9, 0.9, 1], [-0.45, 0.9, 0.8, 0.7, 2], [0.45, 0.9, 0.8, 0.7, 3], [0, 1.6, 1.4, 0.55, 0]];
+  const pile = [[-0.5, 0, 0.9, 0.9, 0], [0.5, 0, 0.9, 0.9, 1], [-0.45, 0.9, 0.8, 0.7, 2], [0.45, 0.9, 0.8, 0.7, 3], [0.02, 1.6, 0.72, 0.66, 1]];   // caisse du haut : proportions d'une vraie enceinte (plus de face étirée)
   const hp = [];
   pile.forEach(([x, y, w, h, i], k) => {
-    const caisse = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.6), [noir, noir, noir, noir, new THREE.MeshStandardMaterial({ map: faceBaffle(k === 4 ? 0 : i), roughness: 0.7 }), noir]), "sono");
+    const caisse = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.6), [noir, noir, noir, noir, new THREE.MeshStandardMaterial({ map: faceBaffle(i), roughness: 0.7 }), noir]), "sono");
     caisse.position.set(x, y + h / 2, 0.32); caisse.rotation.y = (k % 2 ? -1 : 1) * 0.03; g.add(caisse);
-    const n = k === 4 ? 2 : 1;
+    const n = 1;
     for (let j = 0; j < n; j++) {
-      const r = (k === 4 ? h * 0.3 : Math.min(w, h) * 0.36);
+      const r = Math.min(w, h) * 0.36;
       const c = new THREE.Mesh(new THREE.ConeGeometry(r, r * 0.5, 28, 1, true), cone); c.rotation.x = -Math.PI / 2; c.position.set(x + (n > 1 ? (j - 0.5) * 0.5 : 0), y + h / 2, 0.63); g.add(c);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 0.22, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.8, roughness: 0.3 })); cap.rotation.x = Math.PI / 2; cap.position.copy(c.position); cap.position.z -= r * 0.18; g.add(cap);
       hp.push({ c, cap, z0: c.position.z });

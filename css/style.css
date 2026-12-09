@@ -70,7 +70,7 @@ body.focus-photo .fiche.ouverte .voisines { opacity: 1; transform: translate(-50
 body.focus .haut, body.focus .aide { opacity: 0; pointer-events: none; }
 
 /* fin, derrière le rideau */
-.eclat { position: fixed; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(circle at 50% 52%, #fffaf0 0%, #f6dfae 28%, #efc77e 70%, #e8b663 100%); clip-path: circle(0 at 50% 52%); visibility: hidden; }
+.eclat { position: fixed; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(circle at 50% 52%, #fffaf0 0%, #f6dfae 28%, #efc77e 70%, #e8b663 100%); opacity: 0; visibility: hidden; }
 .fin { position: fixed; inset: 0; z-index: 8; background: radial-gradient(circle at 50% 52%, #fffaf0 0%, #f6dfae 28%, #efc77e 70%, #e8b663 100%); color: #2a160a; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
 .fin.visible { opacity: 1; visibility: visible; transition: opacity .7s; }
 .fin-toile { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
@@ -211,10 +211,14 @@ body.accueil-actif .haut, body.accueil-actif .aide, body.accueil-actif .progress
 .notes { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
 .note { position: absolute; left: 0; top: 0; }
 .note i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #ffd400; box-shadow: 0 0 0 4px rgba(255,212,0,.25), 0 0 14px rgba(0,0,0,.6); transform: scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1); transition-delay: calc(var(--i) * .25s); }
-.note span { position: absolute; top: -11px; width: max-content; max-width: 290px; white-space: normal; line-height: 1.35; font-size: 13px; font-weight: 600; color: #f4f2ee; background: rgba(10,10,14,.78); padding: 3px 9px; border-radius: 3px; opacity: 0; transition: opacity .5s, transform .6s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i) * .25s + .2s); }
-.note span::before { content: ""; position: absolute; top: 11px; height: 1px; width: 44px; background: #ffd400; }
-.note.d span { left: 50px; transform: translateX(-10px); } .note.d span::before { right: 100%; }
-.note.g span { right: 50px; transform: translateX(10px); } .note.g span::before { left: 100%; }
+.note span { position: absolute; top: -11px; width: max-content; max-width: 290px; box-sizing: border-box; white-space: normal; line-height: 1.35; font-size: 13px; font-weight: 600; color: #f4f2ee; background: rgba(10,10,14,.78); padding: 3px 9px; border-radius: 3px; opacity: 0; transition: opacity .5s, transform .6s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i) * .25s + .2s); }
+.note b { position: absolute; left: 0; top: 0; height: 1px; width: 50px; background: #ffd400; transform-origin: 0 0; opacity: 0; transition: opacity .4s; transition-delay: calc(var(--i) * .25s + .2s); }
+.notes.visible .note b { opacity: 1; }
+.notes.repos .note b { opacity: 0; transition-delay: 0s; }
+.notes.repos .note:hover b { opacity: 1; }
+.notes:not(.visible) .note b { transition-duration: .18s; transition-delay: 0s; }
+.note.d span { left: 50px; transform: translateX(-10px); }
+.note.g span { right: 50px; transform: translateX(10px); }
 .notes.visible .note i { transform: scale(1); }
 .notes.visible .note span { opacity: 1; transform: none; }
 .notes.repos .note span { opacity: 0; transition-delay: 0s; }
@@ -222,4 +226,7 @@ body.accueil-actif .haut, body.accueil-actif .aide, body.accueil-actif .progress
 .notes.visible .note i::after { content: ""; position: absolute; inset: -12px; }
 .notes.repos .note:hover span { opacity: 1; transform: none; transition-delay: 0s; }
 .notes.repos .note i { animation: point 2.4s ease-in-out infinite; }
+/* quand on repart : tout s'efface d'un coup, avant même que la caméra recule */
+.notes:not(.visible) .note i, .notes:not(.visible) .note span { transition-duration: .18s; transition-delay: 0s; }
+.notes.repos .note span { transition-duration: .35s; }
 @keyframes point { 50% { box-shadow: 0 0 0 7px rgba(255,212,0,.12), 0 0 14px rgba(0,0,0,.6); } }

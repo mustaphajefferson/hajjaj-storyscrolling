@@ -282,16 +282,18 @@ export function creerCouloir(scene, renderer) {
   // fil de lumière entre les deux vantaux (porte entrouverte)
   const fente = new THREE.Mesh(new THREE.PlaneGeometry(0.035, YC + RA - 0.1), new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: 0.55, toneMapped: false, fog: false }));
   fente.position.set(0, (YC + RA) / 2 - 0.05, zFond - 0.2); g.add(fente);
-  // derrière : lumière chaude
-  const cg = document.createElement("canvas"); cg.width = 8; cg.height = 256;
-  const cx = cg.getContext("2d"), gr = cx.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, "#1a110a"); gr.addColorStop(0.55, "#4a2f1a"); gr.addColorStop(1, "#7a5232");
-  cx.fillStyle = gr; cx.fillRect(0, 0, 8, 256);
+  // derrière : une grande lumière chaude (au-delà de 1 : le bloom la fait déborder par la porte).
+  // C'est la même couleur que le fond de la fin, qui prend le relais quand on y est.
+  const cg = document.createElement("canvas"); cg.width = 256; cg.height = 256;
+  const cx = cg.getContext("2d"), gr = cx.createRadialGradient(128, 120, 0, 128, 128, 182);
+  gr.addColorStop(0, "#fffaf0"); gr.addColorStop(0.3, "#f6dfae"); gr.addColorStop(0.75, "#efc77e"); gr.addColorStop(1, "#e8b663");
+  cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256);
   const tg = new THREE.CanvasTexture(cg); tg.colorSpace = THREE.SRGBColorSpace;
   const prof = zFond - fin;
-  const sas = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, HM, prof), new THREE.MeshBasicMaterial({ map: tg, side: THREE.BackSide, fog: false }));
+  const matSas = new THREE.MeshBasicMaterial({ map: tg, side: THREE.BackSide, fog: false, toneMapped: false, color: new THREE.Color(1.6, 1.5, 1.35) });
+  const sas = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, HM, prof), matSas);
   sas.position.set(0, HM / 2, zFond - prof / 2 - 0.1); g.add(sas);
-  const lumiereFond = new THREE.PointLight(0xffc080, 5, 18, 1.8); lumiereFond.position.set(0, 3, zFond - 3); g.add(lumiereFond);
+  const lumiereFond = new THREE.PointLight(0xffc080, 4, 22, 1.6); lumiereFond.position.set(0, 2.6, zFond + 0.6); g.add(lumiereFond);
   // deux lanternes de part et d'autre de la porte, et leur lumière peinte sur le mur
   for (const s of [-1, 1]) {
     const lant = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.34, 0.2), new THREE.MeshBasicMaterial({ color: 0x8a6a40 })); lant.position.set(s * (RA + 0.85), 3.3, zFond + 0.2); g.add(lant);
@@ -303,10 +305,13 @@ export function creerCouloir(scene, renderer) {
     tempsFen.value = t;
     ciel.material.uniforms.uT.value = t;
     ciel.position.z = camZ;
-    { const o = THREE.MathUtils.smoothstep(zFond + 7 - camZ, 0, 6);    // s'ouvre quand on approche
-      const a = 0.035 + o * 1.25 + Math.sin(t * 0.7) * 0.006;
+    { const o = THREE.MathUtils.smoothstep(zFond + 9 - camZ, 0, 6);    // s'ouvre en grand quand on approche
+      const a = 0.035 + o * 1.45 + Math.sin(t * 0.7) * 0.006;
       for (const V of vantaux) V.piv.rotation.y = V.sg < 0 ? a : -a;
-      fente.material.opacity = 0.55 * (1 - o); }
+      fente.material.opacity = 0.55 * (1 - o);
+      lumiereFond.intensity = 4 + o * 30;                                   // la lumière se répand sur les pavés et les murs
+      // plus on avance dedans, plus elle éblouit
+      const d = THREE.MathUtils.clamp((zFond + 1 - camZ) / 5, 0, 1); matSas.color.setRGB(1.6 + d * 1.2, 1.5 + d * 1.1, 1.35 + d * 0.9); }
     // le linge bouge dans la brise (seulement celui qui est proche)
     for (const Lg of linge) {
       if (Math.abs(Lg.pl.position.z - camZ) > 30) continue;

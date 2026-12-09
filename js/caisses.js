@@ -22,7 +22,7 @@ const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 export function creerCaisses(scene) {
   const S = CAISSES;
-  const { g, it } = station(scene, S, { type: "caisses", titre: "L'orgue de bouteilles", sous: "Caisses de soda · passez la souris", hauteurVue: 2.6, cible: [0, 0.95, 0.4], lampe: [[0, 3.9, 2.4], [0, 0.75, 0.3]], force: 0.75 });
+  const { g, it } = station(scene, S, { type: "caisses", titre: "L'orgue de bouteilles", sous: "Caisses de soda · passez la souris", hauteurVue: 2.6, cible: [0, 0.95, 0.4], lampe: [[0, 3.9, 2.4], [0, 0.75, 0.3]], force: 0.4 });
   const prof = [[0, 0], [0.032, 0], [0.034, 0.01], [0.03, 0.05], [0.034, 0.1], [0.03, 0.14], [0.016, 0.2], [0.012, 0.25], [0.014, 0.26], [0, 0.26]].map(([x, y]) => new THREE.Vector2(x, y));
   const geoB = new THREE.LatheGeometry(prof, 20);
   const verre = new THREE.MeshStandardMaterial({ color: 0x9fd3b0, transparent: true, opacity: 0.38, roughness: 0.05, metalness: 0.1, depthWrite: false });

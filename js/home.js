@@ -61,15 +61,16 @@ export function monterAccueil({ onMusique } = {}) {
   const rendu = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "high-performance" });
   rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.z = 10;
-  let titre = null, ratioT = 1.92, mats = [], app = 0, disp = 0, gras = 0, surTitre = false;
+  let titre = null, ratioT = 1.92, mats = [], app = 0, disp = 0, lettres = null, surTitre = null;
   const T = TITRES.find((t) => t.intro);
   Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
-    const { tex, ratio } = textureTitre(T); ratioT = ratio;
+    const { tex, ratio, lettres: Lt } = textureTitre(T); ratioT = ratio; lettres = Lt;
     const geo = new THREE.PlaneGeometry(6, 6 / ratio);
     titre = new THREE.Group(); scene.add(titre);
     for (let k = 6; k >= 0; k--) {
       const m = new THREE.ShaderMaterial({ vertexShader: vertTitre, fragmentShader: fragTitre, transparent: true, depthWrite: false,
         uniforms: { map: { value: tex }, uApp: { value: 0 }, uDisp: { value: 0 }, uTemps: { value: 0 }, uSombre: { value: k === 0 ? 1.0 : 0.5 - k * 0.04 }, uGraine: { value: 3.1 }, uGras: { value: 0 }, uSouris: { value: new THREE.Vector2() } } });
+      Object.assign(m.uniforms, Lt.uniforms);
       const mesh = new THREE.Mesh(geo, m); mesh.position.z = -k * 0.022; mesh.renderOrder = 10 - k; titre.add(mesh); mats.push(m);
     }
     taille();
@@ -87,7 +88,8 @@ export function monterAccueil({ onMusique } = {}) {
   el.addEventListener("pointermove", (e) => {
     if (!titre) return;
     v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(v2, cam);
-    surTitre = !depart && ray.intersectObject(titre.children[6], false).length > 0;
+    const h = !depart && ray.intersectObject(titre.children[6], false)[0];
+    surTitre = h ? h.uv.clone() : null;
   });
 
   /* ---------- boucle ---------- */
@@ -105,12 +107,12 @@ export function monterAccueil({ onMusique } = {}) {
       Rg.b.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
     }
     if (titre) {
-      // apparition lente (comme dans la ruelle), gras au survol, et ça brûle au départ
+      // apparition lente (comme dans la ruelle), lettres qui se soulèvent au survol, et ça brûle au départ
       if (ts > 1.4) app = Math.min(1, app + dt * 0.3);
-      gras += ((surTitre ? 1 : 0) - gras) * (1 - Math.exp(-dt * 6));
+      lettres.maj(dt, depart ? null : surTitre);
       if (depart) disp = Math.min(1, disp + dt * 0.75);
       titre.rotation.y = Math.sin(ts * 0.3) * 0.04; titre.rotation.x = Math.sin(ts * 0.23) * 0.02;
-      for (const m of mats) { m.uniforms.uApp.value = app; m.uniforms.uDisp.value = disp; m.uniforms.uTemps.value = ts; m.uniforms.uGras.value = gras; }
+      for (const m of mats) { m.uniforms.uApp.value = app; m.uniforms.uDisp.value = disp; m.uniforms.uTemps.value = ts; }
       rendu.render(scene, cam);
     }
     if (actif) raf = requestAnimationFrame(boucle);

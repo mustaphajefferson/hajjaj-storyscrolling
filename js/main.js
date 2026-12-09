@@ -233,16 +233,55 @@ function majNotes() {
   const montre = f?.notes?.length && cam.etat.k > 0.97 && cam.etat.zoom < 0.05;
   if (f !== notesDe) {
     notesDe = f; calqueNotes.innerHTML = "";
-    (f?.notes || []).forEach((n, i) => { const d = document.createElement("div"); d.className = "note " + (n.u < 0.5 ? "g" : "d"); d.style.setProperty("--i", i); d.innerHTML = `<i></i><span>${n.t}</span>`; calqueNotes.appendChild(d); n.el = d; });
+    (f?.notes || []).forEach((n, i) => { const d = document.createElement("div"); d.className = "note " + (n.u < 0.5 ? "g" : "d"); d.style.setProperty("--i", i); d.innerHTML = `<b></b><i></i><span>${n.t}</span>`; calqueNotes.appendChild(d); n.el = d; });
   }
   calqueNotes.classList.toggle("visible", !!montre);
   // à l'arrivée, toutes les explications ; puis il ne reste que les points (survol = l'explication)
   if (!montre) { notesT = 0; calqueNotes.classList.remove("repos"); return; }
   if (!notesT) notesT = performance.now();
-  calqueNotes.classList.toggle("repos", performance.now() - notesT > 4500 + f.notes.length * 250);
+  calqueNotes.classList.toggle("repos", performance.now() - notesT > 2600 + f.notes.length * 250);
+  // obstacles : les textes écrits sur le mur (jamais d'étiquette dessus) puis les étiquettes déjà posées
+  const poses = [];
+  for (const m of f.textes || []) {
+    const pr = m.geometry.parameters; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const [sx, sy] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
+      pNote.set(sx * pr.width, sy * pr.height, 0); m.localToWorld(pNote); pNote.project(camera);
+      const X = (pNote.x * 0.5 + 0.5) * innerWidth, Y = (-pNote.y * 0.5 + 0.5) * innerHeight;
+      x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
+    }
+    poses.push([x0 - 10, x1 + 10, y0 - 6, y1 + 6]);
+  }
   for (const n of f.notes) {
     pNote.copy(n.p); f.groupe.localToWorld(pNote); pNote.project(camera);
-    n.el.style.transform = `translate(${((pNote.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-pNote.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px)`;
+    const x = (pNote.x * 0.5 + 0.5) * innerWidth, y = (-pNote.y * 0.5 + 0.5) * innerHeight;
+    n.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    if (!n.lw) { n.lw = n.el.lastChild.offsetWidth || 200; n.lh = n.el.lastChild.offsetHeight || 22; }
+    // côté (et largeur) : le premier essai qui ne touche ni un texte ni une autre étiquette
+    const essai = (cote, w, dy) => {
+      const r = cote === "d" ? [x + 50, x + 50 + w] : [x - 50 - w, x - 50];
+      const h = n.lh * (n.lw / w), t = y - 11 + dy;
+      const ok = r[0] > 8 && r[1] < innerWidth - 8 && t > 8 && t + h < innerHeight - 8 && !poses.some((q) => r[0] < q[1] && r[1] > q[0] && t < q[3] + 4 && t + h > q[2] - 4);
+      return { cote, w, r, h, t, dy, ok };
+    };
+    const pref = n.u < 0.5 ? "g" : "d", autre = pref === "d" ? "g" : "d";
+    const w0 = Math.min(n.lw, 290);
+    let c = null;
+    // d'abord à hauteur du point, puis décalée en dessous / au-dessus (le trait suit en biais)
+    for (const dy of [0, 1, -1, 2, -2, 3]) {
+      for (const [co, w] of [[pref, w0], [autre, w0], [pref, Math.min(w0, 200)], [autre, Math.min(w0, 200)]]) {
+        const e = essai(co, w, dy * (n.lh + 8)); if (e.ok) { c = e; break; }
+      }
+      if (c) break;
+    }
+    c ||= essai(pref, w0, 0);
+    poses.push([c.r[0], c.r[1], c.t, c.t + c.h]);
+    if (n.cote !== c.cote) { n.el.classList.toggle("d", c.cote === "d"); n.el.classList.toggle("g", c.cote === "g"); n.cote = c.cote; }
+    if (n.mw !== c.w) { n.el.lastChild.style.maxWidth = Math.round(c.w) + "px"; n.mw = c.w; }
+    if (n.dy !== c.dy) {
+      n.dy = c.dy; n.el.lastChild.style.top = (c.dy - 11) + "px";
+      const L = Math.hypot(50, c.dy), a = Math.atan2(c.dy, c.cote === "d" ? 50 : -50);
+      n.el.firstChild.style.cssText = `width:${L.toFixed(1)}px;transform:rotate(${a.toFixed(3)}rad)`;
+    }
   }
 }
 function majVoisines() { document.body.classList.toggle("focus-photo", cam.etat.focus?.type === "oeuvre"); }
@@ -334,11 +373,12 @@ function boucle() {
   aide.classList.toggle("cache", scrollY > 40 || etat !== ETAT.WALKING);
   majPartie(z);
 
-  // la porte s'ouvre : sa lumière grandit jusqu'à remplir l'écran, puis devient le fond de la fin
-  { const k = THREE.MathUtils.clamp((COULOIR.porte + 7 - z) / 4.5, 0, 1), e = k * k * (3 - 2 * k);
-    eclat.style.visibility = e > 0.001 ? "visible" : "hidden"; if (e > 0.001) eclat.style.clipPath = `circle(${(e * e * 120).toFixed(2)}% at 50% 52%)`; }
+  // les portes sont ouvertes, on entre dans la lumière qui est derrière : passé le seuil, elle remplit
+  // tout l'écran (fondu), puis devient le fond de la fin
+  { const k = THREE.MathUtils.clamp((COULOIR.porte + 0.5 - z) / 4, 0, 1), e = k * k * (3 - 2 * k);
+    eclat.style.visibility = e > 0.001 ? "visible" : "hidden"; if (e > 0.001) eclat.style.opacity = e.toFixed(3); }
   // passage de la porte lumineuse → la fin
-  if (etat === ETAT.WALKING && z < COULOIR.porte + 3.5 && scrollY / maxScroll() > 0.975) { setEtat(ETAT.FINAL); $("#fin").classList.add("visible"); }
+  if (etat === ETAT.WALKING && z < COULOIR.porte - 3 && scrollY / maxScroll() > 0.975) { setEtat(ETAT.FINAL); $("#fin").classList.add("visible"); }
   if (etat === ETAT.FINAL && scrollY / maxScroll() < 0.95) { setEtat(ETAT.WALKING); $("#fin").classList.remove("visible"); }
 
   bloom.rendre(scene, camera);
@@ -411,7 +451,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=36"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=37"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner

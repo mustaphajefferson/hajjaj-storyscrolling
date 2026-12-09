@@ -69,7 +69,7 @@ export function creerEtagere(scene, loader) {
   it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.55, 0); g.add(it.cible);
   it.cibles = [im, ...meuble.children];
   meuble.children.forEach((c) => (c.userData.station = it));
-  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.2, 1.7), new THREE.Vector3(0, 1.9, 0), 1);
+  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.2, 1.7), new THREE.Vector3(0, 1.9, 0), 0.8);
   texteMur(g, { date: "Bechar El Kheir", titre: "Épicerie", technique: ["Attrapez un pot, lancez-le,", "ou tapez dedans"], paragraphes: ["Boîtes de sardines, d'olives, de thé, capsules de Coca : des produits arabes qu'il aligne autour de ses portraits pour, dit-il, « les arabiser de manière cool ».", "Répétés comme un zellige, ou comme les soupes Campbell de Warhol."] }, LARG, 1.35)
     .forEach((m) => { m.position.y -= 0.35; (it.textes ||= []).push(m); });
 
