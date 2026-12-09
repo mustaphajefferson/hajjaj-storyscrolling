@@ -60,8 +60,8 @@ const camera = new THREE.PerspectiveCamera(fovPour(innerWidth / innerHeight), in
 
 // lumière d'ambiance : très faible, bleutée ; + une « lanterne » chaude qui nous précède
 // (très faible : les murs restent noirs entre les œuvres, seuls les halos des lampes éclairent)
-scene.add(new THREE.HemisphereLight(0x6678b8, 0x2a1a0c, 0.12));
-const lanterne = new THREE.PointLight(0xffd9a8, 0.45, 9, 1.6);
+scene.add(new THREE.HemisphereLight(0x6678b8, 0x2a1a0c, 0.05));
+const lanterne = new THREE.PointLight(0xffd9a8, 0.9, 9, 1.6);
 scene.add(lanterne);
 initLumieres(scene);
 
@@ -177,7 +177,7 @@ addEventListener("pointermove", (e) => {
     if (rideau.survol) {
       document.body.classList.toggle("sur-rideau", rideau.survol(ray));
       // la souris sur le lac y laisse des ronds
-      if (ray.ray.intersectPlane(planLac, souris3D) && Math.abs(souris3D.x) > COULOIR.largeur / 2 + 0.3 && (souris3D.distanceTo(derniereGoutte) > 0.6)) { goutte(rideau.lac, souris3D.x, souris3D.z, 0.6); derniereGoutte.copy(souris3D); sons.goutteSouris(); }
+      if (ray.ray.intersectPlane(planLac, souris3D) && (souris3D.distanceTo(derniereGoutte) > 0.6)) { goutte(rideau.lac, souris3D.x, souris3D.z, 0.6); derniereGoutte.copy(souris3D); sons.goutteSouris(); }
     } else { const h = ray.intersectObject(rideau.tole, false)[0]; if (h) rideau.secouer(); document.body.classList.toggle("sur-rideau", !!h); }
   }
   if (tenue) { viser(e); tenue.glisser(ray.ray); }

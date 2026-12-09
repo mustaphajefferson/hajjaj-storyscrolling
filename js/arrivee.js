@@ -20,17 +20,9 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
 
   /* ---------- le lac (un 2e miroir, seulement pendant l'accueil) ---------- */
   const lac = creerEau(scene, 0.6, { debut: Z_MUR + 130, fin: Z_MUR - 140, largeur: 260, y: -0.34 });
-  // bords de la chaussée (pierre)
+  // pas d'allée : seulement l'eau, et la porte au milieu, posée sur un socle de pierre qui sort de l'eau
   const pierre = new THREE.MeshStandardMaterial({ color: 0x5c5248, roughness: 0.9 });
-  const LC = 24;
-  // la chaussée de pavés (la même pierre que la ruelle), qui mène à la porte
-  const P = paves(); P.map.repeat.set(1.3 / 1.6, LC / 1.6); P.normalMap.repeat.copy(P.map.repeat);
-  for (const t of [P.map, P.normalMap]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  const chaussee = new THREE.Mesh(new THREE.PlaneGeometry(COULOIR.largeur, LC), new THREE.MeshStandardMaterial({ map: P.map, normalMap: P.normalMap, roughness: 0.85 }));
-  chaussee.rotation.x = -Math.PI / 2; chaussee.position.set(0, 0.002, Z_MUR + LC / 2); g.add(chaussee);
-  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.42, LC), pierre); b.position.set(s * (COULOIR.largeur / 2 + 0.15), -0.17, Z_MUR + LC / 2); g.add(b); }
-  const bout = new THREE.Mesh(new THREE.BoxGeometry(COULOIR.largeur + 0.6, 0.42, 0.3), pierre); bout.position.set(0, -0.17, Z_MUR + LC + 0.15); g.add(bout);
-
+  const socle = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.7, 1.5), pierre); socle.position.set(0, -0.35, COULOIR.debut + 0.55 - 0.6); g.add(socle);
   /* ---------- la porte, seule au milieu de l'eau (comme dans Narnia) ----------
      Pas de remparts : un portail de pierre posé au bout de la chaussée. Autour, rien que l'eau et les
      étoiles. Derrière, quand on fait le tour… rien non plus. Mais À TRAVERS l'ouverture, on voit la
@@ -88,9 +80,9 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
     const pl = new THREE.PointLight(0xffb060, 3, 9, 1.6); pl.position.set(X, 2.9, Z_MUR + 0.9); g.add(pl);
     lanternes.push({ lant, pl, ph: Math.random() * 10 });
   }
-  // derrière la porte, la médina s'allume quand elle s'ouvre (une lumière chaude qui sort de l'arche)
-  const dedans = new THREE.PointLight(0xffa04a, 0, 22, 1.3); dedans.position.set(0, 3.4, Z_MUR - 6); g.add(dedans);
-  const dedans2 = new THREE.PointLight(0xff8a3a, 0, 18, 1.4); dedans2.position.set(0, 2.2, Z_MUR - 15); g.add(dedans2);
+  // vue de loin, une lueur chaude dans la médina (effet Narnia) ; elle s'éteint bien avant le seuil :
+  // en entrant, la rue est dans sa pénombre normale
+  const dedans = new THREE.PointLight(0xffa04a, 0, 20, 1.4); dedans.position.set(0, 3.2, Z_MUR - 7); g.add(dedans);
   // un clair de lune froid sur la pierre (seulement pendant l'accueil)
   const lune = new THREE.DirectionalLight(0x9fb2ff, 0.35); lune.position.set(-20, 30, Z_MUR + 40); lune.target.position.set(0, 3, Z_MUR); g.add(lune, lune.target);
 
@@ -103,13 +95,13 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
     fragmentShader: `uniform sampler2D tP; uniform vec2 uRes; uniform float uVrai, uO;
       void main(){
         if (uVrai > 0.5) gl_FragColor = vec4(texture2D(tP, gl_FragCoord.xy / uRes).rgb, 1.0);
-        else gl_FragColor = vec4(vec3(1.0, 0.62, 0.3) * (0.04 + 0.5 * uO), 1.0);      // dans le reflet du lac : une lueur chaude
+        else gl_FragColor = vec4(vec3(1.0, 0.62, 0.3) * (0.01 + 0.05 * uO), 1.0);      // dans le reflet du lac : une lueur chaude
       }`,
   });
   const portail = new THREE.Mesh(new THREE.ShapeGeometry(arcForme(RA, YC), 32), matPortail);
   portail.position.z = Z_MUR + 0.012; g.add(portail);
   let cameraPrincipale = null;
-  portail.onBeforeRender = (r, s, c) => { matPortail.uniforms.uVrai.value = c === cameraPrincipale ? 1 : 0; };
+  portail.layers.set(1);           // vu seulement par la caméra principale (pas dans les reflets du lac)
 
   /* ---------- les étoiles, partout, jusqu'à toucher l'eau ---------- */
   const NE = 4200, pe = new Float32Array(NE * 3), te = new Float32Array(NE), ph = new Float32Array(NE);
@@ -183,13 +175,13 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
       matE.uniforms.uTemps.value = t;
       lac.material.uniforms.uTemps.value = t; lac.material.uniforms.uForce.value = 1;
       matPortail.uniforms.uO.value = o;
-      { const k = o * THREE.MathUtils.smoothstep(camZ, Z_MUR - 0.5, Z_MUR + 9); dedans.intensity = 14 * k; dedans2.intensity = 10 * k; }
+      dedans.intensity = 10 * o * THREE.MathUtils.smoothstep(camZ, Z_MUR + 4, Z_MUR + 14);
       zCam = camZ;
     },
     /* rendu en deux temps, tant qu'on est devant la porte : 1) la médina seule, dans la texture du
        portail ; 2) la scène sans la médina (l'eau, les étoiles, la porte, le titre). */
     avantRendu(renderer, scene, camera, garder) {
-      cameraPrincipale = camera;
+      cameraPrincipale = camera; camera.layers.enable(1);
       const dehors = zCam > Z_MUR + 0.8;
       lac.visible = etoiles.visible = dehors; g.visible = zCam > COULOIR.debut - 6;
       lune.intensity = 0.35 * THREE.MathUtils.smoothstep(zCam, Z_MUR - 2, Z_MUR + 6);
