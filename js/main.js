@@ -4,32 +4,32 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES, ACCUEIL } from "./data.js?v=46";
+import { COULOIR, PARTIES, ACCUEIL } from "./data.js?v=47";
 const Z_ACCUEIL = ACCUEIL === "eau" ? Z_EAU : Z_RIDEAU;
-import { creerCouloir } from "./medina.js?v=46";
-import { creerEau, goutte } from "./water.js?v=46";
-import { creerOeuvres } from "./paintings.js?v=46";
-import { creerParticules } from "./particles.js?v=46";
-import { creerTitres } from "./titles.js?v=46";
-import { creerFil } from "./cloth.js?v=46";
-import { creerEtagere } from "./shelf.js?v=46";
-import { creerSalon } from "./salon.js?v=46";
-import { creerFlottants } from "./floating.js?v=46";
-import { initLumieres, majLumieres } from "./lights.js?v=46";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=46";
-import { creerCaisses } from "./caisses.js?v=46";
-import { creerGraffiti } from "./graffiti.js?v=46";
-import { creerStudio } from "./studio.js?v=46";
-import { creerCartes, creerValise, creerSono } from "./larache.js?v=46";
-import { creerKesh } from "./kesh.js?v=46";
-import { creerCiel } from "./ciel.js?v=46";
-import { creerBloom } from "./bloom.js?v=46";
-import { monterAccueil } from "./home.js?v=46";
-import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=46";
-import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=46";
-import { couperSon, estMuet, audio } from "./musique.js?v=46";
-import * as sons from "./sons.js?v=46";
-import { monterFin } from "./finale.js?v=46";
+import { creerCouloir } from "./medina.js?v=47";
+import { creerEau, goutte } from "./water.js?v=47";
+import { creerOeuvres } from "./paintings.js?v=47";
+import { creerParticules } from "./particles.js?v=47";
+import { creerTitres } from "./titles.js?v=47";
+import { creerFil } from "./cloth.js?v=47";
+import { creerEtagere } from "./shelf.js?v=47";
+import { creerSalon } from "./salon.js?v=47";
+import { creerFlottants } from "./floating.js?v=47";
+import { initLumieres, majLumieres } from "./lights.js?v=47";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=47";
+import { creerCaisses } from "./caisses.js?v=47";
+import { creerGraffiti } from "./graffiti.js?v=47";
+import { creerStudio } from "./studio.js?v=47";
+import { creerCartes, creerValise, creerSono } from "./larache.js?v=47";
+import { creerKesh } from "./kesh.js?v=47";
+import { creerCiel } from "./ciel.js?v=47";
+import { creerBloom } from "./bloom.js?v=47";
+import { monterAccueil } from "./home.js?v=47";
+import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=47";
+import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=47";
+import { couperSon, estMuet, audio } from "./musique.js?v=47";
+import * as sons from "./sons.js?v=47";
+import { monterFin } from "./finale.js?v=47";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -51,6 +51,9 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.3;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+// si la carte graphique lâche (mémoire), on le dit au lieu de rester figé
+canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); console.error("WebGL : contexte perdu (mémoire graphique ?)"); document.body.classList.add("contexte-perdu"); });
+canvas.addEventListener("webglcontextrestored", () => { location.reload(); });
 const bloom = creerBloom(renderer, { force: 0.45, diffus: 0.025 });
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020203);
@@ -112,7 +115,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=46";
+import { zDepuisProgression } from "./camera.js?v=47";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -521,7 +524,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=46"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=47"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner

@@ -4,9 +4,9 @@
    BRÛLENT et se désagrègent. Le volume vient de tranches empilées (fausse extrusion), et le bassin
    les reflète. L'arabe est dessiné par le navigateur (formes liées correctes), pas en géométrie. */
 import * as THREE from "three";
-import { TITRES, TITRES_INVERSES } from "./data.js?v=46";
-import { Z_DEPART } from "./camera.js?v=46";
-import { apparition, desintegration } from "./sons.js?v=46";
+import { TITRES, TITRES_INVERSES } from "./data.js?v=47";
+import { Z_DEPART } from "./camera.js?v=47";
+import { apparition, desintegration } from "./sons.js?v=47";
 
 const LARGEUR = 6.3;      // m (le couloir fait 7 m)
 const Y = 2.0;           // centre du titre, à peine au-dessus des yeux

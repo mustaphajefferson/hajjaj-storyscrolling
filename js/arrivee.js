@@ -5,11 +5,11 @@
    traverse). « Entrer » : les vantaux s'ouvrent sur la ruelle, et on avance.
    Le rideau de fer (rideau.js) reste en réserve : ACCUEIL = "rideau" dans data.js. */
 import * as THREE from "three";
-import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=46";
-import { creerEau } from "./water.js?v=46";
-import { enduit, grandePorte, paves } from "./medina-textures.js?v=46";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=46";
-import * as sons from "./sons.js?v=46";
+import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=47";
+import { creerEau } from "./water.js?v=47";
+import { enduit, grandePorte, paves } from "./medina-textures.js?v=47";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=47";
+import * as sons from "./sons.js?v=47";
 
 export const Z_ACCUEIL = 30;                 // la caméra, au bout de la chaussée
 const Z_MUR = COULOIR.debut + 0.55;          // les remparts, devant l'entrée de la ruelle
@@ -141,7 +141,7 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
   // la molette : on avance d'un pas, et on entre
   let cumul = 0;
   addEventListener("wheel", (ev) => { if (ouvert >= 0) return; cumul += Math.max(0, ev.deltaY); if (cumul > 160) onOuvrir?.(); }, { passive: true });
-  let zCam = Z_ACCUEIL; const caches = [];
+  let zCam = Z_ACCUEIL, libere = false; const caches = [];
   let ouvert = -1, surTitre = null, t0 = performance.now(), sonApparu = false, sonBrule = false;
   const maintenant = () => performance.now() / 1000;
   return {
@@ -153,6 +153,7 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
       return !!h;
     },
     maj(dt, t, camZ) {
+      if (libere) return;
       // la porte s'ouvre en grand, la lumière de la ruelle passe
       const o = ouvert >= 0 ? THREE.MathUtils.smoothstep(maintenant() - ouvert, 0, 2.6) : 0;
       const a = 0.03 + o * 1.45 + Math.sin(t * 0.7) * 0.005;
@@ -181,6 +182,18 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
     /* rendu en deux temps, tant qu'on est devant la porte : 1) la médina seule, dans la texture du
        portail ; 2) la scène sans la médina (l'eau, les étoiles, la porte, le titre). */
     avantRendu(renderer, scene, camera, garder) {
+      if (libere) return;
+      // une fois bien entré dans la médina, l'accueil ne sert plus : on rend sa mémoire à la carte
+      // graphique (le lac est un 2e miroir, le portail une texture plein écran)
+      if (zCam < COULOIR.debut - 8) {
+        libere = true; scene.remove(g, lac, etoiles);
+        lac.getRenderTarget?.().dispose(); lac.geometry.dispose(); lac.material.dispose?.();
+        rtP.dispose(); geoE.dispose(); matE.dispose();
+        for (const m of mats) { m.uniforms.map.value?.dispose(); m.dispose(); }
+        g.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+        for (const m of [matPierre, matPorte, matPortail]) { m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); }
+        return;
+      }
       cameraPrincipale = camera; camera.layers.enable(1);
       const dehors = zCam > Z_MUR + 0.8;
       lac.visible = etoiles.visible = dehors; g.visible = zCam > COULOIR.debut - 6;
