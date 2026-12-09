@@ -6,7 +6,7 @@
    Tout passe par un bus commun (filtre doux + compresseur + réverbération de ruelle). Le bouton son
    coupe tout. RÈGLE (V20, goat : « grésillement super fort ») : rien d'aigu ni de haché, pas de
    crépitement continu ; des sons courts, ronds, bas, loin derrière. */
-import { audio, estMuet } from "./musique.js?v=41";
+import { audio, estMuet } from "./musique.js?v=42";
 
 let A = null, bus = null, rev = null, amb = null, ambFiltre = null;
 const hasard = (a, b) => a + Math.random() * (b - a);
@@ -69,7 +69,42 @@ export function survol(sorte = "bouton") {
   else if (sorte === "titre") ton(196, 0.6, { gain: 0.02, attaque: 0.12, wet: 0.5, freq2: 233 });                                                            // une note grave qui s'ouvre
   else ton(660, 0.09, { gain: 0.018, wet: 0.15, attaque: 0.005 });                                                                                         // petit « tip » doux
 }
-export function clic() { if (!pret()) return; ton(220, 0.12, { gain: 0.06, filtre: 700, wet: 0.2, attaque: 0.004 }); ton(330, 0.1, { gain: 0.02, quand: 0.02 }); }
+// tout clic : un petit mouvement d'air (ça bouge), puis un « tok »
+export function clic() { if (!pret()) return; mouvement(0.35, 0.6); ton(220, 0.12, { gain: 0.045, filtre: 700, wet: 0.2, attaque: 0.004, quand: 0.03 }); ton(330, 0.1, { gain: 0.015, quand: 0.05 }); }
+// un mouvement : de l'air qui passe (bruit grave qui s'ouvre puis se referme)
+export function mouvement(duree = 0.6, force = 1, monte = true) {
+  if (!pret()) return;
+  rafale(duree, { freq: monte ? 250 : 1100, freq2: monte ? 1100 : 250, q: 0.7, type: "lowpass", gain: 0.03 * force, attaque: duree * 0.45, wet: 0.3 });
+}
+// l'eau : une goutte sous la souris (petit « bloup »), et le plouf du clic est dans main.js
+let derniereGoutte = 0;
+export function goutteSouris() {
+  if (!pret()) return; const t = A.currentTime; if (t - derniereGoutte < 0.12) return; derniereGoutte = t;
+  const f = hasard(700, 1100); ton(f, 0.09, { gain: 0.018, freq2: f * 0.45, wet: 0.45, attaque: 0.004 });
+}
+// les étoiles : de petites notes claires, très loin, qui tintent au hasard
+const PENTA = [1047, 1175, 1319, 1568, 1760, 2093, 2349];
+export function etoile(force = 1) { if (!pret()) return; ton(choix(PENTA), hasard(1.2, 2.4), { gain: 0.006 * force, wet: 0.9, attaque: 0.03, pan: hasard(-0.8, 0.8) }); }
+// un trait de constellation qui se trace : une note qui glisse vers le haut
+export function trait(i = 0) { if (!pret()) return; const f = PENTA[i % PENTA.length] / 2; ton(f, 0.9, { gain: 0.012, freq2: f * 1.5, wet: 0.8, attaque: 0.15 }); }
+// un titre apparaît : une nappe qui se lève (quinte grave + scintillement doux)
+export function apparition() {
+  if (!pret()) return;
+  ton(110, 3.2, { gain: 0.03, attaque: 1.4, wet: 0.7 }); ton(165, 3, { gain: 0.016, attaque: 1.6, wet: 0.7 });
+  for (let k = 0; k < 6; k++) ton(choix(PENTA), 1.4, { gain: 0.004, quand: 0.4 + k * 0.35, wet: 0.9, attaque: 0.05, pan: hasard(-0.6, 0.6) });
+}
+// un titre se désintègre : un souffle qui retombe et des grains qui s'éparpillent vers le grave
+export function desintegration() {
+  if (!pret()) return;
+  rafale(2.2, { freq: 1800, freq2: 220, q: 0.6, type: "lowpass", gain: 0.03, attaque: 0.4, wet: 0.6 });
+  for (let k = 0; k < 18; k++) { const f = hasard(500, 1400) * (1 - k / 30); ton(f, 0.12, { gain: 0.006, quand: 0.1 + k * 0.09 + hasard(0, 0.05), wet: 0.6, attaque: 0.012, freq2: f * 0.7, pan: hasard(-0.7, 0.7) }); }
+}
+// un tissu qu'on attrape, qu'on tire
+export function tissu(force = 1) { if (!pret()) return; rafale(0.3, { freq: 1200, type: "lowpass", q: 0.5, gain: 0.03 * force, attaque: 0.06, wet: 0.2 }); }
+// une canette (métal léger)
+export function canette(force = 1) { if (!pret()) return; [1850, 2620, 3700].forEach((f, i) => ton(f * hasard(0.97, 1.03), 0.25 - i * 0.05, { gain: 0.01 * force / (i + 1), wet: 0.3, attaque: 0.003 })); }
+// le flash du studio : un « tchac » doux et le condensateur qui se recharge
+export function flash() { if (!pret()) return; rafale(0.08, { freq: 1500, type: "lowpass", gain: 0.06, wet: 0.3, attaque: 0.003 }); ton(900, 1.2, { gain: 0.006, freq2: 2200, wet: 0.3, attaque: 0.2, quand: 0.15 }); }
 // la caméra s'approche d'une œuvre (souffle qui monte) ou recule (qui descend)
 export function approche() { if (!pret()) return; rafale(1.7, { freq: 220, freq2: 900, q: 0.8, type: "lowpass", gain: 0.035, attaque: 0.8, wet: 0.35 }); ton(110, 1.5, { gain: 0.03, attaque: 0.7, freq2: 147, wet: 0.4 }); }
 export function recul() { if (!pret()) return; rafale(1.4, { freq: 900, freq2: 200, q: 0.8, type: "lowpass", gain: 0.03, attaque: 0.4, wet: 0.35 }); }
@@ -106,15 +141,18 @@ export function tole(fort = 0.5) {
 /* ---- la plume et les titres : plus de son continu (c'était le grésillement) ----
    La plume : un petit frottement doux au début de chaque texte. Un titre : une note grave qui
    s'ouvre quand il commence à apparaître, une autre quand il se met à brûler. */
-let plumeT = 0, plumeJoue = 0, feuN = 0, feuPrec = 0;
+let plumeT = 0, plumeJoue = 0, feuN = 0, feuPrec = 0, etatCourant = "";
 export function plume() { plumeT = 0.3; }
 export function feu(niveau) { feuN = Math.max(feuN, niveau); }
 function majContinus(dt) {
-  if (plumeT > 0 && plumeJoue <= 0) { plumeJoue = 2.5; rafale(0.9, { freq: 900, type: "lowpass", gain: 0.012, attaque: 0.3, wet: 0.3 }); }
-  plumeT = Math.max(0, plumeT - dt); plumeJoue = plumeT > 0 ? plumeJoue - dt : 0;
+  // la plume : de petits traits doux (bruit filtré, attaques lentes), quelques-uns par seconde
+  if (plumeT > 0 && (plumeJoue -= dt) <= 0) { plumeJoue = hasard(0.11, 0.26); rafale(hasard(0.06, 0.16), { freq: hasard(1500, 2300), q: 1.1, gain: 0.009, attaque: 0.025, wet: 0.25, pan: hasard(-0.15, 0.15) }); }
+  plumeT = Math.max(0, plumeT - dt);
   const n = Math.min(1, feuN); feuN = 0;
-  if (n > 0.3 && feuPrec <= 0.3) { ton(98, 2.2, { gain: 0.03, attaque: 0.8, wet: 0.6, freq2: 110 }); ton(147, 2, { gain: 0.012, attaque: 1, wet: 0.6 }); }
   feuPrec = n;
+  // les étoiles tintent quand on les regarde (le ciel), et doucement à l'accueil, sous le ciel ouvert
+  const tauxE = etatCourant === "SKY" ? 1.6 : etatCourant === "HOME" ? 0.35 : 0;
+  if (tauxE && Math.random() < tauxE * dt) etoile(etatCourant === "SKY" ? 1 : 0.7);
 }
 
 /* ================= l'ambiance de rue ================= */
@@ -214,7 +252,7 @@ export function ouvrirAmbiance() { ouvert = 1; if (ambFiltre) ambFiltre.frequenc
 let zPrec = null, distPas = 0, dernierPas = 0;
 export function maj(dt, { z, marche, etat }) {
   if (!A || estMuet() || A.state !== "running") { zPrec = z; return; }
-  majContinus(dt);
+  etatCourant = etat; majContinus(dt);
   if (ambianceLancee) {
     const now = A.currentTime;
     for (const v of voixs) v.planifier(now + 1.2);

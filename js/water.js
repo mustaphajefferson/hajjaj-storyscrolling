@@ -2,7 +2,7 @@
    + un shader qui fait onduler le reflet, assombrit l'eau et ajoute des ronds sous la souris. */
 import * as THREE from "three";
 import { Reflector } from "three";
-import { COULOIR } from "./data.js?v=41";
+import { COULOIR } from "./data.js?v=42";
 
 const shader = {
   name: "EauHajjaj",
@@ -81,11 +81,13 @@ const shader = {
     }`,
 };
 
-export function creerEau(scene, qualite = 1) {
+export function creerEau(scene, qualite = 1, opts = null) {
   const { eau: E, porte, avant } = COULOIR;
-  const debut = COULOIR.debut + avant, fin = porte;          // le bassin commence devant le rideau de l'accueil
+  let debut = COULOIR.debut + avant, fin = porte;          // le bassin commence devant l'accueil
+  let largeur = E;
+  if (opts) { debut = opts.debut; fin = opts.fin; largeur = opts.largeur; }   // le lac de l'accueil
   const L = debut - fin;
-  const geo = new THREE.PlaneGeometry(E, L);
+  const geo = new THREE.PlaneGeometry(largeur, L);
   const dpr = Math.min(devicePixelRatio, 2);
   const eau = new Reflector(geo, {
     clipBias: 0.003,
@@ -96,7 +98,7 @@ export function creerEau(scene, qualite = 1) {
   });
   eau.material.fog = true;
   eau.rotation.x = -Math.PI / 2;
-  eau.position.set(0, -0.22, (debut + fin) / 2);
+  eau.position.set(0, opts ? opts.y : -0.22, (debut + fin) / 2);
   scene.add(eau);
   return eau;
 }

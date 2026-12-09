@@ -3,10 +3,12 @@
    dedans. Tout s'écroule pour de vrai. La physique ne tourne que quand quelque chose bouge. */
 import * as THREE from "three";
 import * as CANNON from "cannon-es";
-import { ETAGERE } from "./data.js?v=41";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=41";
-import { ajouterLampe } from "./lights.js?v=41";
-import { pot, POT_H } from "./objets.js?v=41";
+import { ETAGERE } from "./data.js?v=42";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=42";
+import { ajouterLampe } from "./lights.js?v=42";
+import { pot, POT_H } from "./objets.js?v=42";
+import * as sons from "./sons.js?v=42";
+let dernierChoc = 0;
 
 const LARG = 2.5, PROF = 0.32, PLANCHES = [0.55, 1.3, 2.05], EP = 0.04;
 
@@ -48,6 +50,8 @@ export function creerEtagere(scene, loader) {
   const forme = new CANNON.Cylinder(rayon, rayon, POT_H, 10);
   const corps = places.map(([x, y, z]) => {
     const b = new CANNON.Body({ mass: 0.45, shape: forme, position: new CANNON.Vec3(x, y, z), linearDamping: 0.05, angularDamping: 0.1, sleepSpeedLimit: 0.12, sleepTimeLimit: 0.5 });
+    // les pots qui s'entrechoquent tintent (plus fort si le choc est fort)
+    b.addEventListener("collide", (e) => { const v = Math.abs(e.contact.getImpactVelocityAlongNormal()); const t = performance.now(); if (v > 0.5 && t - dernierChoc > 70) { dernierChoc = t; sons.canette(Math.min(1, v / 3)); } });
     b.quaternion.setFromEuler(0, (Math.random() - 0.5) * 0.5, 0);
     world.addBody(b); b.sleep(); return b;
   });
@@ -79,7 +83,7 @@ export function creerEtagere(scene, loader) {
   it.saisir = (hit, ray) => {
     if (hit.object !== im || hit.instanceId == null) return false;
     local(ray);
-    saisi = corps[hit.instanceId]; corps.forEach((b) => b.wakeUp()); bouge = true; derange = true;
+    saisi = corps[hit.instanceId]; corps.forEach((b) => b.wakeUp()); bouge = true; derange = true; sons.canette(0.5);
     pointHit.copy(hit.point).applyMatrix4(inv); dirRay.copy(rl.direction);
     plan.set(new THREE.Vector3(0, 0, 1), -Math.max(saisi.position.z + 0.15, 0.4));   // on tire un peu vers soi
     cible.set(saisi.position.x, saisi.position.y, -plan.constant);
@@ -93,6 +97,7 @@ export function creerEtagere(scene, loader) {
   };
   it.lacher = () => {
     if (!saisi) return;
+    sons.mouvement(0.35, 0.7);
     if (distGlisse < 0.05 && performance.now() - tSaisie < 350) {
       // clic sec : on tape dedans, dans la direction du regard
       const f = new CANNON.Vec3(dirRay.x * 2.2, dirRay.y * 2.2 + 0.4, dirRay.z * 2.2);

@@ -2,9 +2,10 @@
    natte, kente). Vraie simulation (Verlet) : les bandes pendent, ondulent, et on les attrape à la souris
    pour tirer dessus. Tire trop fort : la bande se décroche et tombe ; elle revient quand on s'éloigne. */
 import * as THREE from "three";
-import { FIL } from "./data.js?v=41";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=41";
-import { ajouterLampe } from "./lights.js?v=41";
+import { FIL } from "./data.js?v=42";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=42";
+import { ajouterLampe } from "./lights.js?v=42";
+import * as sons from "./sons.js?v=42";
 
 const NX = 11, NY = 24, ECART = 0.14, Y_FIL = 3.35, Z_FIL = 0.32;
 // les tissus de goat, au format de ses photos (largeur / hauteur)
@@ -167,11 +168,11 @@ export function creerFil(scene) {
     if (best < 0) return false;
     bd.saisi = best; tenue = bd; bd.cible.set(bd.P[best * 3], bd.P[best * 3 + 1], bd.P[best * 3 + 2]);
     plan.set(new THREE.Vector3(0, 0, 1), -Math.max(Z_FIL + 0.25, bd.cible.z));
-    actif = 6;
+    actif = 6; sons.tissu(1);
     return true;
   };
   it.glisser = (ray) => { if (!tenue) return; versLocal(ray); if (rl.intersectPlane(plan, tmp)) tenue.cible.copy(tmp); };
-  it.lacher = () => { if (tenue) tenue.saisi = -1; tenue = null; };
+  it.lacher = () => { if (tenue) { tenue.saisi = -1; sons.tissu(0.6); } tenue = null; };
   it.maj = (dt, t, camZ) => {
     ecrireTextes(it, dt);
     it.lampe.bonus = it.survol;

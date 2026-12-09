@@ -4,9 +4,9 @@
    BRÛLENT et se désagrègent. Le volume vient de tranches empilées (fausse extrusion), et le bassin
    les reflète. L'arabe est dessiné par le navigateur (formes liées correctes), pas en géométrie. */
 import * as THREE from "three";
-import { TITRES, TITRES_INVERSES } from "./data.js?v=41";
-import { Z_DEPART } from "./camera.js?v=41";
-import { feu } from "./sons.js?v=41";
+import { TITRES, TITRES_INVERSES } from "./data.js?v=42";
+import { Z_DEPART } from "./camera.js?v=42";
+import { apparition, desintegration } from "./sons.js?v=42";
 
 const LARGEUR = 6.3;      // m (le couloir fait 7 m)
 const Y = 2.0;           // centre du titre, à peine au-dessus des yeux
@@ -197,7 +197,9 @@ export async function creerTitres(scene) {
       const disp = THREE.MathUtils.smoothstep(12 - d, 0, 10);        // brûle doucement, de 12 m à 2 m
       const a0 = T.app, d0 = T.disp;
       T.app = suivre(T.app, app, dt, 0.32); T.disp = suivre(T.disp, disp, dt, 0.3);
-      if (T.g.visible) feu((Math.abs(T.app - a0) + Math.abs(T.disp - d0)) / Math.max(dt, 1e-3) * 4);   // ça crépite pendant que ça se développe ou brûle
+      // un son quand le titre commence à apparaître, un autre quand il se désintègre
+      if (a0 <= 0.04 && T.app > 0.04 && T.disp < 0.05) apparition();
+      if (d0 <= 0.04 && T.disp > 0.04) desintegration();
       // survol : les lettres sous la souris se soulèvent (même taille, seule leur place change)
       if (T.g.visible || T.app > 0) T.lettres.maj(dt, survol && survol.object === T.face && T.disp < 0.05 ? survol.uv : null);
       T.g.visible = T.app > 0.001 && T.disp < 0.999;

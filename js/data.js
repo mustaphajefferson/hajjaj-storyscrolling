@@ -4,12 +4,14 @@
    ========================================================================= */
 
 // Dimensions du couloir (mètres ; la caméra est à hauteur d'œil, 1,62 m) et le long du couloir (z vers -z)
+// accueil : "eau" (lac étoilé + remparts + bab, essai V21) ou "rideau" (rideau de fer, V18-V20)
+export const ACCUEIL = "eau";
 export const COULOIR = {
   largeur: 7,          // mur à mur
   eau: 4.4,            // largeur du bassin central
   hauteur: 7,
   debut: 8,            // z de l'entrée
-  avant: 10,           // le sol (bassin + pavés) continue jusque devant le rideau de l'accueil
+  avant: 24,           // le sol (bassin + pavés) continue devant l'entrée : la chaussée de l'accueil
   porte: -194,         // z du mur du fond (la grande porte)
   fin: -208,           // fond de la pièce lumineuse derrière
 };

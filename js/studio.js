@@ -2,9 +2,10 @@
    visiteur qui photographie : clic = le flash crépite, et un tirage apparaît sur le mur
    (il se révèle comme un Polaroid). Chaque clic, une autre star. */
 import * as THREE from "three";
-import { STUDIO } from "./data.js?v=41";
-import { station, toile, usure, souffle, note } from "./peint.js?v=41";
-import { motif } from "./cloth.js?v=41";
+import { STUDIO } from "./data.js?v=42";
+import { station, toile, usure, souffle, note } from "./peint.js?v=42";
+import { motif } from "./cloth.js?v=42";
+import { flash as sonFlash } from "./sons.js?v=42";
 
 const TIRAGES = ["billie-eilish", "caravane", "gnawa-assis", "maia-barouh", "yakut", "tbel", "kente"];
 
@@ -45,10 +46,7 @@ export function creerStudio(scene, loader) {
   it.saisir = (hit) => {
     flash = 1; revele = 0; iT = (iT + 1) % textures.length;
     // crépitement : le condensateur qui charge puis le claquement
-    note(2400, { type: "sawtooth", duree: 0.5, gain: 0.015, filtre: 6000 });
-    souffle(0.08, { freq: 2500, q: 0.5, gain: 0.35, quand: 0.02 });
-    for (let i = 0; i < 5; i++) souffle(0.02, { freq: 6000, q: 2, gain: 0.08, quand: 0.05 + i * 0.03 + Math.random() * 0.02 });
-    note(3200, { type: "sine", duree: 1.6, gain: 0.02, quand: 0.15 });
+    sonFlash();
     setTimeout(() => { matT.map = textures[iT]; matT.needsUpdate = true; }, 250);
     return true;
   };

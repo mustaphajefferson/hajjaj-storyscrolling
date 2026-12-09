@@ -4,7 +4,8 @@
    nom et leur histoire s'écrivent à côté.
    Sources : Royal Museums Greenwich, « South African star myths ». */
 import * as THREE from "three";
-import { COULOIR } from "./data.js?v=41";
+import { COULOIR } from "./data.js?v=42";
+import { trait, plume } from "./sons.js?v=42";
 
 export const CONSTELLATIONS = [
   { nom: "Les trois cochons et les trois chiens", peuple: "Tswana · « dintsa le dikolobe »", texte: "Les trois étoiles de la ceinture d'Orion sont trois cochons ; les trois de l'épée, trois chiens qui les poursuivent.",
@@ -89,12 +90,16 @@ export function creerCiel(scene, camera) {
         const debut = 1.6 + ci * 1.3;
         K.liens.forEach((L, li) => {
           const cible = api.actif ? THREE.MathUtils.clamp((ecoule - debut - li * 0.35) / 0.7, 0, 1) : 0;
+          const k0 = L.k;
           L.k += (cible - L.k) * (1 - Math.exp(-dt * (api.actif ? 6 : 3)));
+          if (api.actif && k0 < 0.03 && L.k >= 0.03) trait(ci * 3 + li);          // chaque trait qui se trace chante
           const p = L.l.geometry.attributes.position; const a = K.pts[L.a], b = K.pts[L.b];
           p.setXYZ(1, a.x + (b.x - a.x) * L.k, a.y + (b.y - a.y) * L.k, a.z + (b.z - a.z) * L.k); p.needsUpdate = true;
           L.l.material.opacity = 0.7 * o; L.l.visible = L.k > 0.01 && o > 0.01;
         });
         const prete = api.actif && ecoule > debut + K.liens.length * 0.35 + 0.6;
+        if (prete && !K.el.classList.contains("visible")) K.tPlume = 1.8;     // la légende s'écrit : la plume
+        if (K.tPlume > 0) { K.tPlume -= dt; plume(); }
         K.el.classList.toggle("visible", prete);
         if (api.k > 0.05) {
           v.copy(K.centre).add(dome.position).project(camera);

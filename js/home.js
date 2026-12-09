@@ -3,10 +3,10 @@
    et l'invitation. « Lever le rideau » (clic, molette ou clic sur le rideau) : le titre brûle, le rideau
    remonte, on entre. */
 import * as THREE from "three";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=41";
-import { TITRES } from "./data.js?v=41";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=42";
+import { TITRES } from "./data.js?v=42";
 
-export function monterAccueil({ onMusique } = {}) {
+export function monterAccueil({ onMusique, titre: avecTitre = true, texte = "Lever le rideau" } = {}) {
   const el = document.createElement("section");
   el.className = "accueil"; el.setAttribute("aria-label", "Accueil");
   el.innerHTML = `<canvas class="accueil-titre" aria-label="Hassan Hajjaj · My Rock Stars"></canvas>
@@ -21,12 +21,13 @@ export function monterAccueil({ onMusique } = {}) {
   // le mur d'étagères est en 3D, dans la scène de la ruelle (rayonnage.js) : ici, le titre et les boutons
   /* ---------- le titre (même shader que dans la ruelle) ---------- */
   const cv = el.querySelector(".accueil-titre");
-  const rendu = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "high-performance" });
-  rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+  if (!avecTitre) cv.style.display = "none";
+  const rendu = !avecTitre ? null : new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "high-performance" });
+  rendu?.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.z = 10;
   let titre = null, ratioT = 1.92, mats = [], app = 0, disp = 0, lettres = null, surTitre = null;
   const T = TITRES.find((t) => t.intro);
-  Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
+  if (avecTitre) Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
     const { tex, ratio, lettres: Lt } = textureTitre(T); ratioT = ratio; lettres = Lt;
     const geo = new THREE.PlaneGeometry(6, 6 / ratio);
     titre = new THREE.Group(); scene.add(titre);
@@ -40,7 +41,7 @@ export function monterAccueil({ onMusique } = {}) {
   });
   function taille() {
     const w = innerWidth, h = innerHeight;
-    rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    rendu?.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
     // le titre occupe ~70 % de la largeur (moins s'il manque de hauteur), un peu au-dessus du centre
     const hv = 2 * Math.tan(THREE.MathUtils.degToRad(15)) * 10, lv = hv * cam.aspect;
     if (titre) { const s = Math.min(lv * 0.72 / 6, hv * 0.55 / (6 / ratioT)); titre.scale.setScalar(s); titre.position.y = hv * 0.1; }
@@ -80,13 +81,13 @@ export function monterAccueil({ onMusique } = {}) {
     if (depart || go.disabled) return;
     depart = 1; tDepart = (performance.now() - t0) / 1000; el.classList.add("ouvre");
     resoudre();
-    setTimeout(() => { actif = false; cancelAnimationFrame(raf); rendu.dispose(); el.remove(); }, 4300);
+    setTimeout(() => { actif = false; cancelAnimationFrame(raf); rendu?.dispose(); el.remove(); }, 4300);
   }
   go.addEventListener("click", lancer);
 
   return {
     progression(p) { goTxt.innerHTML = `Chargement <b>${Math.round(p * 100)}</b> %`; },
-    pret() { go.disabled = false; goTxt.textContent = "Lever le rideau"; el.classList.add("pret"); },
+    pret() { go.disabled = false; goTxt.textContent = texte; el.classList.add("pret"); },
     parti, lancer,
   };
 }

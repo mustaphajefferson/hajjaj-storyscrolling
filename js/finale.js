@@ -2,7 +2,8 @@
    boîtes de thé, canettes, conserves…). Chaque rangée défile en sens inverse de ses voisines, à sa
    vitesse ; la molette et la souris les emballent. Au centre, le panneau « Réserver ».
    Ne tourne que quand la fin est visible (une seule boucle, rien que des transform). */
-import { clic, survol } from "./sons.js?v=41";
+import { clic, survol, mouvement } from "./sons.js?v=42";
+let dernierMvt = 0;
 
 const R = (n, w, h) => ({ src: `assets/home/rangee-${n}.webp`, w, h });
 const RANGEES = [
@@ -44,7 +45,7 @@ export function monterFin() {
   addEventListener("resize", () => construire());
 
   let boost = 0, actif = false, raf = 0, tp = 0, sx = 0;
-  fin.addEventListener("wheel", (e) => { boost = Math.min(boost + Math.abs(e.deltaY) * 0.02, 14); }, { passive: true });
+  fin.addEventListener("wheel", (e) => { boost = Math.min(boost + Math.abs(e.deltaY) * 0.02, 14); const t = performance.now(); if (t - dernierMvt > 500) { dernierMvt = t; mouvement(0.7, 0.6); } }, { passive: true });
   fin.addEventListener("pointermove", (e) => { sx = e.clientX / innerWidth - 0.5; boost = Math.min(boost + Math.abs(e.movementX || 0) * 0.01, 8); });
   function boucle(t) {
     const dt = Math.min(0.05, (t - (tp || t)) / 1000); tp = t;
