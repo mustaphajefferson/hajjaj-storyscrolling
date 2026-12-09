@@ -54,7 +54,7 @@ export const VALISE = { z: -53, cote: 1 };        // la valise, posée sur une m
 // III. Londres : sound systems, musique, la rue
 export const SONO = { z: -74, cote: 1 };          // sound system
 export const VINYLE = { z: -81, cote: -1 };       // platine + pochettes
-export const CASSETTES = { z: -81, cote: 1 };     // ghetto-blaster → « Ma musique »
+export const CASSETTES = { z: -81, cote: 1 };     // ghetto-blaster → « Sa musique »
 export const GRAFFITI = { z: -88, cote: -1 };     // mur de graffiti + bombes
 
 // IV. Andy Wahloo : Marrakech, la récup

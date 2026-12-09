@@ -74,23 +74,26 @@ body.focus .haut, body.focus .aide { opacity: 0; pointer-events: none; }
 .fin { position: fixed; inset: 0; z-index: 8; background: #07080f; color: #2a160a; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
 .fin.visible { opacity: 1; visibility: visible; transition: opacity .7s; }
 .fin-toile { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
-.fin > .fin-panneau { position: relative; z-index: 2; }
+.fin > .fin-panneau { position: relative; z-index: 2; } .fin-panneau { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: min(1000px, 92vw); color: #f4efe6; text-shadow: 0 2px 20px rgba(0,0,0,.9); animation: fin-panneau 1.4s .9s cubic-bezier(.2,.8,.2,1) both; }
 .fin-mur { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; z-index: 0; }
 .fin-rangee { flex: none; overflow: visible; will-change: transform; }
 .fin-bande { height: 100%; background-repeat: repeat-x; will-change: transform; }
-.fin-nuit { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(255,200,130,.08) 0%, rgba(7,8,15,.35) 55%, rgba(7,8,15,.9) 100%); }
-.fin-panneau { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: min(820px, 88vw); padding: 42px 56px 34px; background: #f4f2ee; border: 6px solid #111; box-shadow: 0 0 0 3px #f4f2ee, 0 30px 80px rgba(0,0,0,.6); transform: rotate(-1.2deg); animation: fin-panneau 1.4s .9s cubic-bezier(.2,.8,.2,1.2) both; }
-@keyframes fin-panneau { from { transform: translateY(40px) rotate(4deg) scale(.9); opacity: 0; } to { transform: rotate(-1.2deg); opacity: 1; } }
+.fin-nuit { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 55% 50% at 50% 50%, rgba(7,8,15,.9) 0%, rgba(7,8,15,.7) 45%, rgba(7,8,15,.3) 100%); }
+@keyframes fin-panneau { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
 .fin:not(.visible) .fin-panneau { animation: none; opacity: 0; }
 .fin-place { height: min(46vh, 430px); pointer-events: none; }
 .visuellement-cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .fin-sur, .fin-dates, .fin-retour { pointer-events: none; }
 .fin-retour { pointer-events: auto; }
 .fin-sur { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
-.fin-titre { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: clamp(30px, 4.2vw, 64px); line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; }
+.fin-titre { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: clamp(34px, 5vw, 78px); color: #fff3e2; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; }
 .fin-dates { font-size: 16px; }
-.fin-cta { margin-top: 10px; padding: 16px 44px; background: #c0262d; color: #fff3e2; text-decoration: none; font-family: "Alfa Slab One", serif; font-size: clamp(18px, 1.6vw, 24px); letter-spacing: .06em; text-transform: uppercase; border: 3px solid #111; box-shadow: 5px 5px 0 #111; transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s; }
-.fin-cta:hover { transform: translate(-2px,-2px) rotate(-1deg); box-shadow: 8px 8px 0 #111; }
+.fin-cta { position: relative; margin-top: 22px; display: inline-flex; align-items: center; gap: 16px; padding: 6px 2px 14px; color: #ffcf98; text-decoration: none; font-family: "Manrope", sans-serif; font-weight: 700; font-size: clamp(18px, 1.7vw, 26px); letter-spacing: .34em; text-transform: uppercase; }
+.fin-cta::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(255,207,152,.45); }
+.fin-cta::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: #ffcf98; box-shadow: 0 0 12px rgba(255,190,110,.8); transition: width .6s cubic-bezier(.2,.7,.2,1); }
+.fin-cta svg { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.fin-cta:hover::after { width: 100%; }
+.fin-cta:hover svg { transform: translateX(8px); }
 .fin-retour { margin-top: 18px; font-size: 13px; opacity: .65; }
 
 /* grain très léger + vignette */
@@ -156,7 +159,7 @@ body.focus .progression { opacity: 0; }
 body.ciel #scene { cursor: pointer; }
 body.ciel .progression, body.ciel .aide { opacity: 0; pointer-events: none; }
 
-/* « Ma musique » : le calque des cassettes, par-dessus le couloir */
+/* « Sa musique » : le calque des cassettes, par-dessus le couloir */
 .kas { position: fixed; inset: 0; z-index: 12; visibility: hidden; background: #070a16; clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); color: #f1e7d6; }
 .kas.ouvert { visibility: visible; clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); transition: clip-path 1.2s cubic-bezier(.7,0,.2,1); }
 .kas.ouvert.sort { clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .9s cubic-bezier(.6,0,.3,1); }

@@ -4,30 +4,30 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES } from "./data.js?v=40";
-import { creerCouloir } from "./medina.js?v=40";
-import { creerEau, goutte } from "./water.js?v=40";
-import { creerOeuvres } from "./paintings.js?v=40";
-import { creerParticules } from "./particles.js?v=40";
-import { creerTitres } from "./titles.js?v=40";
-import { creerFil } from "./cloth.js?v=40";
-import { creerEtagere } from "./shelf.js?v=40";
-import { creerSalon } from "./salon.js?v=40";
-import { creerFlottants } from "./floating.js?v=40";
-import { initLumieres, majLumieres } from "./lights.js?v=40";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=40";
-import { creerCaisses } from "./caisses.js?v=40";
-import { creerGraffiti } from "./graffiti.js?v=40";
-import { creerStudio } from "./studio.js?v=40";
-import { creerCartes, creerValise, creerSono } from "./larache.js?v=40";
-import { creerKesh } from "./kesh.js?v=40";
-import { creerCiel } from "./ciel.js?v=40";
-import { creerBloom } from "./bloom.js?v=40";
-import { monterAccueil } from "./home.js?v=40";
-import { creerRideau, Z_ACCUEIL } from "./rideau.js?v=40";
-import { couperSon, estMuet, audio } from "./musique.js?v=40";
-import * as sons from "./sons.js?v=40";
-import { monterFin } from "./finale.js?v=40";
+import { COULOIR, PARTIES } from "./data.js?v=41";
+import { creerCouloir } from "./medina.js?v=41";
+import { creerEau, goutte } from "./water.js?v=41";
+import { creerOeuvres } from "./paintings.js?v=41";
+import { creerParticules } from "./particles.js?v=41";
+import { creerTitres } from "./titles.js?v=41";
+import { creerFil } from "./cloth.js?v=41";
+import { creerEtagere } from "./shelf.js?v=41";
+import { creerSalon } from "./salon.js?v=41";
+import { creerFlottants } from "./floating.js?v=41";
+import { initLumieres, majLumieres } from "./lights.js?v=41";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=41";
+import { creerCaisses } from "./caisses.js?v=41";
+import { creerGraffiti } from "./graffiti.js?v=41";
+import { creerStudio } from "./studio.js?v=41";
+import { creerCartes, creerValise, creerSono } from "./larache.js?v=41";
+import { creerKesh } from "./kesh.js?v=41";
+import { creerCiel } from "./ciel.js?v=41";
+import { creerBloom } from "./bloom.js?v=41";
+import { monterAccueil } from "./home.js?v=41";
+import { creerRideau, Z_ACCUEIL } from "./rideau.js?v=41";
+import { couperSon, estMuet, audio } from "./musique.js?v=41";
+import * as sons from "./sons.js?v=41";
+import { monterFin } from "./finale.js?v=41";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -110,7 +110,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=40";
+import { zDepuisProgression } from "./camera.js?v=41";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -488,7 +488,7 @@ function allerDirect(z) {
 }
 window.__hajjaj = { aller: allerDirect, ouvrir, fermer, scene, ciel, particules, eau, couloir, get stations() { return stations; }, cam, camera, get etat() { return etat; } };
 
-/* ---------- « Ma musique » : les cassettes en calque, sans quitter le couloir ---------- */
+/* ---------- « Sa musique » : les cassettes en calque, sans quitter le couloir ---------- */
 let musique = null, enPause = false;
 let musiqueDepuisAccueil = false;
 // depuis le ghetto-blaster (on s'en est approché) : on quitte le focus sans animation, le calque le cache
@@ -506,7 +506,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=40"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=41"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner
@@ -523,7 +523,7 @@ if (hashDepart === "#musique") charge.then(() => setTimeout(() => ouvrirMusique(
 
 // vers « Toutes les œuvres » : fondu au noir avant de changer de page
 document.querySelector(".toutes")?.addEventListener("click", (e) => { e.preventDefault(); const h = e.currentTarget.href; document.body.classList.add("sortie"); setTimeout(() => (location.href = h), 560); });
-// le son : on peut le couper à tout moment, partout (couloir et « Ma musique »)
+// le son : on peut le couper à tout moment, partout (couloir et « Sa musique »)
 document.querySelector(".son").addEventListener("click", (e) => {
   const b = e.currentTarget, m = !estMuet(); couperSon(m);
   b.classList.toggle("muet", m); b.setAttribute("aria-pressed", String(m)); b.setAttribute("aria-label", m ? "Remettre le son" : "Couper le son");

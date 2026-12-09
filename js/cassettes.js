@@ -1,11 +1,11 @@
-/* « Ma musique » : les cassettes de Hajjaj, en calque PAR-DESSUS le couloir (pas de rechargement).
+/* « Sa musique » : les cassettes de Hajjaj, en calque PAR-DESSUS le couloir (pas de rechargement).
    Une traînée de cassettes en désordre (penchées, tournées, en zigzag) parcourue au scroll avec inertie ;
    lumière de ruelle, poussière dorée, grand titre arabe derrière. Survol = le nom ; clic = la cassette
    vient en haut à droite, face à nous ; le petit lecteur dessous lance sa boucle (provisoire).
    monterCassettes() construit tout une seule fois ; ouvrir()/fermer() l'affichent sans rien recharger.
    La boucle de rendu ne tourne que quand le calque est ouvert. */
 import * as THREE from "three";
-import { audio, boucle } from "./musique.js?v=40";
+import { audio, boucle } from "./musique.js?v=41";
 
 export async function monterCassettes({ auFermer } = {}) {
 await Promise.all([document.fonts.load('400 100px "Rakkas"', "الموسيقى"), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 60px "Manrope"')]).catch(() => {});
@@ -37,7 +37,7 @@ const amorti = (k, dt) => 1 - Math.exp(-k * dt);
 /* ---------- le calque ---------- */
 const racine = document.createElement("section"); racine.className = "kas"; racine.setAttribute("aria-hidden", "true");
 racine.innerHTML = `<canvas class="kas-gl" aria-label="Cassettes en 3D : faites défiler, survolez, cliquez pour choisir"></canvas><canvas class="kas-hud" aria-hidden="true"></canvas>
-  <div class="kas-titre"><h2>Ma musique</h2><p>Gnawa de Marrakech, dub et reggae des sound systems de Londres, hip-hop, raï, chaâbi, rock… Hajjaj photographie toujours en musique.</p><blockquote>« Je mets un morceau et je photographie en rythme. C'est presque comme si je dansais avec l'appareil photo et avec le modèle. »<cite>Hassan Hajjaj, entretien avec Taous Dahmani, 2026</cite></blockquote></div>
+  <div class="kas-titre"><h2>Sa musique</h2><p>Gnawa de Marrakech, dub et reggae des sound systems de Londres, hip-hop, raï, chaâbi, rock… Hajjaj photographie toujours en musique.</p><blockquote>« Je mets un morceau et je photographie en rythme. C'est presque comme si je dansais avec l'appareil photo et avec le modèle. »<cite>Hassan Hajjaj, entretien avec Taous Dahmani, 2026</cite></blockquote></div>
   <button class="kas-retour" type="button"><span>Revenir dans la ruelle</span><kbd>Échap</kbd><b>×</b></button>
   <button class="kas-play" type="button" aria-label="Écouter / arrêter"><span class="kas-bobines"><i></i><i></i></span><b></b></button>`;
 document.body.appendChild(racine);
@@ -189,7 +189,7 @@ const poussiere = (() => {
 const titreFond = (() => {
   const c = document.createElement("canvas"); c.width = 4096; c.height = 900; const x = c.getContext("2d");
   x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillStyle = "#e9c98f"; x.font = '400 560px "Rakkas"'; x.fillText("الموسيقى ديالي", 2048, 470);
+  x.fillStyle = "#e9c98f"; x.font = '400 560px "Rakkas"'; x.fillText("الموسيقى ديالو", 2048, 470);
   x.font = '400 300px "Rakkas"'; x.fillText("·", 120, 470);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(4.096, 0.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.13, fog: false, depthWrite: false }));

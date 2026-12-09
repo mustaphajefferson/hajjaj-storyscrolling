@@ -4,10 +4,10 @@
    vitesse variable et négative. La boucle musicale est provisoire et fabriquée en code (gamme hijaz,
    derbouka, basse) en attendant un vrai morceau. */
 import * as THREE from "three";
-import { VINYLE } from "./data.js?v=40";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=40";
-import { ajouterLampe } from "./lights.js?v=40";
-import { audio as contexteAudio, boucle, STYLES } from "./musique.js?v=40";
+import { VINYLE } from "./data.js?v=41";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=41";
+import { ajouterLampe } from "./lights.js?v=41";
+import { audio as contexteAudio, boucle, STYLES } from "./musique.js?v=41";
 
 const CY = 2.15, Y_REBORD = 1.02, R_DISQUE = 0.48, Z_DISQUE = 0.135;
 const PIVOT = new THREE.Vector2(0.56, 0.44), L_BRAS = 0.6;
