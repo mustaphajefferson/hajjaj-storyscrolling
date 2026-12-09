@@ -1,10 +1,10 @@
 /* Partie IV. Larache → Londres : les cartes postales et les timbres épinglés au mur (clic = on la retourne),
    la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre), et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
 import * as THREE from "three";
-import { CARTES, VALISE, SONO } from "./data.js?v=39";
-import { station, toile, usure, alea, souffle, note } from "./peint.js?v=39";
-import { motif } from "./cloth.js?v=39";
-import { audio, boucle } from "./musique.js?v=39";
+import { CARTES, VALISE, SONO } from "./data.js?v=40";
+import { station, toile, usure, alea, souffle, note } from "./peint.js?v=40";
+import { motif } from "./cloth.js?v=40";
+import { audio, boucle } from "./musique.js?v=40";
 
 /* ---------- cartes postales ---------- */
 const RECTO = [
@@ -78,7 +78,7 @@ export function creerCartes(scene) {
 export function creerValise(scene) {
   const S = VALISE;
   const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.6, plonge: 0.35, cible: [0, 0.75, 0.6], lampe: [[0, 3.4, 2.2], [0, 0.6, 0.6]], force: 0.6 });
-  it.noter([[0.45, 0.32, 0.95, "Malle en bois cerclée de fer : le bagage des familles qui émigrent"], [-0.2, 0.62, 0.66, "Du wax plié : les tissus du pays, emportés"], [0.25, 0.66, 0.55, "Une photo de famille"], [-0.25, 1.0, 0.36, "Couvercle tapissé de wax : le tissu africain qui voyage avec la famille"]]);
+  it.noter([[0.45, 0.32, 0.95, "Malle en bois cerclée de fer : le bagage des familles qui émigrent"], [-0.2, 0.62, 0.66, "Du wax plié : les tissus du pays, emportés"], [0.25, 0.66, 0.55, "Une photo de famille"], [-0.25, 1.0, 0.36, "Couvercle et doublure en wax : le tissu africain qui voyage avec la famille"]]);
   const cuir = toile(512, 256, (c, W, H) => { c.fillStyle = "#7a3b1c"; c.fillRect(0, 0, W, H); usure(c, W, H, 300, 0.12); c.fillStyle = "#4a2410"; c.fillRect(0, H * 0.45, W, 14); });
   // la valise est recouverte du wax de goat (fleurs rouges sur bleu)
   const mc = new THREE.MeshStandardMaterial({ map: cuir, roughness: 0.6 });
@@ -99,8 +99,7 @@ export function creerValise(scene) {
   photo.rotation.x = -Math.PI / 2; photo.rotation.z = 0.4; photo.position.set(0.25, 0.195, -0.12); val.add(photo);
   // couvercle à charnière, avec étiquettes de voyage
   const couv = new THREE.Group(); couv.position.set(0, Hb, -D / 2); val.add(couv);
-  const doublure = motif("kente"); doublure.wrapS = doublure.wrapT = THREE.RepeatWrapping;
-  const plaque = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), [mc, mc, new THREE.MeshStandardMaterial({ map: waxV, roughness: 0.75 }), new THREE.MeshStandardMaterial({ map: doublure, roughness: 0.9 }), mc, mc]), "valise");
+  const plaque = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), [mc, mc, new THREE.MeshStandardMaterial({ map: waxV, roughness: 0.75 }), new THREE.MeshStandardMaterial({ map: waxV, color: 0xd8d2c8, roughness: 0.9 }), mc, mc]), "valise");
   plaque.position.set(0, 0.03, D / 2); couv.add(plaque);
   it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["1973 : la famille quitte Larache pour Londres, avec ce qu'elle peut emporter.", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 0.55);
   let ferme = 0, cible = 0;

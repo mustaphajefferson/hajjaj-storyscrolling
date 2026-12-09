@@ -3,10 +3,10 @@
    dedans. Tout s'écroule pour de vrai. La physique ne tourne que quand quelque chose bouge. */
 import * as THREE from "three";
 import * as CANNON from "cannon-es";
-import { ETAGERE } from "./data.js?v=39";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=39";
-import { ajouterLampe } from "./lights.js?v=39";
-import { pot, POT_H } from "./objets.js?v=39";
+import { ETAGERE } from "./data.js?v=40";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=40";
+import { ajouterLampe } from "./lights.js?v=40";
+import { pot, POT_H } from "./objets.js?v=40";
 
 const LARG = 2.5, PROF = 0.32, PLANCHES = [0.55, 1.3, 2.05], EP = 0.04;
 

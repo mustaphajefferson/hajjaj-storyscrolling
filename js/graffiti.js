@@ -2,9 +2,9 @@
    par terre, des bombes de peinture. On s'approche, on clique sur une bombe pour prendre sa couleur,
    puis on peint sur le mur en glissant. Le pschhh suit le geste ; la peinture coule parfois. */
 import * as THREE from "three";
-import { GRAFFITI } from "./data.js?v=39";
-import { station, toile, usure } from "./peint.js?v=39";
-import { audio } from "./musique.js?v=39";
+import { GRAFFITI } from "./data.js?v=40";
+import { station, toile, usure } from "./peint.js?v=40";
+import { audio } from "./musique.js?v=40";
 
 const COULEURS = ["#e6007e", "#ffd400", "#1d3fbb", "#49b33a", "#ff7a00", "#f4f2ee"];
 const LW = 3.4, LH = 2.4, TW = 1280, TH = Math.round(TW * LH / LW);
@@ -56,9 +56,10 @@ export function creerGraffiti(scene) {
   // les graffitis de goat (détourés en code : le blanc devient transparent), collés un peu partout,
   // à des tailles et des angles différents, certains repassés en couleur, comme sur un vrai mur
   const GRAFS = [
-    // uniquement ceux de goat, une fois chacun, tels quels (noir)
-    ["graf-1", 0.2, 0.36, 0.3, -0.05, "#111111"], ["graf-2", 0.62, 0.22, 0.4, 0.04, "#111111"], ["graf-3", 0.88, 0.55, 0.13, 0.02, "#111111"],
-    ["graf-4", 0.42, 0.66, 0.34, -0.03, "#111111"], ["graf-5", 0.7, 0.84, 0.28, 0.06, "#111111"],
+    // uniquement ceux de goat, une fois chacun, dans leur couleur (noir, et le vert de « Grove St »)
+    ["graf-1", 0.15, 0.33, 0.24, -0.05, "#111111"], ["graf-2", 0.52, 0.16, 0.34, 0.04, "#111111"], ["graf-3", 0.9, 0.5, 0.12, 0.02, "#111111"],
+    ["graf-4", 0.36, 0.62, 0.3, -0.03, "#111111"], ["graf-5", 0.72, 0.87, 0.26, 0.06, "#111111"],
+    ["graf-6", 0.09, 0.8, 0.1, 0.2, "#111111"], ["graf-7", 0.66, 0.47, 0.15, -0.04, "#1f4a24"], ["graf-8", 0.3, 0.9, 0.26, 0.03, "#111111"],
   ];
   let restants = GRAFS.length;
   for (const [nom, x, y, l, rot, coul] of GRAFS) {

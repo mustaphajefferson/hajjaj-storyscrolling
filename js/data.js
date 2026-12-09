@@ -9,6 +9,7 @@ export const COULOIR = {
   eau: 4.4,            // largeur du bassin central
   hauteur: 7,
   debut: 8,            // z de l'entrée
+  avant: 10,           // le sol (bassin + pavés) continue jusque devant le rideau de l'accueil
   porte: -194,         // z du mur du fond (la grande porte)
   fin: -208,           // fond de la pièce lumineuse derrière
 };

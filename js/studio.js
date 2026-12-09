@@ -2,9 +2,9 @@
    visiteur qui photographie : clic = le flash crépite, et un tirage apparaît sur le mur
    (il se révèle comme un Polaroid). Chaque clic, une autre star. */
 import * as THREE from "three";
-import { STUDIO } from "./data.js?v=39";
-import { station, toile, usure, souffle, note } from "./peint.js?v=39";
-import { motif } from "./cloth.js?v=39";
+import { STUDIO } from "./data.js?v=40";
+import { station, toile, usure, souffle, note } from "./peint.js?v=40";
+import { motif } from "./cloth.js?v=40";
 
 const TIRAGES = ["billie-eilish", "caravane", "gnawa-assis", "maia-barouh", "yakut", "tbel", "kente"];
 
@@ -24,10 +24,13 @@ export function creerStudio(scene, loader) {
   const sol = it.ajoute(new THREE.Mesh(geoSol, mSol), "fond"); sol.position.set(-0.5, 0.012, 0.03); g.add(sol);
   // barre qui tient le fond, et l'enseigne peinte du studio
   const metal = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.4, metalness: 0.6 });
+  const cadreE = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.9 });
   const barre = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.4, 8), metal); barre.rotation.z = Math.PI / 2; barre.position.set(-0.5, 2.64, 0.06); g.add(barre);
-  const ens = toile(1024, 256, (c, W, H) => { c.fillStyle = "#1d3fbb"; c.fillRect(0, 0, W, H); c.strokeStyle = "#ffd400"; c.lineWidth = 10; c.strokeRect(14, 14, W - 28, H - 28); c.fillStyle = "#ffd400"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '400 120px "Rakkas"'; c.fillText("ستوديو", W * 0.26, H * 0.52); c.fillStyle = "#f4f2ee"; c.font = '400 70px "Alfa Slab One"'; c.fillText("STUDIO PHOTO", W * 0.66, H * 0.42); c.font = '600 34px "Manrope"'; c.fillText("Portraits · Marrakech", W * 0.66, H * 0.72); usure(c, W, H, 90, 0.18); });
-  const enseigne = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.47), new THREE.MeshStandardMaterial({ map: ens, roughness: 0.7 })); enseigne.position.set(0.1, 3.05, 0.03); g.add(enseigne);
-  it.noter([[0.1, 3.05, 0.06, "Enseigne peinte à la main, comme celles des studios de quartier"], [-0.5, 1.6, 0.06, "Un wax du marché tendu sur une barre : tout son studio"], [1.25, 1.6, 0.07, "Il a commencé au Polaroid, à la fin des années 80"]]);
+  // l'enseigne : le panneau peint de goat (« One Love Hair Cut », coiffeur de rue peint à la main)
+  const ens = new THREE.TextureLoader().load("assets/studio/enseigne.webp"); ens.colorSpace = THREE.SRGBColorSpace; ens.anisotropy = 8;
+  const enseigne = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5 * 363 / 642, 0.03), [cadreE, cadreE, cadreE, cadreE, new THREE.MeshStandardMaterial({ map: ens, roughness: 0.75 }), cadreE]);
+  enseigne.position.set(0.1, 3.2, 0.05); enseigne.rotation.z = -0.015; g.add(enseigne);
+  it.noter([[0.1, 3.2, 0.08, "Enseigne peinte à la main, comme celles des coiffeurs et studios de quartier"], [-0.5, 1.6, 0.06, "Un wax du marché tendu sur une barre : tout son studio"], [1.25, 1.6, 0.07, "Il a commencé au Polaroid, à la fin des années 80"]]);
   // le flash part de là où on se tient (c'est le visiteur qui photographie)
   const eclair = new THREE.PointLight(0xf4f6ff, 0, 8, 1.4); eclair.position.set(0.2, 1.7, 2.2); g.add(eclair);
 

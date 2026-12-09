@@ -6,10 +6,10 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { COULOIR, OCCUPE, TITRES } from "./data.js?v=39";
-import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=39";
-import { textureHalo } from "./textures.js?v=39";
-import { motif } from "./cloth.js?v=39";
+import { COULOIR, OCCUPE, TITRES } from "./data.js?v=40";
+import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=40";
+import { textureHalo } from "./textures.js?v=40";
+import { motif } from "./cloth.js?v=40";
 
 let graine = 41;
 const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
@@ -115,13 +115,14 @@ export function creerCouloir(scene, renderer) {
   const hauteurA = (cote, z) => (facades.find((f) => f.cote === cote && z <= f.z0 && z >= f.z1) || { h: 6 }).h;
 
   /* ---------- sol : pavés + bordure de pierre autour du bassin ---------- */
-  const P = paves(); P.map.repeat.set(1.3 / 1.6, L / 1.6); P.normalMap.repeat.copy(P.map.repeat); P.map.anisotropy = aniso;
+  const LS = L + COULOIR.avant, zs = zc + COULOIR.avant / 2;          // le sol continue devant l'entrée (accueil)
+  const P = paves(); P.map.repeat.set(1.3 / 1.6, LS / 1.6); P.normalMap.repeat.copy(P.map.repeat); P.map.anisotropy = aniso;
   const bw = (W - E) / 2;
   const matSol = new THREE.MeshStandardMaterial({ map: P.map, normalMap: P.normalMap, roughness: 0.8, color: 0xb0a898 });
   const matBord = new THREE.MeshStandardMaterial({ color: 0x8c8274, roughness: 0.85, map: P.map });
   for (const s of [-1, 1]) {
-    const sol = new THREE.Mesh(new THREE.PlaneGeometry(bw, L), matSol); sol.rotation.x = -Math.PI / 2; sol.position.set(s * (E / 2 + bw / 2), 0, zc); g.add(sol);
-    const bord = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, L), matBord); bord.position.set(s * (E / 2 + 0.11), -0.17, zc); g.add(bord);
+    const sol = new THREE.Mesh(new THREE.PlaneGeometry(bw, LS), matSol); sol.rotation.x = -Math.PI / 2; sol.position.set(s * (E / 2 + bw / 2), 0, zs); g.add(sol);
+    const bord = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, LS), matBord); bord.position.set(s * (E / 2 + 0.11), -0.17, zs); g.add(bord);
   }
 
   /* ---------- portes, fenêtres, affiches, enseignes ---------- */

@@ -4,8 +4,9 @@
    BRÛLENT et se désagrègent. Le volume vient de tranches empilées (fausse extrusion), et le bassin
    les reflète. L'arabe est dessiné par le navigateur (formes liées correctes), pas en géométrie. */
 import * as THREE from "three";
-import { TITRES, TITRES_INVERSES } from "./data.js?v=39";
-import { Z_DEPART } from "./camera.js?v=39";
+import { TITRES, TITRES_INVERSES } from "./data.js?v=40";
+import { Z_DEPART } from "./camera.js?v=40";
+import { feu } from "./sons.js?v=40";
 
 const LARGEUR = 6.3;      // m (le couloir fait 7 m)
 const Y = 2.0;           // centre du titre, à peine au-dessus des yeux
@@ -57,48 +58,42 @@ export function textureTitre(T) {
   return { tex, ratio: W / H, lettres: creerLettres(lettres, W, H, [1 - b0 / H, 1 - b1 / H]) };
 }
 
-/* Les lettres bougent sans changer de taille : chacune est une colonne du canevas, avec son propre
-   décalage (x, y, angle) suivi par un ressort. Sous la souris elles se soulèvent, s'écartent un peu
-   et penchent, puis retombent en rebondissant. Le shader va chercher la lettre à sa nouvelle place. */
+/* Au survol, le texte ondule comme une étoffe soulevée : chaque ligne a NN « nœuds » répartis sur sa
+   largeur, chacun avec son décalage (x, y) suivi par un ressort. Entre deux nœuds, le décalage est
+   interpolé en douceur : les lettres se soulèvent ENTIÈRES (aucune découpe), s'écartent un peu autour
+   de la souris, puis retombent en rebondissant. */
+const NN = 24;
 function creerLettres(L, W, H, bandes) {
-  const LX = 1024;
-  const ids = new Uint8Array(LX * 3 * 4).fill(255);
-  L.forEach((l, i) => {
-    const a = Math.max(0, Math.floor(l.x0 / W * LX)), b = Math.min(LX - 1, Math.ceil(l.x1 / W * LX));
-    for (let x = a; x <= b; x++) ids[(l.ligne * LX + x) * 4] = i;
-  });
-  const tIds = new THREE.DataTexture(ids, LX, 3, THREE.RGBAFormat, THREE.UnsignedByteType);
-  tIds.magFilter = tIds.minFilter = THREE.NearestFilter; tIds.needsUpdate = true;
-  // décalages en tableau de uniforms (pas de texture flottante : certaines cartes graphiques les affichent mal)
-  const uL = Array.from({ length: NB }, (_, i) => new THREE.Vector4(0, 0, 0, L[i] ? L[i].cx / W : 0));
-  const uLy = new THREE.Vector3(...[0, 1, 2].map((k) => { const l = L.find((x) => x.ligne === k); return l ? 1 - l.cy / H : 0.5; }));
-  const etat = L.map(() => ({ x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0 }));
   const R = W / H;
+  const lignes = [0, 1, 2].map((k) => { const l = L.find((x) => x.ligne === k); return { cy: l ? 1 - l.cy / H : 0.5, amp: l ? l.amp : 0 }; });
+  const uN = Array.from({ length: NN * 3 }, () => new THREE.Vector2());
+  const etat = uN.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }));
   let calme = true;
   function maj(dt, souris) {
     if (calme && !souris) return;
     calme = !souris;
     const n = Math.max(1, Math.round(dt / 0.008)), h = dt / n;
-    L.forEach((l, i) => {
-      const e = etat[i];
-      let tx = 0, ty = 0, tr = 0;
-      if (souris) {
-        const dx = (l.cx / W - souris.x) * R, dy = (1 - l.cy / H) - souris.y;
-        const g = Math.exp(-(dx * dx + dy * dy) / 0.022);
-        ty = 0.045 * l.amp * g;
-        tx = Math.sign(dx) * Math.min(Math.abs(dx), 0.15) * 0.07 * l.amp * g;
-        tr = -Math.sign(dx) * Math.min(Math.abs(dx) * 3, 1) * 0.12 * g;
+    for (let k = 0; k < 3; k++) {
+      const { cy, amp } = lignes[k];
+      for (let i = 0; i < NN; i++) {
+        const e = etat[k * NN + i];
+        let tx = 0, ty = 0;
+        if (souris && amp) {
+          const dx = (i / (NN - 1) - souris.x) * R, dy = cy - souris.y;
+          const g = Math.exp(-(dx * dx) / 0.05 - (dy * dy) / 0.03);
+          ty = 0.04 * amp * g;
+          tx = Math.sign(dx) * Math.min(Math.abs(dx), 0.25) * 0.05 * amp * g / R;
+        }
+        for (let j = 0; j < n; j++) {
+          e.vx += ((tx - e.x) * 120 - e.vx * 8) * h; e.x += e.vx * h;
+          e.vy += ((ty - e.y) * 120 - e.vy * 8) * h; e.y += e.vy * h;
+        }
+        if (Math.abs(e.x) + Math.abs(e.y) + Math.abs(e.vx) + Math.abs(e.vy) > 1e-4) calme = false;
+        uN[k * NN + i].set(e.x, e.y);
       }
-      for (let k = 0; k < n; k++) {
-        e.vx += ((tx - e.x) * 140 - e.vx * 9) * h; e.x += e.vx * h;
-        e.vy += ((ty - e.y) * 140 - e.vy * 9) * h; e.y += e.vy * h;
-        e.vr += ((tr - e.r) * 140 - e.vr * 9) * h; e.r += e.vr * h;
-      }
-      if (Math.abs(e.x) + Math.abs(e.y) + Math.abs(e.r) + Math.abs(e.vy) + Math.abs(e.vr) > 1e-4) calme = false;
-      uL[i].x = e.x / R; uL[i].y = e.y; uL[i].z = e.r;
-    });
+    }
   }
-  return { uniforms: { uIds: { value: tIds }, uL: { value: uL }, uLy: { value: uLy }, uRatio: { value: R }, uBandes: { value: new THREE.Vector2(...bandes) } }, maj };
+  return { uniforms: { uN: { value: uN }, uRatio: { value: R }, uBandes: { value: new THREE.Vector2(...bandes) } }, maj };
 }
 
 export const vertTitre = /* glsl */`
@@ -108,7 +103,7 @@ export const vertTitre = /* glsl */`
     #include <fog_vertex>
   }`;
 export const fragTitre = /* glsl */`
-  uniform sampler2D map, uIds; uniform vec4 uL[${NB}]; uniform vec3 uLy; uniform float uApp, uDisp, uTemps, uSombre, uGraine, uGras, uRatio; uniform vec2 uSouris, uBandes;
+  uniform sampler2D map; uniform vec2 uN[${NN * 3}]; uniform float uApp, uDisp, uTemps, uSombre, uGraine, uGras, uRatio; uniform vec2 uSouris, uBandes;
   varying vec2 vUv;
   #include <fog_pars_fragment>
   float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -116,26 +111,17 @@ export const fragTitre = /* glsl */`
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
   float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * n(p); p *= 2.07; a *= 0.5; } return v; }
   void main() {
-    // chaque lettre a son décalage : on cherche, ligne par ligne, quelle lettre arrive ici
+    // chaque ligne ondule : décalage interpolé entre ses nœuds, on va chercher le texte à sa nouvelle place
     float a = 0.0;
-    // dérivées prises sur vUv (continu) : sinon, aux bords des colonnes déplacées, q saute, la carte
-    // graphique croit à un énorme zoom arrière et lit un mipmap flou = les fins « cadres blancs »
     vec2 gx = dFdx(vUv), gy = dFdy(vUv);
+    float u = clamp(vUv.x, 0.0, 1.0) * ${NN - 1}.0;
+    int i0 = int(min(floor(u), ${NN - 2}.0)); float f = smoothstep(0.0, 1.0, u - float(i0));
     for (int L = 0; L < 3; L++) {
-      float fl = float(L);
       float haut = L == 0 ? 1.0 : (L == 1 ? uBandes.x : uBandes.y);
       float bas = L == 0 ? uBandes.x : (L == 1 ? uBandes.y : 0.0);
-      float id = floor(texture2D(uIds, vec2(vUv.x, (fl + 0.5) / 3.0)).r * 255.0 + 0.5);
-      if (id > 254.0 || id >= ${NB}.0) { if (vUv.y <= haut && vUv.y > bas) a = max(a, textureGrad(map, vUv, gx, gy).a); continue; }
-      vec4 o = uL[int(id)];
-      vec2 c = vec2(o.w, L == 0 ? uLy.x : (L == 1 ? uLy.y : uLy.z));
-      vec2 d = vUv - c - o.xy; d.x *= uRatio;
-      float cs = cos(-o.z), sn = sin(-o.z);
-      d = vec2(cs * d.x - sn * d.y, sn * d.x + cs * d.y); d.x /= uRatio;
-      vec2 q = c + d;
+      vec2 o = mix(uN[L * ${NN} + i0], uN[L * ${NN} + i0 + 1], f);
+      vec2 q = vUv - o;
       if (q.y > haut || q.y <= bas) continue;
-      float id2 = floor(texture2D(uIds, vec2(q.x, (fl + 0.5) / 3.0)).r * 255.0 + 0.5);
-      if (abs(id2 - id) > 0.5) continue;
       a = max(a, textureGrad(map, q, gx, gy).a);
     }
     if (a < 0.02) discard;
@@ -209,7 +195,9 @@ export async function creerTitres(scene) {
         ? THREE.MathUtils.smoothstep(Z_DEPART - camZ, 0.4, 7.5)    // titre de l'expo : se développe lentement sur les premiers mètres
         : THREE.MathUtils.smoothstep(25 - d, 0, 8);                // invisible au loin, apparaît vers 25 → 17 m
       const disp = THREE.MathUtils.smoothstep(12 - d, 0, 10);        // brûle doucement, de 12 m à 2 m
+      const a0 = T.app, d0 = T.disp;
       T.app = suivre(T.app, app, dt, 0.32); T.disp = suivre(T.disp, disp, dt, 0.3);
+      if (T.g.visible) feu((Math.abs(T.app - a0) + Math.abs(T.disp - d0)) / Math.max(dt, 1e-3) * 4);   // ça crépite pendant que ça se développe ou brûle
       // survol : les lettres sous la souris se soulèvent (même taille, seule leur place change)
       if (T.g.visible || T.app > 0) T.lettres.maj(dt, survol && survol.object === T.face && T.disp < 0.05 ? survol.uv : null);
       T.g.visible = T.app > 0.001 && T.disp < 0.999;

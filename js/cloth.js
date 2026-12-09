@@ -2,9 +2,9 @@
    natte, kente). Vraie simulation (Verlet) : les bandes pendent, ondulent, et on les attrape à la souris
    pour tirer dessus. Tire trop fort : la bande se décroche et tombe ; elle revient quand on s'éloigne. */
 import * as THREE from "three";
-import { FIL } from "./data.js?v=39";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=39";
-import { ajouterLampe } from "./lights.js?v=39";
+import { FIL } from "./data.js?v=40";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=40";
+import { ajouterLampe } from "./lights.js?v=40";
 
 const NX = 11, NY = 24, ECART = 0.14, Y_FIL = 3.35, Z_FIL = 0.32;
 // les tissus de goat, au format de ses photos (largeur / hauteur)
@@ -149,7 +149,9 @@ export function creerFil(scene) {
 
   it.cible = new THREE.Object3D(); it.cible.position.set(0, 2.55, 0); g.add(it.cible);
   it.cibles = cibles;
-  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.6, 1.9), new THREE.Vector3(0, 2.4, 0.2), 0.55, 0.64);
+  // deux lampes croisées : les quatre tissus sont éclairés de façon égale, sans point chaud au milieu
+  it.lampe = ajouterLampe(g, new THREE.Vector3(-1.5, 5.8, 2.6), new THREE.Vector3(-1.35, 2.5, 0.2), 0.3, 0.52);
+  ajouterLampe(g, new THREE.Vector3(1.5, 5.8, 2.6), new THREE.Vector3(1.35, 2.5, 0.2), 0.3, 0.52);
   texteMur(g, { date: "Fil à linge", titre: "Tissus", technique: ["Kanga et wax du marché", "Tirez sur les tissus"], paragraphes: ["Hajjaj chine au marché les tissus de ses fonds et des tenues de ses modèles : wax, kente, nattes en plastique, imprimés aux faux logos de luxe.", "Il dessine et fait coudre les vêtements lui-même : la mode est son premier métier."] }, total + 0.6, 2.3)
     .forEach((m) => (it.textes ||= []).push(m));
 

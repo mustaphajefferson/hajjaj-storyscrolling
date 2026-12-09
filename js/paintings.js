@@ -2,9 +2,10 @@
    lampe de tableau en laiton, ombre de contact, petit cartel, et le texte écrit sur le mur qui
    se révèle quand on s'approche (clic). */
 import * as THREE from "three";
-import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=39";
-import { textureBloc } from "./textures.js?v=39";
-import { ajouterLampe } from "./lights.js?v=39";
+import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=40";
+import { textureBloc } from "./textures.js?v=40";
+import { ajouterLampe } from "./lights.js?v=40";
+import { plume, compteur } from "./sons.js?v=40";
 
 export const HAUT = 2.0;          // hauteur des œuvres (m)
 export const CENTRE_Y = 2.25;     // centre des œuvres : un peu au-dessus des yeux
@@ -76,6 +77,7 @@ export function ecrireTextes(it, dt) {
   const cible = it.k > 0.6 ? 1 : 0;
   it.ecrit = it.ecrit || 0;
   it.ecrit = cible ? Math.min(1, it.ecrit + dt * 0.19) : Math.max(0, it.ecrit - dt * 1.5);
+  if (cible && it.ecrit < 1) plume();          // la plume gratte le mur tant que ça s'écrit
   it.textes.forEach((m, i) => {
     const p = THREE.MathUtils.clamp(it.ecrit * 1.5 - i * 0.45, 0, 1);
     m.material.uniforms.uP.value = p; m.visible = p > 0;
@@ -152,7 +154,7 @@ function compteurDate(a, b, ech) {
     maj(dt, p, regarde) {
       mesh.visible = p > 0.02; mesh.material.opacity = THREE.MathUtils.smoothstep(p, 0.02, 0.15);
       if (!mesh.visible) { f = cible = 0; minuterie = 2.2; return; }
-      if (regarde) { minuterie -= dt; if (minuterie <= 0) { cible = 1 - cible; minuterie = 3.4; } }
+      if (regarde) { minuterie -= dt; if (minuterie <= 0) { cible = 1 - cible; minuterie = 3.4; compteur(); } }
       f += THREE.MathUtils.clamp(cible - f, -dt * 1.1, dt * 1.1);
       const q = Math.round(f * 200);
       if (q !== dessine) { dessine = q; dessiner(); }
