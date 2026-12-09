@@ -2,7 +2,7 @@
    boîtes de thé, canettes, conserves…). Chaque rangée défile en sens inverse de ses voisines, à sa
    vitesse ; la molette et la souris les emballent. Au centre, le panneau « Réserver ».
    Ne tourne que quand la fin est visible (une seule boucle, rien que des transform). */
-import { clic, survol, mouvement } from "./sons.js?v=44";
+import { clic, survol, mouvement } from "./sons.js?v=45";
 let dernierMvt = 0;
 
 const R = (n, w, h) => ({ src: `assets/home/rangee-${n}.webp`, w, h });
