@@ -316,3 +316,34 @@ export function grandePorte(S = 1, sansRelief = false) {
   const t = tex(c, true, false), n = normales(cH, 4); n.wrapS = n.wrapT = THREE.ClampToEdgeWrapping;
   return { map: t, normalMap: n };
 }
+
+// affiche faite d'une des images de goat (pochettes, affiches, photos) : collée, jaunie, déchirée
+export function afficheRef(i, src) {
+  graine = 900 + i * 17;
+  const W = 512, H = 720, [c, ctx] = toile(W, H);
+  ctx.fillStyle = "#d9cdb4"; ctx.fillRect(0, 0, W, H);
+  const dechirures = [];
+  for (let k = 0; k < 4; k++) { const pts = []; for (let t = 0; t <= 1; t += 0.1) pts.push(r()); dechirures.push([Math.floor(r() * 4), r(), 0.15 + r() * 0.35, pts]); }
+  const t = tex(c, true, false);
+  const im = new Image();
+  im.onload = () => {
+    const s = Math.max(W / im.width, H / im.height);
+    ctx.drawImage(im, (W - im.width * s) / 2, (H - im.height * s) / 2, im.width * s, im.height * s);
+    taches(ctx, W, H, 30, 20, 140, "rgba(120,100,60,A)", 0.05, 0.22);
+    ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(W / 2 - 1, 0, 2, H); ctx.fillRect(0, H / 2 - 1, W, 2);
+    grain(ctx, W, H, 9000, 0.12);
+    ctx.globalCompositeOperation = "destination-out";
+    for (const [bord, p0, larg, pts] of dechirures) {
+      ctx.beginPath(); let n = 0;
+      if (bord === 0) { ctx.moveTo(p0 * W, 0); for (let u = 0; u <= 1; u += 0.1) ctx.lineTo((p0 + u * larg) * W, pts[n++] * 90 * Math.sin(u * Math.PI)); }
+      else if (bord === 1) { ctx.moveTo(p0 * W, H); for (let u = 0; u <= 1; u += 0.1) ctx.lineTo((p0 + u * larg) * W, H - pts[n++] * 140 * Math.sin(u * Math.PI)); }
+      else if (bord === 2) { ctx.moveTo(0, p0 * H); for (let u = 0; u <= 1; u += 0.1) ctx.lineTo(pts[n++] * 90 * Math.sin(u * Math.PI), (p0 + u * larg) * H); }
+      else { ctx.moveTo(W, p0 * H); for (let u = 0; u <= 1; u += 0.1) ctx.lineTo(W - pts[n++] * 120 * Math.sin(u * Math.PI), (p0 + u * larg) * H); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    t.needsUpdate = true;
+  };
+  im.src = src;
+  return t;
+}

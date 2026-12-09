@@ -2,9 +2,9 @@
    par terre, des bombes de peinture. On s'approche, on clique sur une bombe pour prendre sa couleur,
    puis on peint sur le mur en glissant. Le pschhh suit le geste ; la peinture coule parfois. */
 import * as THREE from "three";
-import { GRAFFITI } from "./data.js";
-import { station, toile, usure } from "./peint.js";
-import { audio } from "./musique.js";
+import { GRAFFITI } from "./data.js?v=38";
+import { station, toile, usure } from "./peint.js?v=38";
+import { audio } from "./musique.js?v=38";
 
 const COULEURS = ["#e6007e", "#ffd400", "#1d3fbb", "#49b33a", "#ff7a00", "#f4f2ee"];
 const LW = 3.4, LH = 2.4, TW = 1280, TH = Math.round(TW * LH / LW);
@@ -66,7 +66,26 @@ export function creerGraffiti(scene) {
     const B = { m, c, v: 0, e: 0 }; m.userData.bombe = B; return B;
   });
   // l'état d'origine (pour effacer ce qu'on a peint) + deux plaques : la consigne et « effacer »
-  const origine = ctx.getImageData(0, 0, TW, TH);
+  let origine = ctx.getImageData(0, 0, TW, TH);
+  // les graffitis de goat (détourés en code : le blanc devient transparent), collés un peu partout,
+  // à des tailles et des angles différents, certains repassés en couleur, comme sur un vrai mur
+  const GRAFS = [
+    ["graf-1", 0.07, 0.58, 0.2, -0.06, "#111111"], ["graf-2", 0.5, 0.08, 0.3, 0.05, "#111111"], ["graf-3", 0.9, 0.5, 0.1, 0.02, "#f4f2ee"],
+    ["graf-4", 0.36, 0.86, 0.26, -0.04, "#1d3fbb"], ["graf-5", 0.83, 0.88, 0.22, 0.07, "#111111"], ["graf-2", 0.14, 0.42, 0.16, -0.12, "#e6007e"],
+  ];
+  let restants = GRAFS.length;
+  for (const [nom, x, y, l, rot, coul] of GRAFS) {
+    const im = new Image();
+    im.onload = () => {
+      const w = l * TW, h = w * im.height / im.width;
+      const o = document.createElement("canvas"); o.width = Math.ceil(w); o.height = Math.ceil(h); const oc = o.getContext("2d");
+      oc.drawImage(im, 0, 0, w, h); oc.globalCompositeOperation = "source-in"; oc.fillStyle = coul; oc.fillRect(0, 0, w, h);
+      ctx.save(); ctx.translate(x * TW, y * TH); ctx.rotate(rot); ctx.globalAlpha = 0.92; ctx.drawImage(o, -w / 2, -h / 2); ctx.restore();
+      tex.needsUpdate = true;
+      if (--restants === 0) origine = ctx.getImageData(0, 0, TW, TH);
+    };
+    im.src = `assets/graffiti/${nom}.webp`;
+  }
   const plaque = (txt, w, fond, encre) => toile(512, 96, (c, W2, H2) => { c.fillStyle = fond; c.fillRect(0, 0, W2, H2); c.fillStyle = encre; c.font = '400 34px "Alfa Slab One"'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, W2 / 2, H2 / 2 + 2); }, { grainA: 0.04 });
   const consigne = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.28), new THREE.MeshStandardMaterial({ map: plaque("PEIGNEZ PAR-DESSUS", 1.5, "#111111", "#ffd400"), roughness: 0.6 }));
   consigne.position.set(-LW / 2 + 0.85, 0.25 + LH + 0.2, 0.025); g.add(consigne);

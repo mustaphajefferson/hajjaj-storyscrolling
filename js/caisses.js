@@ -2,10 +2,20 @@
    caisses du dessus sont pleines de bouteilles remplies à des niveaux différents (l'orgue). On s'approche, et la souris qui passe sur les
    bouteilles joue une mélodie (gamme marocaine) ; un clic fait sauter la bouteille. */
 import * as THREE from "three";
-import { CAISSES } from "./data.js";
-import { station, toile, usure, note } from "./peint.js";
+import { CAISSES } from "./data.js?v=38";
+import { station, toile, usure, note } from "./peint.js?v=38";
 
+// faces avant photographiées (fournies par goat) : caisses Coca rouges (latin / arabe) et verte
+const PHOTOS = { "#c8202a": ["coca-1", "coca-2", "coca-3"], "#1e8c45": ["vert"] };
+const chargeur = new THREE.TextureLoader();
+const cachePhotos = {};
+function texPhoto(nom) {
+  if (!cachePhotos[nom]) { const t = chargeur.load(`assets/objets/caisse-${nom}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cachePhotos[nom] = t; }
+  return cachePhotos[nom];
+}
+let nPhoto = 0;
 function texCaisse(couleur, mot) {
+  const ph = PHOTOS[couleur]; if (ph) return texPhoto(ph[nPhoto++ % ph.length]);
   return toile(512, 160, (c, W, H) => {
     c.fillStyle = couleur; c.fillRect(0, 0, W, H);
     c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(0, H - 18, W, 18);

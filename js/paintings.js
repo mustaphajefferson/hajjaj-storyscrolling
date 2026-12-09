@@ -2,9 +2,9 @@
    lampe de tableau en laiton, ombre de contact, petit cartel, et le texte écrit sur le mur qui
    se révèle quand on s'approche (clic). */
 import * as THREE from "three";
-import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js";
-import { textureBloc } from "./textures.js";
-import { ajouterLampe } from "./lights.js";
+import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=38";
+import { textureBloc } from "./textures.js?v=38";
+import { ajouterLampe } from "./lights.js?v=38";
 
 export const HAUT = 2.0;          // hauteur des œuvres (m)
 export const CENTRE_Y = 2.25;     // centre des œuvres : un peu au-dessus des yeux
@@ -79,6 +79,7 @@ export function ecrireTextes(it, dt) {
   it.textes.forEach((m, i) => {
     const p = THREE.MathUtils.clamp(it.ecrit * 1.5 - i * 0.45, 0, 1);
     m.material.uniforms.uP.value = p; m.visible = p > 0;
+    m.userData.date?.maj(dt, p, it.k > 0.6);
   });
 }
 
@@ -86,8 +87,10 @@ export function ecrireTextes(it, dt) {
 export function texteMur(g, { date, titre, technique, paragraphes }, largeurElement, centreY) {
   const blocs = [];
   if (!TEXTE_MUR) return blocs;
+  // double date (grégorien / hégire) : elle n'est pas écrite dans le bloc, c'est un compteur qui roule
+  const dd = /^(\d{4})\/(\d{4})$/.exec(date || "");
   const gauche = textureBloc([
-    { texte: date, taille: 40, poids: 600, couleur: "#bdb6aa", apres: 30 },
+    { texte: date, taille: 40, poids: 600, couleur: dd ? "rgba(0,0,0,0)" : "#bdb6aa", apres: 30 },
     { texte: titre, police: "Alfa Slab One", taille: 84, interligne: 1.12, couleur: "#f1ebdf", majuscules: true, apres: 34 },
     ...technique.map((t) => ({ texte: t, taille: 40, poids: 500, couleur: "#bdb6aa", interligne: 1.4 })),
   ], 760);
@@ -103,8 +106,58 @@ export function texteMur(g, { date, titre, technique, paragraphes }, largeurElem
     // en haut aligné avec le haut de l'élément, comme une mise en page de livre
     m.position.set(sens * (largeurElement / 2 + 0.28 + larg / 2), centreY + HAUT * 0.42 - h / 2, 0.012);
     g.add(m); blocs.push(m);
+    if (dd && sens < 0) {
+      const ech = larg / 760, D = compteurDate(dd[1], dd[2], ech);
+      D.mesh.position.set(m.position.x - larg / 2 + D.l / 2, m.position.y + h / 2 - D.h / 2, 0.014);
+      g.add(D.mesh); m.userData.date = D;
+    }
   }
   return blocs;
+}
+
+/* La double date qui roule : 2019 ↔ 1440, chiffre par chiffre comme un compteur mécanique, avec
+   « apr. J.-C. » ↔ « hégire ». Elle bascule toute seule pendant qu'on regarde l'œuvre. */
+function compteurDate(a, b, ech) {
+  const W = 330, H = 54, E = 2;
+  const c = document.createElement("canvas"); c.width = W * E; c.height = H * E;
+  const ctx = c.getContext("2d"); ctx.scale(E, E);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const l = W * ech, hm = H * ech;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(l, hm), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
+  mesh.visible = false;
+  let f = 0, cible = 0, minuterie = 2.2, dessine = -1;
+  const lisse = (x) => x * x * (3 - 2 * x);
+  function dessiner() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '600 40px "Manrope"'; ctx.textBaseline = "middle"; ctx.fillStyle = "#cfc6b6";
+    const lc = ctx.measureText("0").width + 1;
+    for (let j = 0; j < 4; j++) {
+      // chaque chiffre roule avec un léger retard sur le précédent
+      const k = lisse(THREE.MathUtils.clamp(f * 1.6 - j * 0.2, 0, 1));
+      const x = j * lc;
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 2, 4, lc + 4, H - 8); ctx.clip();
+      if (a[j] === b[j]) ctx.fillText(a[j], x, H / 2);
+      else { ctx.fillText(a[j], x, H / 2 - k * H); ctx.fillText(b[j], x, H / 2 + (1 - k) * H); }
+      ctx.restore();
+    }
+    ctx.font = '500 22px "Manrope"'; ctx.fillStyle = "#9d958a";
+    const k = lisse(THREE.MathUtils.clamp(f * 1.6 - 0.6, 0, 1));
+    ctx.globalAlpha = 1 - k; ctx.fillText("apr. J.-C.", 4 * lc + 12, H / 2 + 3);
+    ctx.globalAlpha = k; ctx.fillText("de l'hégire", 4 * lc + 12, H / 2 + 3);
+    ctx.globalAlpha = 1;
+    tex.needsUpdate = true;
+  }
+  return {
+    mesh, l, h: hm,
+    maj(dt, p, regarde) {
+      mesh.visible = p > 0.02; mesh.material.opacity = THREE.MathUtils.smoothstep(p, 0.02, 0.15);
+      if (!mesh.visible) { f = cible = 0; minuterie = 2.2; return; }
+      if (regarde) { minuterie -= dt; if (minuterie <= 0) { cible = 1 - cible; minuterie = 3.4; } }
+      f += THREE.MathUtils.clamp(cible - f, -dt * 1.1, dt * 1.1);
+      const q = Math.round(f * 200);
+      if (q !== dessine) { dessine = q; dessiner(); }
+    },
+  };
 }
 
 export function creerOeuvres(scene, loader, renderer) {

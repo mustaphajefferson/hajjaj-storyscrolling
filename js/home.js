@@ -1,61 +1,23 @@
-/* L'accueil : un grand mur fait des rangées d'objets que Hajjaj empile dans ses cadres (boîtes de thé,
-   canettes, conserves, boules…). Chaque rangée défile en sens inverse de ses voisines, à sa propre vitesse ;
-   la molette les emballe. Le mur est éclairé « de nuit », comme une œuvre de la ruelle (halo chaud au
-   centre, pénombre autour), pour que le passage vers la médina garde la même ambiance.
-   Par-dessus : le titre de l'expo, qui se développe comme celui de la ruelle (même shader) et s'épaissit
-   au survol. « Commencer l'expérience » : la lumière baisse, le titre brûle, les rangées filent chacune
-   de son côté et le mur s'ouvre sur la ruelle. Tout en transform (une seule boucle).
-   RANGEES : les bandes (une image par rangée, répétée à l'infini). Provisoire : les rangées d'objets des
-   cadres des photos, en attendant celles de goat. */
+/* L'accueil : par-dessus le rayonnage 3D (rayonnage.js, dans la scène de la ruelle), le titre de l'expo,
+   qui se développe comme celui de la ruelle (même shader) et dont les lettres se soulèvent au survol,
+   et les boutons. « Commencer l'expérience » : le titre brûle, les étagères s'écartent, on entre. */
 import * as THREE from "three";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js";
-import { TITRES } from "./data.js";
-
-const R = (n, w, h) => ({ src: `assets/home/rangee-${n}.webp`, w, h });
-const RANGEES = [
-  R("harira", 1110, 252), R("billie-eilish", 473, 92), R("caravane", 502, 69), R("keziah-jones", 472, 93),
-  R("souad-massi", 469, 92), R("tbel", 516, 59), R("lee-scratch-perry", 492, 82), R("maia-barouh", 486, 82),
-  R("kente", 491, 78), R("tierra-whack", 722, 82), R("yakut", 472, 93),
-];
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=38";
+import { TITRES } from "./data.js?v=38";
 
 export function monterAccueil({ onMusique } = {}) {
   const el = document.createElement("section");
   el.className = "accueil"; el.setAttribute("aria-label", "Accueil");
-  el.innerHTML = `<div class="accueil-mur" aria-hidden="true"></div><div class="accueil-nuit" aria-hidden="true"></div>
-    <canvas class="accueil-titre" aria-label="Hassan Hajjaj · My Rock Stars"></canvas>
+  el.innerHTML = `<canvas class="accueil-titre" aria-label="Hassan Hajjaj · My Rock Stars"></canvas>
     <div class="accueil-centre">
       <button class="accueil-go" type="button" disabled><span class="accueil-go-txt">Chargement <b>0</b> %</span></button>
       <button class="accueil-musique" type="button"><svg viewBox="0 0 28 18" width="22" height="14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="26" height="16" rx="2"/><circle cx="9" cy="8" r="2.6"/><circle cx="19" cy="8" r="2.6"/><path d="M7 17l2-4h10l2 4"/></svg>Choisir la musique</button>
     </div>`;
   document.body.appendChild(el);
-  const mur = el.querySelector(".accueil-mur"), go = el.querySelector(".accueil-go"), goTxt = el.querySelector(".accueil-go-txt");
+  const go = el.querySelector(".accueil-go"), goTxt = el.querySelector(".accueil-go-txt");
   el.querySelector(".accueil-musique").addEventListener("click", (e) => onMusique?.(e.clientX, e.clientY));
 
-  /* ---------- le mur ---------- */
-  let rangees = [];
-  function construire() {
-    mur.innerHTML = "";
-    const H = Math.round(Math.max(innerHeight / 16, 42));
-    const n = Math.ceil(innerHeight / H) + 1;
-    const anciennes = rangees;
-    rangees = [];
-    for (let i = 0; i < n; i++) {
-      const src = RANGEES[(i * 7) % RANGEES.length];          // mélangées, pas dans l'ordre
-      const tuile = H * src.w / src.h, copies = Math.ceil(innerWidth / tuile) + 2;
-      const r = document.createElement("div"); r.className = "accueil-rangee"; r.style.height = H + "px";
-      const b = document.createElement("div"); b.className = "accueil-bande";
-      b.style.width = tuile * copies + "px"; b.style.backgroundImage = `url(${src.src})`; b.style.backgroundSize = `${tuile}px ${H}px`;
-      r.appendChild(b); mur.appendChild(r);
-      const sens = i % 2 ? 1 : -1;
-      rangees.push({ b, r, sens, tuile, vitesse: 16 + ((i * 37) % 7) * 7, x: anciennes[i]?.x ?? -Math.random() * tuile, sortie: 0 });
-    }
-  }
-  construire();
-  rangees.forEach((Rg, i) => { Rg.r.animate([{ transform: `translateX(${-Rg.sens * 110}vw)` }, { transform: "none" }], { duration: 1500, delay: 80 + i * 45, easing: "cubic-bezier(.2,.75,.15,1)", fill: "backwards" }); });
-
-  let boost = 0;
-  el.addEventListener("wheel", (e) => { boost = Math.min(boost + Math.abs(e.deltaY) * 0.02, 14); }, { passive: true });
-
+  // le mur d'étagères est en 3D, dans la scène de la ruelle (rayonnage.js) : ici, le titre et les boutons
   /* ---------- le titre (même shader que dans la ruelle) ---------- */
   const cv = el.querySelector(".accueil-titre");
   const rendu = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "high-performance" });
@@ -83,9 +45,9 @@ export function monterAccueil({ onMusique } = {}) {
     if (titre) { const s = Math.min(lv * 0.72 / 6, hv * 0.55 / (6 / ratioT)); titre.scale.setScalar(s); titre.position.y = hv * 0.1; }
   }
   taille();
-  addEventListener("resize", () => { if (actif) { construire(); taille(); } });
+  addEventListener("resize", () => { if (actif) taille(); });
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
-  el.addEventListener("pointermove", (e) => {
+  addEventListener("pointermove", (e) => {
     if (!titre) return;
     v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(v2, cam);
     const h = !depart && ray.intersectObject(titre.children[6], false)[0];
@@ -98,14 +60,6 @@ export function monterAccueil({ onMusique } = {}) {
   function boucle(t) {
     const dt = Math.min(0.05, (t - tPrec) / 1000); tPrec = t;
     const ts = (t - t0) / 1000;
-    boost *= Math.exp(-dt * 2.2);
-    for (const Rg of rangees) {
-      const v = Rg.vitesse * (1 + boost) + (depart ? Rg.sortie * Rg.sortie * 2200 : 0);
-      Rg.x += Rg.sens * v * dt;
-      if (depart && ts - tDepart > 0.7) Rg.sortie = Math.min(1, Rg.sortie + dt * (0.45 + Rg.vitesse / 90));
-      const x = depart ? Rg.x : ((Rg.x % Rg.tuile) + Rg.tuile) % Rg.tuile - Rg.tuile;
-      Rg.b.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
-    }
     if (titre) {
       // apparition lente (comme dans la ruelle), lettres qui se soulèvent au survol, et ça brûle au départ
       if (ts > 1.4) app = Math.min(1, app + dt * 0.3);
@@ -123,7 +77,6 @@ export function monterAccueil({ onMusique } = {}) {
   const parti = new Promise((r) => (resoudre = r));
   go.addEventListener("click", () => {
     if (depart) return;
-    for (const Rg of rangees) Rg.x = ((Rg.x % Rg.tuile) + Rg.tuile) % Rg.tuile - Rg.tuile;
     depart = 1; tDepart = (performance.now() - t0) / 1000; el.classList.add("ouvre");
     resoudre();
     setTimeout(() => { actif = false; cancelAnimationFrame(raf); rendu.dispose(); el.remove(); }, 4300);

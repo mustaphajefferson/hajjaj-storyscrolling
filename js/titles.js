@@ -4,14 +4,14 @@
    BRÛLENT et se désagrègent. Le volume vient de tranches empilées (fausse extrusion), et le bassin
    les reflète. L'arabe est dessiné par le navigateur (formes liées correctes), pas en géométrie. */
 import * as THREE from "three";
-import { TITRES, TITRES_INVERSES } from "./data.js";
-import { Z_DEPART } from "./camera.js";
+import { TITRES, TITRES_INVERSES } from "./data.js?v=38";
+import { Z_DEPART } from "./camera.js?v=38";
 
 const LARGEUR = 6.3;      // m (le couloir fait 7 m)
 const Y = 2.0;           // centre du titre, à peine au-dessus des yeux
 const TRANCHES = 7, PAS = 0.022;
 
-const NB = 96;             // lettres max par titre (toutes lignes confondues)
+const NB = 64;             // lettres max par titre (arabe + latin ; le sous-titre ne bouge pas)
 const BANDES = [785, 965];  // limites des 3 lignes (px du canevas) : arabe | latin | sous-titre
 
 export function textureTitre(T) {
@@ -46,7 +46,7 @@ export function textureTitre(T) {
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   // sous-titre
   ctx.font = `400 58px "Manrope"`; ctx.globalAlpha = 0.85;
-  ctx.fillText(T.sous, W / 2, 1060); noter(T.sous, 2, 1040, 0.3, false);
+  ctx.fillText(T.sous, W / 2, 1060);
   const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
   return { tex, ratio: W / H, lettres: creerLettres(lettres, W, H) };
 }
@@ -63,10 +63,9 @@ function creerLettres(L, W, H) {
   });
   const tIds = new THREE.DataTexture(ids, LX, 3, THREE.RGBAFormat, THREE.UnsignedByteType);
   tIds.magFilter = tIds.minFilter = THREE.NearestFilter; tIds.needsUpdate = true;
-  const offs = new Float32Array(NB * 2 * 4);
-  L.forEach((l, i) => { offs[(NB + i) * 4] = l.cx / W; offs[(NB + i) * 4 + 1] = 1 - l.cy / H; });
-  const tOffs = new THREE.DataTexture(offs, NB, 2, THREE.RGBAFormat, THREE.FloatType);
-  tOffs.magFilter = tOffs.minFilter = THREE.NearestFilter; tOffs.needsUpdate = true;
+  // décalages en tableau de uniforms (pas de texture flottante : certaines cartes graphiques les affichent mal)
+  const uL = Array.from({ length: NB }, (_, i) => new THREE.Vector4(0, 0, 0, L[i] ? L[i].cx / W : 0));
+  const uLy = new THREE.Vector3(...[0, 1, 2].map((k) => { const l = L.find((x) => x.ligne === k); return l ? 1 - l.cy / H : 0.5; }));
   const etat = L.map(() => ({ x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0 }));
   const R = W / H;
   let calme = true;
@@ -90,11 +89,10 @@ function creerLettres(L, W, H) {
         e.vr += ((tr - e.r) * 140 - e.vr * 9) * h; e.r += e.vr * h;
       }
       if (Math.abs(e.x) + Math.abs(e.y) + Math.abs(e.r) + Math.abs(e.vy) + Math.abs(e.vr) > 1e-4) calme = false;
-      offs[i * 4] = e.x / R; offs[i * 4 + 1] = e.y; offs[i * 4 + 2] = e.r;
+      uL[i].x = e.x / R; uL[i].y = e.y; uL[i].z = e.r;
     });
-    tOffs.needsUpdate = true;
   }
-  return { uniforms: { uIds: { value: tIds }, uOffs: { value: tOffs }, uRatio: { value: R } }, maj };
+  return { uniforms: { uIds: { value: tIds }, uL: { value: uL }, uLy: { value: uLy }, uRatio: { value: R } }, maj };
 }
 
 export const vertTitre = /* glsl */`
@@ -104,7 +102,7 @@ export const vertTitre = /* glsl */`
     #include <fog_vertex>
   }`;
 export const fragTitre = /* glsl */`
-  uniform sampler2D map, uIds, uOffs; uniform float uApp, uDisp, uTemps, uSombre, uGraine, uGras, uRatio; uniform vec2 uSouris;
+  uniform sampler2D map, uIds; uniform vec4 uL[${NB}]; uniform vec3 uLy; uniform float uApp, uDisp, uTemps, uSombre, uGraine, uGras, uRatio; uniform vec2 uSouris;
   varying vec2 vUv;
   #include <fog_pars_fragment>
   float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -119,9 +117,9 @@ export const fragTitre = /* glsl */`
       float haut = L == 0 ? 1.0 : (L == 1 ? ${(1 - BANDES[0] / 1250).toFixed(4)} : ${(1 - BANDES[1] / 1250).toFixed(4)});
       float bas = L == 0 ? ${(1 - BANDES[0] / 1250).toFixed(4)} : (L == 1 ? ${(1 - BANDES[1] / 1250).toFixed(4)} : 0.0);
       float id = floor(texture2D(uIds, vec2(vUv.x, (fl + 0.5) / 3.0)).r * 255.0 + 0.5);
-      if (id > 254.0) { if (vUv.y <= haut && vUv.y > bas) a = max(a, texture2D(map, vUv).a); continue; }
-      vec4 o = texture2D(uOffs, vec2((id + 0.5) / ${NB}.0, 0.25));
-      vec2 c = texture2D(uOffs, vec2((id + 0.5) / ${NB}.0, 0.75)).xy;
+      if (id > 254.0 || id >= ${NB}.0) { if (vUv.y <= haut && vUv.y > bas) a = max(a, texture2D(map, vUv).a); continue; }
+      vec4 o = uL[int(id)];
+      vec2 c = vec2(o.w, L == 0 ? uLy.x : (L == 1 ? uLy.y : uLy.z));
       vec2 d = vUv - c - o.xy; d.x *= uRatio;
       float cs = cos(-o.z), sn = sin(-o.z);
       d = vec2(cs * d.x - sn * d.y, sn * d.x + cs * d.y); d.x /= uRatio;

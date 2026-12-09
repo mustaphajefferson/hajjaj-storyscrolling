@@ -6,10 +6,10 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { COULOIR, OCCUPE, TITRES } from "./data.js";
-import { enduit, bandeau, paves, porte, fenetre, affiche, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js";
-import { textureHalo } from "./textures.js";
-import { motif } from "./cloth.js";
+import { COULOIR, OCCUPE, TITRES } from "./data.js?v=38";
+import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=38";
+import { textureHalo } from "./textures.js?v=38";
+import { motif } from "./cloth.js?v=38";
 
 let graine = 41;
 const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
@@ -125,6 +125,7 @@ export function creerCouloir(scene, renderer) {
   }
 
   /* ---------- portes, fenêtres, affiches, enseignes ---------- */
+  const REFS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `assets/cartes/carte-${n}.webp`).concat(["assets/oeuvres/kesh-3.jpg", "assets/oeuvres/kesh-4.jpg"]);
   const halo = textureHalo(), texFlaque = flaque();
   const matFlaque = new THREE.MeshBasicMaterial({ map: texFlaque, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const surMur = (obj, cote, z, y, dz = 0.01) => { obj.position.set(cote * (W / 2 - dz), y, z); obj.rotation.y = -cote * Math.PI / 2; g.add(obj); return obj; };
@@ -172,7 +173,10 @@ export function creerCouloir(scene, renderer) {
       } else if (!occupe(cote, z, 2.6) && r() < 0.6) {
         // affiches collées les unes sur les autres
         for (let k = 0; k < 2; k++) {
-          const a = surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.05), new THREE.MeshStandardMaterial({ map: affiche(iA++), transparent: true, roughness: 0.85, depthWrite: false })), cote, z + entre(-0.4, 0.4), entre(1.5, 2.1), 0.012 + k * 0.002);
+          // celle du dessus : une des références de goat (pochettes, affiches, Kesh Angels)
+          const carte = k === 1 ? afficheRef(iA, REFS[iA % REFS.length]) : affiche(iA);
+          iA++;
+          const a = surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.05), new THREE.MeshStandardMaterial({ map: carte, transparent: true, roughness: 0.85, depthWrite: false })), cote, z + entre(-0.4, 0.4), entre(1.5, 2.1), 0.012 + k * 0.002);
           a.rotation.z = entre(-0.05, 0.05);
         }
       }

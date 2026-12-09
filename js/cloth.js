@@ -2,11 +2,16 @@
    natte, kente). Vraie simulation (Verlet) : les bandes pendent, ondulent, et on les attrape à la souris
    pour tirer dessus. Tire trop fort : la bande se décroche et tombe ; elle revient quand on s'éloigne. */
 import * as THREE from "three";
-import { FIL } from "./data.js";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js";
-import { ajouterLampe } from "./lights.js";
+import { FIL } from "./data.js?v=38";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=38";
+import { ajouterLampe } from "./lights.js?v=38";
 
-const NX = 9, NY = 30, LB = 0.5, HB = 2.6, ECART = 0.12, Y_FIL = 3.35, Z_FIL = 0.32;
+const NX = 11, NY = 24, ECART = 0.14, Y_FIL = 3.35, Z_FIL = 0.32;
+// les tissus de goat, au format de ses photos (largeur / hauteur)
+const TISSUS = [["tissu-1", 1024 / 682], ["tissu-2", 0.75], ["tissu-3", 0.75], ["tissu-4", 570 / 760]];
+const H_PORTRAIT = 1.5;
+const dims = TISSUS.map(([, r]) => (r > 1 ? [1.45, 1.45 / r] : [H_PORTRAIT * r, H_PORTRAIT]));
+const chargeurT = new THREE.TextureLoader();
 
 // ---------- motifs ----------
 function toile(dessin) { const c = document.createElement("canvas"); c.width = c.height = 1024; dessin(c.getContext("2d"), 1024); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
@@ -52,8 +57,8 @@ export function motif(nom) {
 export function creerFil(scene) {
   const F = FIL;
   const g = groupeMur(scene, F.cote, F.z);
-  const it = { type: "fil", ...F, groupe: g, survol: 0, k: 0, hauteurVue: 3.3, interactif: true, titre: "Tissus du marché", sous: "Wax · kente · natte · motif rouge" };
-  const nb = F.bandes.length, total = nb * LB + (nb - 1) * ECART;
+  const it = { type: "fil", ...F, groupe: g, survol: 0, k: 0, hauteurVue: 4.1, interactif: true, titre: "Tissus du marché", sous: "Kanga, wax · tirez sur les tissus" };
+  const nb = TISSUS.length, total = dims.reduce((a, [w]) => a + w, 0) + (nb - 1) * ECART;
 
   // fil, crochets, pinces
   const metal = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, metalness: 0.9, roughness: 0.35 });
@@ -67,9 +72,11 @@ export function creerFil(scene) {
 
   const bandes = [];
   const cibles = [];
-  F.bandes.forEach((nom, b) => {
-    const x0 = -total / 2 + b * (LB + ECART);
-    const tex = motif(nom); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(LB, HB);
+  let xc = -total / 2;
+  TISSUS.forEach(([nom], b) => {
+    const [LB, HB] = dims[b];
+    const x0 = xc; xc += LB + ECART;
+    const tex = chargeurT.load(`assets/tissus/${nom}.webp`); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const geo = new THREE.PlaneGeometry(LB, HB, NX - 1, NY - 1);
     const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide }));
     mesh.frustumCulled = false; g.add(mesh); cibles.push(mesh);
@@ -90,7 +97,7 @@ export function creerFil(scene) {
       if (i < NX - 1 && j < NY - 1) { lier(k, k + NX + 1); lier(k + 1, k + NX); }
       if (j < NY - 2) lier(k, k + 2 * NX);                    // un peu de raideur : le tissu ne se froisse pas en boule
     }
-    const bd = { mesh, geo, P, Q, R, fixe, liens, N, saisi: -1, decroche: false, cible: new THREE.Vector3(), depart: new THREE.Vector3() };
+    const bd = { LB, HB, mesh, geo, P, Q, R, fixe, liens, N, saisi: -1, decroche: false, cible: new THREE.Vector3(), depart: new THREE.Vector3() };
     mesh.userData = { station: it, bande: bd };
     bandes.push(bd);
     poser(bd);
@@ -114,7 +121,7 @@ export function creerFil(scene) {
       const vx = (P[i3] - Q[i3]) * 0.97, vy = (P[i3 + 1] - Q[i3 + 1]) * 0.97, vz = (P[i3 + 2] - Q[i3 + 2]) * 0.97;
       Q[i3] = P[i3]; Q[i3 + 1] = P[i3 + 1]; Q[i3 + 2] = P[i3 + 2];
       // brise permanente (idle) : rafales lentes + frisson, surtout en bas des bandes
-      const bas = (Y_FIL - R[i3 + 1]) / HB;
+      const bas = (Y_FIL - R[i3 + 1]) / bd.HB;
       const vent = (Math.sin(t * 0.7 + R[i3] * 1.3) * 0.6 + Math.sin(t * 1.9 + R[i3] * 3.1 + R[i3 + 1] * 2.0) * 0.35 + 0.35) * 3.2 * bas;
       P[i3] += vx + Math.sin(t * 1.1 + R[i3 + 1]) * 0.4 * bas * g2; P[i3 + 1] += vy - 9.8 * g2; P[i3 + 2] += vz + vent * g2;
     }
@@ -136,14 +143,14 @@ export function creerFil(scene) {
     // tirée trop fort : la bande se décroche du fil
     if (bd.saisi >= 0 && !bd.decroche) {
       let tension = 0; for (let i = 0; i < NX; i++) tension = Math.max(tension, Math.hypot(P[(i + NX) * 3] - P[i * 3], P[(i + NX) * 3 + 1] - P[i * 3 + 1], P[(i + NX) * 3 + 2] - P[i * 3 + 2]));
-      if (tension > (HB / (NY - 1)) * 3.2) { bd.decroche = true; for (let i = 0; i < NX; i++) bd.fixe[i] = 0; }
+      if (tension > (bd.HB / (NY - 1)) * 3.2) { bd.decroche = true; for (let i = 0; i < NX; i++) bd.fixe[i] = 0; }
     }
   }
 
-  it.cible = new THREE.Object3D(); it.cible.position.set(0, 2.05, 0); g.add(it.cible);
+  it.cible = new THREE.Object3D(); it.cible.position.set(0, 2.55, 0); g.add(it.cible);
   it.cibles = cibles;
-  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.6, 1.9), new THREE.Vector3(0, 2.4, 0.2), 0.55);
-  texteMur(g, { date: "Fil à linge", titre: "Tissus", technique: ["Wax, kente, natte en plastique", "et le motif rouge", "Tirez sur les bandes"], paragraphes: ["Hajjaj chine au marché les tissus de ses fonds et des tenues de ses modèles : wax, kente, nattes en plastique, imprimés aux faux logos de luxe.", "Il dessine et fait coudre les vêtements lui-même : la mode est son premier métier."] }, total + 0.6, 2.3)
+  it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.6, 1.9), new THREE.Vector3(0, 2.4, 0.2), 0.55, 0.64);
+  texteMur(g, { date: "Fil à linge", titre: "Tissus", technique: ["Kanga et wax du marché", "Tirez sur les tissus"], paragraphes: ["Hajjaj chine au marché les tissus de ses fonds et des tenues de ses modèles : wax, kente, nattes en plastique, imprimés aux faux logos de luxe.", "Il dessine et fait coudre les vêtements lui-même : la mode est son premier métier."] }, total + 0.6, 2.3)
     .forEach((m) => (it.textes ||= []).push(m));
 
   const inv = new THREE.Matrix4(), rl = new THREE.Ray(), plan = new THREE.Plane(), tmp = new THREE.Vector3();

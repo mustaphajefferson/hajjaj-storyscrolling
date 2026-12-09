@@ -2,7 +2,7 @@
    + un shader qui fait onduler le reflet, assombrit l'eau et ajoute des ronds sous la souris. */
 import * as THREE from "three";
 import { Reflector } from "three";
-import { COULOIR } from "./data.js";
+import { COULOIR } from "./data.js?v=38";
 
 const shader = {
   name: "EauHajjaj",
@@ -13,6 +13,7 @@ const shader = {
     uTemps: { value: 0 },
     uSouris: { value: new THREE.Vector3(0, 0, -1000) },  // x, z dans le monde ; force dans .y
     uForce: { value: 0 },
+    uGouttes: { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, 0, -100, 0)) },   // x, z, instant, force
   }]),
   vertexShader: /* glsl */`
     uniform mat4 textureMatrix;
@@ -35,6 +36,7 @@ const shader = {
     uniform float uTemps;
     uniform vec3 uSouris;
     uniform float uForce;
+    uniform vec4 uGouttes[10];
     varying vec4 vUv;
     varying vec3 vMonde;
     #include <logdepthbuf_pars_fragment>
@@ -54,12 +56,24 @@ const shader = {
       vec2 d = vec2(a - 0.5, b - 0.5) * 0.028;
       // ronds dans l'eau sous la souris
       float r = length(p - uSouris.xz);
-      d += normalize(p - uSouris.xz + 1e-4) * sin(r * 9.0 - uTemps * 5.0) * exp(-r * 1.3) * 0.02 * uForce;
+      d += normalize(p - uSouris.xz + 1e-4) * sin(r * 9.0 - uTemps * 5.0) * exp(-r * 1.3) * 0.008 * uForce;
+      // gouttes : des anneaux qui s'élargissent et s'amortissent (la souris qui passe, un clic = un plouf)
+      float lum = 0.0;
+      for (int i = 0; i < 10; i++) {
+        vec4 G = uGouttes[i];
+        float age = uTemps - G.z;
+        if (age < 0.0 || age > 4.5) continue;
+        vec2 dv = p - G.xy; float rr = length(dv);
+        float x = rr - age * 1.25;                                   // front de l'onde
+        float onde = exp(-x * x * 10.0) * sin(x * 22.0) * exp(-age * 1.1) * G.w / (1.0 + rr * 1.5);
+        d += dv / (rr + 1e-3) * onde * 0.05;
+        lum += max(onde, 0.0);
+      }
       vec4 uv = vUv; uv.xy += d * uv.w;
       vec3 refl = texture2DProj(tDiffuse, uv).rgb;
       // eau sombre, reflets un peu atténués, petites crêtes de lumière
       float crete = smoothstep(0.8, 0.98, b) * 0.012;
-      vec3 c = mix(color, refl * 0.95, 0.9) + crete;
+      vec3 c = mix(color, refl * 0.95, 0.9) + crete + lum * 0.05 * (0.4 + refl);
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -85,4 +99,12 @@ export function creerEau(scene, qualite = 1) {
   eau.position.set(0, -0.22, (debut + fin) / 2);
   scene.add(eau);
   return eau;
+}
+
+// une goutte dans l'eau (anneau qui s'élargit) ; les plus anciennes sont remplacées
+let iGoutte = 0;
+export function goutte(eau, x, z, force = 0.6) {
+  const u = eau.material.uniforms;
+  u.uGouttes.value[iGoutte].set(x, z, u.uTemps.value, force);
+  iGoutte = (iGoutte + 1) % u.uGouttes.value.length;
 }

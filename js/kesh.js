@@ -1,11 +1,13 @@
-/* Partie V. Kesh Angels : deux photos de la série, face à face (visuels PROVISOIRES peints en attendant
-   les vraies photos). Survol = une mobylette passe dans la ruelle (son fabriqué en code). */
+/* Partie V. Kesh Angels : deux photos de la série, face à face (photos fournies par goat). Survol = une mobylette passe dans la ruelle (son fabriqué en code). */
 import * as THREE from "three";
-import { KESH } from "./data.js";
-import { station, toile, usure } from "./peint.js";
-import { audio } from "./musique.js";
-import { HAUT, CENTRE_Y, lampeTableau, ombreContact } from "./paintings.js";
+import { KESH } from "./data.js?v=38";
+import { station, toile, usure } from "./peint.js?v=38";
+import { audio } from "./musique.js?v=38";
+import { HAUT, CENTRE_Y, lampeTableau, ombreContact } from "./paintings.js?v=38";
 
+// les photos de la série fournies par goat
+const chargeurK = new THREE.TextureLoader();
+function photo(i) { const t = chargeurK.load(`assets/oeuvres/kesh-${i + 1}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 function provisoire(i) {
   return toile(768, 1024, (c, W, H) => {
     c.fillStyle = i ? "#e6007e" : "#1d3fbb"; c.fillRect(0, 0, W, H);
@@ -40,12 +42,12 @@ export function creerKesh(scene) {
   const items = [];
   [-1, 1].forEach((cote, i) => {
     const S = { z: KESH.z, cote };
-    const { g, it } = station(scene, S, { type: "kesh", titre: "Kesh Angels", sous: "2010/1431 · visuel provisoire", hauteurVue: HAUT, interactif: false, cible: [0, CENTRE_Y, 0.05], lampe: [[0, CENTRE_Y + HAUT / 2 + 1.9, 1.7], [0, CENTRE_Y - 0.1, 0]], force: 0.7 });
-    const tirage = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(HAUT * 0.75, HAUT, 0.07), [null, null, null, null, null, null].map((_, k) => k === 4 ? new THREE.MeshStandardMaterial({ map: provisoire(i), roughness: 0.8, color: 0xd6d6d6 }) : new THREE.MeshStandardMaterial({ color: 0xe4ded3, roughness: 0.6 }))), "photo");
+    const { g, it } = station(scene, S, { type: "kesh", titre: "Kesh Angels", sous: "2010/1431", hauteurVue: HAUT, interactif: false, cible: [0, CENTRE_Y, 0.05], lampe: [[0, CENTRE_Y + HAUT / 2 + 1.9, 1.7], [0, CENTRE_Y - 0.1, 0]], force: 0.7 });
+    const tirage = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(HAUT * 0.75, HAUT, 0.07), [null, null, null, null, null, null].map((_, k) => k === 4 ? new THREE.MeshStandardMaterial({ map: photo(i), roughness: 0.82, color: 0xc4c4c4 }) : new THREE.MeshStandardMaterial({ color: 0xe4ded3, roughness: 0.6 }))), "photo");
     tirage.position.set(0, CENTRE_Y, 0.05); g.add(tirage); it.cible = tirage;
     const ombre = ombreContact(HAUT * 0.75, HAUT); ombre.position.set(0.05, CENTRE_Y - 0.1, 0.012); g.add(ombre);
     const lampe = lampeTableau(0.62); lampe.position.set(0, CENTRE_Y + HAUT / 2 + 0.3, 0.4); g.add(lampe);
-    it.texte({ date: "2010/1431", titre: "Kesh Angels", technique: ["Hassan Hajjaj", "Visuel à fournir"], paragraphes: ["« Kesh », c'est Marrakech ; « Angels », un clin d'œil aux Hell's Angels. Ce ne sont pas des motardes de gang mais des amies de son quartier, qui roulent en mobylette tous les jours.", "Djellabas et voiles aux faux logos, babouches marquées Nike ou Adidas : « Je montre ma culture à travers la culture de la moto. »"] }, HAUT * 0.75, CENTRE_Y);
+    it.texte({ date: "2010/1431", titre: "Kesh Angels", technique: ["Hassan Hajjaj", "Série Kesh Angels"], paragraphes: ["« Kesh », c'est Marrakech ; « Angels », un clin d'œil aux Hell's Angels. Ce ne sont pas des motardes de gang mais des amies de son quartier, qui roulent en mobylette tous les jours.", "Djellabas et voiles aux faux logos, babouches marquées Nike ou Adidas : « Je montre ma culture à travers la culture de la moto. »"] }, HAUT * 0.75, CENTRE_Y);
     let prec = 0, repos = 0;
     it.maj = (dt) => {
       it.base(dt);

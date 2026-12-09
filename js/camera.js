@@ -4,7 +4,7 @@
    sa cible : elle la rattrape avec un amorti indépendant de la fréquence d'affichage.
    La souris oriente légèrement le regard. On peut aussi « se pencher » sur une œuvre (focus). */
 import * as THREE from "three";
-import { COULOIR, TITRES, OCCUPE } from "./data.js";
+import { COULOIR, TITRES, OCCUPE } from "./data.js?v=38";
 
 const Y_OEIL = 1.62;
 export const Z_DEPART = COULOIR.debut - 3;
@@ -47,13 +47,15 @@ export function zDepuisProgression(p) {
   return i >= N ? table[N] : table[i] + (table[i + 1] - table[i]) * f;
 }
 function pointPourZ(z, out) {
+  // avant l'entrée (l'accueil, devant le rayonnage) : on prolonge la trajectoire tout droit
+  if (z > Z_DEPART) { courbe.getPoint(0, out); out.z += z - Z_DEPART; return out; }
   const u = THREE.MathUtils.clamp((Z_DEPART - z) / (Z_DEPART - Z_ARRIVEE), 0, 1);
   return courbe.getPoint(u, out);
 }
 
 export function creerCameraCtrl(camera) {
   const etat = {
-    progression: 0, z: Z_DEPART,          // z amorti
+    progression: 0, z: Z_DEPART, zForce: null,          // z amorti
     pos: new THREE.Vector3(), regard: new THREE.Vector3(),
     souris: new THREE.Vector2(), sourisL: new THREE.Vector2(),
     focus: null, k: 0,                    // œuvre regardée et mélange 0 → 1
@@ -70,10 +72,11 @@ export function creerCameraCtrl(camera) {
 
   function maj(dt) {
     // 1. z cible depuis la progression du scroll, rattrapé en douceur
-    const zCible = zDepuisProgression(etat.progression);
-    etat.z += (zCible - etat.z) * (1 - Math.exp(-dt * 2.4));
+    // (zForce : z imposé, pour l'accueil et la traversée du rayonnage)
+    if (etat.zForce != null) etat.z = etat.zForce;
+    else { const zCible = zDepuisProgression(etat.progression); etat.z += (zCible - etat.z) * (1 - Math.exp(-dt * 2.4)); }
     pointPourZ(etat.z, tmp);
-    etat.pos.lerp(tmp, 1 - Math.exp(-dt * 6));
+    if (etat.zForce != null) etat.pos.copy(tmp); else etat.pos.lerp(tmp, 1 - Math.exp(-dt * 6));
     // 2. regard : un point devant sur la trajectoire + la souris
     etat.sourisL.lerp(etat.souris, 1 - Math.exp(-dt * 3));
     pointPourZ(etat.z - 7, tmp2); tmp2.y = etat.pos.y + 0.12;
