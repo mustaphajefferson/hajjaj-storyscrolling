@@ -1,8 +1,8 @@
 /* Partie I. Le ghetto-blaster et la pile de cassettes, posés sur une caisse rouge.
    Clic : on ouvre la page « Ma musique » (les cassettes), sans quitter le couloir. */
 import * as THREE from "three";
-import { CASSETTES } from "./data.js?v=43";
-import { station, toile, usure } from "./peint.js?v=43";
+import { CASSETTES } from "./data.js?v=44";
+import { station, toile, usure } from "./peint.js?v=44";
 
 function faceBoombox() {
   return toile(1024, 512, (c, W, H) => {

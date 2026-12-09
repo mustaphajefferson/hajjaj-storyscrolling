@@ -5,11 +5,11 @@
    traverse). « Entrer » : les vantaux s'ouvrent sur la ruelle, et on avance.
    Le rideau de fer (rideau.js) reste en réserve : ACCUEIL = "rideau" dans data.js. */
 import * as THREE from "three";
-import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=43";
-import { creerEau } from "./water.js?v=43";
-import { enduit, creneaux, grandePorte, flaque, paves } from "./medina-textures.js?v=43";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=43";
-import * as sons from "./sons.js?v=43";
+import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=44";
+import { creerEau } from "./water.js?v=44";
+import { enduit, grandePorte, paves } from "./medina-textures.js?v=44";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=44";
+import * as sons from "./sons.js?v=44";
 
 export const Z_ACCUEIL = 30;                 // la caméra, au bout de la chaussée
 const Z_MUR = COULOIR.debut + 0.55;          // les remparts, devant l'entrée de la ruelle
@@ -36,32 +36,19 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
      étoiles. Derrière, quand on fait le tour… rien non plus. Mais À TRAVERS l'ouverture, on voit la
      médina entière : la ruelle est rendue à part, dans une texture, et n'apparaît que dans l'arche
      (un « portail »). Passé le seuil, on rend la ruelle normalement. */
-  const OW = 3.6, RA = OW / 2, YC = 3.4, LP = 8, HP2 = 7.2, EP = 1.2;
+  const OW = 3.6, RA = OW / 2, YC = 3.4, EP = 1.2;
   const arcForme = (ra, yc) => {
     const s = new THREE.Shape(); const a0 = -Math.PI * 0.18, a1 = Math.PI * 1.18, x0 = Math.cos(a0) * ra;
     s.moveTo(x0, 0); s.lineTo(x0, yc + Math.sin(a0) * ra); s.absarc(0, yc, ra, a0, a1, false); s.lineTo(-x0, 0); s.closePath(); return s;
   };
   const x0p = Math.cos(-Math.PI * 0.18) * RA;
-  const murS = new THREE.Shape(); murS.moveTo(-LP / 2, 0); murS.lineTo(LP / 2, 0); murS.lineTo(LP / 2, HP2); murS.lineTo(-LP / 2, HP2); murS.closePath();
-  murS.holes.push(new THREE.Path(arcForme(RA, YC).getPoints(48)));
-  const geoMur = new THREE.ShapeGeometry(murS, 32);
-  { const uv = geoMur.attributes.uv, pos = geoMur.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 6, pos.getY(i) / 7); }
-  const E = enduit(2); E.map.wrapS = E.map.wrapT = E.normalMap.wrapS = E.normalMap.wrapT = THREE.RepeatWrapping;
+  // l'encadrement : seulement l'arc, en pierre épaisse (pas de mur autour)
+  const ENC = 0.75;
+  const enc = arcForme(RA + ENC, YC); enc.holes.push(new THREE.Path(arcForme(RA, YC).getPoints(48).reverse()));
+  const geoEnc = new THREE.ExtrudeGeometry(enc, { depth: EP, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 40 });
+  const E = enduit(2); for (const t of [E.map, E.normalMap]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.3, 0.3); }
   const matPierre = new THREE.MeshStandardMaterial({ map: E.map, normalMap: E.normalMap, color: 0x8a6440, roughness: 0.95 });
-  const devant = new THREE.Mesh(geoMur, matPierre); devant.position.z = Z_MUR; g.add(devant);
-  const dos = new THREE.Mesh(geoMur, matPierre); dos.position.z = Z_MUR - EP; dos.rotation.y = Math.PI; g.add(dos);
-  const matCote = new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 0.95 });
-  for (const sg of [-1, 1]) {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(EP, HP2), matCote); c.rotation.y = sg * Math.PI / 2; c.position.set(sg * LP / 2, HP2 / 2, Z_MUR - EP / 2); g.add(c);
-  }
-  const dessus = new THREE.Mesh(new THREE.PlaneGeometry(LP, EP), matCote); dessus.rotation.x = -Math.PI / 2; dessus.position.set(0, HP2, Z_MUR - EP / 2); g.add(dessus);
-  // l'épaisseur de l'arc (on voit la profondeur du passage)
-  const matTun = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95, side: THREE.DoubleSide });
-  for (const sg of [-1, 1]) { const jou = new THREE.Mesh(new THREE.PlaneGeometry(EP, YC), matTun); jou.rotation.y = Math.PI / 2; jou.position.set(sg * x0p, YC / 2, Z_MUR - EP / 2); g.add(jou); }
-  // créneaux
-  const tc = creneaux(); tc.wrapS = THREE.RepeatWrapping; tc.repeat.set(LP / 2.4, 1);
-  const cren = new THREE.Mesh(new THREE.PlaneGeometry(LP, 0.6), new THREE.MeshStandardMaterial({ map: tc, color: 0x8a6440, alphaTest: 0.5, roughness: 0.95, side: THREE.DoubleSide }));
-  cren.position.set(0, HP2 + 0.3, Z_MUR); g.add(cren);
+  const cadreP = new THREE.Mesh(geoEnc, matPierre); cadreP.position.z = Z_MUR - EP; g.add(cadreP);
   // bandeau de zellige autour de l'arc
   const cz = document.createElement("canvas"); cz.width = cz.height = 256; const zx = cz.getContext("2d");
   const ZC = ["#1e8c45", "#f4f2ee", "#1d3fbb", "#c98a3c", "#151515"];
@@ -90,13 +77,15 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
   // le fil de lumière entre les vantaux (la médina est derrière)
   const fente = new THREE.Mesh(new THREE.PlaneGeometry(0.03, YC + RA - 0.1), new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: 0.6, toneMapped: false, fog: false }));
   fente.position.set(0, (YC + RA) / 2 - 0.05, Z_MUR - 0.03); g.add(fente);
-  // deux lanternes de part et d'autre, et leur lumière peinte sur la pierre
-  const matFlaque = new THREE.MeshBasicMaterial({ map: flaque(), transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  // deux lanternes sur des poteaux, de part et d'autre de la porte
   const lanternes = [];
-  for (const s of [-1, 1]) {
-    const lant = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.36, 0.22), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.15, 0.6), toneMapped: false })); lant.position.set(s * (RA + 0.95), 3.4, Z_MUR + 0.2); g.add(lant);
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.2), matFlaque); fl.position.set(s * (RA + 0.95), 3.2, Z_MUR + 0.03); g.add(fl);
-    const pl = new THREE.PointLight(0xffb060, 3, 9, 1.6); pl.position.set(s * (RA + 0.95), 3.3, Z_MUR + 0.8); g.add(pl);
+  const matPoteau = new THREE.MeshStandardMaterial({ color: 0x1c1712, roughness: 0.6, metalness: 0.3 });
+  for (const sx of [-1, 1]) {
+    const X = sx * (RA + ENC + 0.75);
+    const poteau = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 2.7, 10), matPoteau); poteau.position.set(X, 1.35, Z_MUR + 0.4); g.add(poteau);
+    const lant = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.38, 0.24), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.15, 0.6), toneMapped: false })); lant.position.set(X, 2.9, Z_MUR + 0.4); g.add(lant);
+    const chap = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.16, 4), matPoteau); chap.position.set(X, 3.17, Z_MUR + 0.4); chap.rotation.y = Math.PI / 4; g.add(chap);
+    const pl = new THREE.PointLight(0xffb060, 3, 9, 1.6); pl.position.set(X, 2.9, Z_MUR + 0.9); g.add(pl);
     lanternes.push({ lant, pl, ph: Math.random() * 10 });
   }
   // derrière la porte, la médina s'allume quand elle s'ouvre (une lumière chaude qui sort de l'arche)
@@ -144,7 +133,7 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
   /* ---------- le titre, qui flotte au-dessus de l'eau ---------- */
   const T = TITRE_ACCUEIL;
   let titre = null, mats = [], lettres = null, app = 0, disp = 0, face = null;
-  Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
+  Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('700 100px "Marhey"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
     const { tex, ratio, lettres: Lt } = textureTitre(T); lettres = Lt;
     const geo = new THREE.PlaneGeometry(6.6, 6.6 / ratio);
     titre = new THREE.Group(); titre.position.set(0, 2.55, Z_TITRE); g.add(titre);
@@ -194,7 +183,7 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
       matE.uniforms.uTemps.value = t;
       lac.material.uniforms.uTemps.value = t; lac.material.uniforms.uForce.value = 1;
       matPortail.uniforms.uO.value = o;
-      { const k = o * THREE.MathUtils.smoothstep(camZ, Z_MUR - 14, Z_MUR + 2); dedans.intensity = 26 * k; dedans2.intensity = 18 * k; }
+      { const k = o * THREE.MathUtils.smoothstep(camZ, Z_MUR - 0.5, Z_MUR + 9); dedans.intensity = 14 * k; dedans2.intensity = 10 * k; }
       zCam = camZ;
     },
     /* rendu en deux temps, tant qu'on est devant la porte : 1) la médina seule, dans la texture du

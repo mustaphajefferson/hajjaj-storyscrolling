@@ -2,10 +2,10 @@
    lampe de tableau en laiton, ombre de contact, petit cartel, et le texte écrit sur le mur qui
    se révèle quand on s'approche (clic). */
 import * as THREE from "three";
-import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=43";
-import { textureBloc } from "./textures.js?v=43";
-import { ajouterLampe } from "./lights.js?v=43";
-import { plume, compteur } from "./sons.js?v=43";
+import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=44";
+import { textureBloc } from "./textures.js?v=44";
+import { ajouterLampe } from "./lights.js?v=44";
+import { plume, compteur } from "./sons.js?v=44";
 
 export const HAUT = 2.0;          // hauteur des œuvres (m)
 export const CENTRE_Y = 2.25;     // centre des œuvres : un peu au-dessus des yeux
@@ -93,7 +93,7 @@ export function texteMur(g, { date, titre, technique, paragraphes }, largeurElem
   const dd = /^(\d{4})\/(\d{4})$/.exec(date || "");
   const gauche = textureBloc([
     { texte: date, taille: 40, poids: 600, couleur: dd ? "rgba(0,0,0,0)" : "#bdb6aa", apres: 30 },
-    { texte: titre, police: "Alfa Slab One", taille: 84, interligne: 1.12, couleur: "#f1ebdf", majuscules: true, apres: 34 },
+    { texte: titre, police: "Manrope", poids: 800, taille: 84, interligne: 1.12, couleur: "#f1ebdf", majuscules: true, apres: 34 },
     ...technique.map((t) => ({ texte: t, taille: 40, poids: 500, couleur: "#bdb6aa", interligne: 1.4 })),
   ], 760);
   // gros corps de texte (on le lit de loin, quand on s'est approché) : moins de mots par ligne

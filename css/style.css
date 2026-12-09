@@ -2,6 +2,7 @@
 @font-face { font-family: "Bodoni Moda"; src: url("../assets/fonts/bodoni-moda.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "Rakkas"; src: url("../assets/fonts/rakkas-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; font-display: swap; }
 @font-face { font-family: "Rakkas"; src: url("../assets/fonts/rakkas-latin.woff2") format("woff2"); unicode-range: U+0000-00FF; font-display: swap; }
+@font-face { font-family: "Marhey"; src: url("../assets/fonts/marhey-latin-700.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Alfa Slab One"; src: url("../assets/fonts/alfa-slab-one-latin.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 
@@ -25,7 +26,7 @@ body.tient #scene { cursor: grabbing; }
 .chapitres button { color: var(--doux); padding-bottom: 4px; border-bottom: 1px solid transparent; transition: color .4s, border-color .4s; }
 .chapitres button.actif { color: var(--texte); border-color: var(--texte); }
 .logo { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--texte); line-height: 1; }
-.logo-grand { font-family: "Bodoni Moda", serif; font-size: 34px; letter-spacing: -.01em; }
+.logo-grand { font-family: "Manrope", sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -.01em; }
 .logo-petit { font-size: 12px; margin-top: 6px; color: var(--doux); letter-spacing: .04em; }
 .toutes { justify-self: end; font-size: 14px; color: var(--doux); text-decoration: none; }
 .toutes:hover, .chapitres button:hover { color: var(--texte); }
@@ -52,11 +53,11 @@ body.tient #scene { cursor: grabbing; }
 .fiche.ouverte .fiche-d { transition-delay: .15s; }
 .fiche-g { grid-column: 1; align-self: start; margin-top: 24vh; }
 .fiche-date { font-size: 14px; color: var(--doux); margin-bottom: 26px; }
-.fiche-titre { font-family: "Bodoni Moda", serif; font-weight: 400; font-size: clamp(34px, 3.6vw, 60px); line-height: 1.02; text-transform: uppercase; margin-bottom: 26px; }
+.fiche-titre { font-family: "Marhey", sans-serif; font-weight: 700; font-size: clamp(34px, 3.6vw, 60px); line-height: 1.02; text-transform: uppercase; margin-bottom: 26px; }
 .fiche-tech { font-size: 15px; color: var(--doux); line-height: 1.45; }
 .fiche-d { grid-column: 3; align-self: start; margin-top: 24vh; font-size: 15px; line-height: 1.6; color: rgba(217,212,202,.8); }
 .fiche-d p + p { margin-top: 14px; }
-.fiche-d p:first-child::first-letter { font-family: "Bodoni Moda", serif; float: left; font-size: 64px; line-height: .8; margin: 6px 8px 0 0; color: var(--texte); }
+.fiche-d p:first-child::first-letter { font-family: "Marhey", sans-serif; font-weight: 700; float: left; font-size: 64px; line-height: .8; margin: 6px 8px 0 0; color: var(--texte); }
 .fermer { position: absolute; top: 34px; right: 40px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--doux); }
 .fermer kbd { font: inherit; font-size: 12px; border: 1px solid rgba(217,212,202,.35); border-radius: 3px; padding: 2px 6px; }
 .fermer b { width: 44px; height: 44px; border: 1px solid rgba(217,212,202,.4); border-radius: 50%; display: grid; place-items: center; font-weight: 300; font-size: 22px; color: var(--texte); transition: background .3s; }
@@ -71,9 +72,9 @@ body.focus .haut, body.focus .aide { opacity: 0; pointer-events: none; }
 
 /* fin, derrière le rideau */
 .eclat { position: fixed; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(circle at 50% 52%, #fffaf0 0%, #f6dfae 28%, #efc77e 70%, #e8b663 100%); opacity: 0; visibility: hidden; }
-.fin { position: fixed; inset: 0; z-index: 8; background: #07080f; color: #2a160a; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
+.fin { position: fixed; inset: 0; z-index: 8; background: #e8b663; color: #2a160a; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
 .fin.visible { opacity: 1; visibility: visible; transition: opacity .2s; }
-.fin-lumiere { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(circle at 50% 52%, #fffaf0 0%, #f6dfae 28%, #efc77e 70%, #e8b663 100%); }
+.fin-lumiere { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 52%, #fffaf0 0%, #f6dfae 28%, #efc77e 70%, #e8b663 100%); }
 .fin-toile { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
 .fin > .fin-panneau { position: relative; z-index: 2; } .fin-panneau { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: min(1000px, 92vw); color: #f4efe6; text-shadow: 0 2px 20px rgba(0,0,0,.9); animation: fin-panneau 1.6s 1.9s cubic-bezier(.2,.8,.2,1) both; }
 .fin-mur { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; z-index: 0; }
@@ -87,7 +88,7 @@ body.focus .haut, body.focus .aide { opacity: 0; pointer-events: none; }
 .fin-sur, .fin-dates, .fin-retour { pointer-events: none; }
 .fin-retour { pointer-events: auto; }
 .fin-sur { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
-.fin-titre { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: clamp(34px, 5vw, 78px); color: #fff3e2; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; }
+.fin-titre { font-family: "Marhey", sans-serif; font-weight: 700; font-size: clamp(34px, 5vw, 78px); color: #fff3e2; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; }
 .fin-dates { font-size: 16px; }
 .fin-cta { position: relative; margin-top: 22px; display: inline-flex; align-items: center; gap: 16px; padding: 6px 2px 14px; color: #ffcf98; text-decoration: none; font-family: "Manrope", sans-serif; font-weight: 700; font-size: clamp(18px, 1.7vw, 26px); letter-spacing: .34em; text-transform: uppercase; }
 .fin-cta::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(255,207,152,.45); }
@@ -122,7 +123,7 @@ body:not(.chargement) .chargeur { opacity: 0; visibility: hidden; }
 /* étiquette au survol d'une œuvre ou d'un objet */
 .etiquette { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; display: flex; flex-direction: column; gap: 2px; opacity: 0; transition: opacity .3s; max-width: 300px; text-shadow: 0 1px 12px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.8); }
 .etiquette.visible { opacity: 1; }
-.etiquette b { font-family: "Bodoni Moda", serif; font-weight: 400; font-size: 18px; color: var(--texte); letter-spacing: .01em; }
+.etiquette b { font-family: "Manrope", sans-serif; font-weight: 700; font-size: 18px; color: var(--texte); letter-spacing: .01em; }
 .etiquette span { font-size: 11px; color: var(--doux); letter-spacing: .04em; }
 .etiquette i { display: none; }
 /* progression : une rangée de pois qui se remplissent */
@@ -148,12 +149,12 @@ body.focus .progression { opacity: 0; }
 /* le ciel : introduction + une légende à côté de chaque constellation */
 .ciel-intro { position: fixed; left: 50%; top: 40px; transform: translate(-50%, -8px); z-index: 6; width: min(520px, 86vw); text-align: center; pointer-events: none; opacity: 0; transition: opacity 1.2s, transform 1.4s cubic-bezier(.2,.7,.2,1); text-shadow: 0 1px 14px rgba(0,0,0,.9); }
 .ciel-intro.visible { opacity: 1; transform: translate(-50%, 0); transition-delay: 1.2s; }
-.ciel-intro b { display: block; font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 24px; color: var(--texte); margin-bottom: 8px; }
+.ciel-intro b { display: block; font-family: "Manrope", sans-serif; font-weight: 700; font-size: 24px; color: var(--texte); margin-bottom: 8px; }
 .ciel-intro p { font-size: 14px; line-height: 1.55; color: var(--doux); }
 .constellation { position: fixed; left: 0; top: 0; z-index: 6; width: 250px; padding: 28px 0 0 34px; pointer-events: none; opacity: 0; transition: opacity 1.4s; text-shadow: 0 1px 14px rgba(0,0,0,.95); }
 .constellation.visible { opacity: 1; }
 .constellation small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #ffd27a; margin-bottom: 4px; }
-.constellation b { display: block; font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 17px; line-height: 1.15; color: var(--texte); margin-bottom: 6px; }
+.constellation b { display: block; font-family: "Manrope", sans-serif; font-weight: 700; font-size: 17px; line-height: 1.15; color: var(--texte); margin-bottom: 6px; }
 .constellation p { font-size: 12.5px; line-height: 1.5; color: var(--doux); }
 .ciel-aide { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 6; font-size: 12px; color: var(--doux); opacity: 0; transition: opacity .8s; pointer-events: none; white-space: nowrap; }
 .ciel-aide.visible { opacity: 1; transition-delay: 2s; }
@@ -168,7 +169,7 @@ body.ciel .progression, body.ciel .aide { opacity: 0; pointer-events: none; }
 .kas-hud { pointer-events: none; }
 .kas-titre { position: absolute; left: 40px; bottom: 40px; width: min(36vw, 560px); max-height: calc(50vh - 40px); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; opacity: 0; transform: translateY(10px); transition: opacity 1s .7s, transform 1.2s .7s cubic-bezier(.2,.7,.2,1); }
 .kas.ouvert .kas-titre { opacity: 1; transform: none; }
-.kas-titre h2 { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: clamp(40px, 5.4vw, 92px); line-height: .95; text-transform: uppercase; margin-bottom: 18px; }
+.kas-titre h2 { font-family: "Marhey", sans-serif; font-weight: 700; font-size: clamp(40px, 5.4vw, 92px); line-height: .95; text-transform: uppercase; margin-bottom: 18px; }
 .kas-titre p { font-size: clamp(14px, 1.15vw, 18px); line-height: 1.5; color: rgba(241,231,214,.82); margin-bottom: 14px; }
 .kas-titre blockquote { font-size: clamp(13px, 1vw, 16px); line-height: 1.5; color: rgba(241,231,214,.66); }
 .kas-titre cite { display: block; font-style: normal; font-size: 12px; margin-top: 6px; opacity: .7; }
@@ -185,7 +186,7 @@ body.ciel .progression, body.ciel .aide { opacity: 0; pointer-events: none; }
 .kas-bobines i::after { transform: translate(-50%, -50%) rotate(90deg); }
 .kas-play.joue .kas-bobines i { animation: bobine 1.4s linear infinite; }
 @keyframes bobine { to { transform: rotate(360deg); } }
-.kas-play b { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.kas-play b { font-family: "Manrope", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
 .kas-play b::before { content: "▸ "; color: #e9c98f; }
 .kas-play.joue b::before { content: "❚❚ "; font-size: 10px; }
 .kas-play:hover .kas-bobines { border-color: #f1e7d6; }

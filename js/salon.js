@@ -2,12 +2,12 @@
    table basse avec plateau, théière et verres, natte au sol. Au-dessus, un néon rose « Andy Wahloo » qui
    grésille. Clic sur un pouf : il rebondit ; sur la théière : elle sert ; sur le néon : il clignote. */
 import * as THREE from "three";
-import { SALON } from "./data.js?v=43";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=43";
-import { ajouterLampe } from "./lights.js?v=43";
-import { motif } from "./cloth.js?v=43";
-import { souffle } from "./peint.js?v=43";
-import { neon as sonNeon } from "./sons.js?v=43";
+import { SALON } from "./data.js?v=44";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=44";
+import { ajouterLampe } from "./lights.js?v=44";
+import { motif } from "./cloth.js?v=44";
+import { souffle } from "./peint.js?v=44";
+import { neon as sonNeon } from "./sons.js?v=44";
 
 function texNeon() {
   const W = 1024, H = 400, c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
@@ -17,7 +17,7 @@ function texNeon() {
     for (const [blur, larg, a] of [[40, 14, 0.5], [18, 8, 0.8], [0, 4, 1]]) { ctx.shadowColor = couleur; ctx.shadowBlur = blur; ctx.strokeStyle = a === 1 ? "#fff0fa" : couleur; ctx.globalAlpha = a; ctx.lineWidth = larg; ctx.strokeText(txt, W / 2, y); }
   };
   trace("عندي والو", '400 190px "Rakkas"', 150, "#ff2d9a");
-  trace("ANDY WAHLOO", '400 70px "Bodoni Moda"', 320, "#ff2d9a");
+  trace("ANDY WAHLOO", '700 74px "Marhey"', 320, "#ff2d9a");
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { t, ratio: W / H };
 }
 

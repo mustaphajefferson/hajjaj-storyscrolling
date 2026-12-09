@@ -2,10 +2,10 @@
    visiteur qui photographie : clic = le flash crépite, et un tirage apparaît sur le mur
    (il se révèle comme un Polaroid). Chaque clic, une autre star. */
 import * as THREE from "three";
-import { STUDIO } from "./data.js?v=43";
-import { station, toile, usure, souffle, note } from "./peint.js?v=43";
-import { motif } from "./cloth.js?v=43";
-import { flash as sonFlash } from "./sons.js?v=43";
+import { STUDIO } from "./data.js?v=44";
+import { station, toile, usure, souffle, note } from "./peint.js?v=44";
+import { motif } from "./cloth.js?v=44";
+import { flash as sonFlash } from "./sons.js?v=44";
 
 const TIRAGES = ["billie-eilish", "caravane", "gnawa-assis", "maia-barouh", "yakut", "tbel", "kente"];
 

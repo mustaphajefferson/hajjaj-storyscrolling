@@ -3,8 +3,8 @@
    et l'invitation. « Lever le rideau » (clic, molette ou clic sur le rideau) : le titre brûle, le rideau
    remonte, on entre. */
 import * as THREE from "three";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=43";
-import { TITRES } from "./data.js?v=43";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=44";
+import { TITRES } from "./data.js?v=44";
 
 export function monterAccueil({ onMusique, titre: avecTitre = true, texte = "Lever le rideau" } = {}) {
   const el = document.createElement("section");
@@ -27,7 +27,7 @@ export function monterAccueil({ onMusique, titre: avecTitre = true, texte = "Lev
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.z = 10;
   let titre = null, ratioT = 1.92, mats = [], app = 0, disp = 0, lettres = null, surTitre = null;
   const T = TITRES.find((t) => t.intro);
-  if (avecTitre) Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
+  if (avecTitre) Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('700 100px "Marhey"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
     const { tex, ratio, lettres: Lt } = textureTitre(T); ratioT = ratio; lettres = Lt;
     const geo = new THREE.PlaneGeometry(6, 6 / ratio);
     titre = new THREE.Group(); scene.add(titre);

@@ -2,7 +2,7 @@
    boîtes de thé, canettes, conserves…). Chaque rangée défile en sens inverse de ses voisines, à sa
    vitesse ; la molette et la souris les emballent. Au centre, le panneau « Réserver ».
    Ne tourne que quand la fin est visible (une seule boucle, rien que des transform). */
-import { clic, survol, mouvement } from "./sons.js?v=43";
+import { clic, survol, mouvement } from "./sons.js?v=44";
 let dernierMvt = 0;
 
 const R = (n, w, h) => ({ src: `assets/home/rangee-${n}.webp`, w, h });
@@ -23,7 +23,7 @@ export function monterFin() {
   // le panneau : tout le texte de la fin, regroupé
   const panneau = document.createElement("div"); panneau.className = "fin-panneau";
   for (const c of [...fin.children]) if (c !== mur && c !== nuit) panneau.appendChild(c);
-  fin.appendChild(panneau); fin.appendChild(lumiere);
+  fin.appendChild(panneau); fin.prepend(lumiere);
   const cta = panneau.querySelector(".fin-cta");
   cta.addEventListener("pointerenter", () => survol());
   cta.addEventListener("click", () => clic());
@@ -66,8 +66,12 @@ export function monterFin() {
     const v = fin.classList.contains("visible");
     if (v && !actif) {
       actif = true; tp = 0; raf = requestAnimationFrame(boucle);
-      lumiere.getAnimations().forEach((a) => a.cancel());
-      lumiere.animate([{ opacity: 1 }, { opacity: 1, offset: 0.12 }, { opacity: 0 }], { duration: 3200, easing: "cubic-bezier(.45,0,.25,1)", fill: "forwards" });
+      // les étagères apparaissent par-dessus la lumière, rangée après rangée depuis le centre
+      const n = rangees.length, mil = (n - 1) / 2;
+      rangees.forEach((Rg, i) => { Rg.r.getAnimations().forEach((a) => a.cancel());
+        Rg.r.animate([{ opacity: 0, transform: "scale(1.06)" }, { opacity: 1, transform: "none" }], { duration: 1400, delay: 150 + Math.abs(i - mil) * 110, easing: "cubic-bezier(.3,.6,.2,1)", fill: "backwards" }); });
+      nuit.getAnimations().forEach((a) => a.cancel());
+      nuit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1600, delay: 1100, easing: "ease-in-out", fill: "backwards" });
       boost = 3;                                             // les rangées démarrent vite, puis ralentissent
     } else if (!v && actif) { actif = false; cancelAnimationFrame(raf); }
   }).observe(fin, { attributes: true, attributeFilter: ["class"] });

@@ -128,7 +128,7 @@ export function textureBloc(items, largeur = 900) {
       let x = 0;
       if (it.lettrine && i === 0) {
         const L = l[0]; l = l.slice(1);
-        ctx.save(); ctx.font = `400 ${it.taille * 2.6}px "Alfa Slab One"`; ctx.fillText(L, 0, y - it.taille * 0.35); ctx.restore();
+        ctx.save(); ctx.font = `800 ${it.taille * 2.6}px "Manrope"`; ctx.fillText(L, 0, y - it.taille * 0.35); ctx.restore();
       }
       if (it.lettrine && i < 2) x = it.taille * 2.6;
       ctx.fillText(l, x, y + (lh - it.taille) / 2);
