@@ -1,10 +1,10 @@
 /* Partie IV. Larache → Londres : les cartes postales et les timbres épinglés au mur (clic = on la retourne),
    la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre), et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
 import * as THREE from "three";
-import { CARTES, VALISE, SONO } from "./data.js?v=38";
-import { station, toile, usure, alea, souffle, note } from "./peint.js?v=38";
-import { motif } from "./cloth.js?v=38";
-import { audio, boucle } from "./musique.js?v=38";
+import { CARTES, VALISE, SONO } from "./data.js?v=39";
+import { station, toile, usure, alea, souffle, note } from "./peint.js?v=39";
+import { motif } from "./cloth.js?v=39";
+import { audio, boucle } from "./musique.js?v=39";
 
 /* ---------- cartes postales ---------- */
 const RECTO = [
@@ -78,11 +78,12 @@ export function creerCartes(scene) {
 export function creerValise(scene) {
   const S = VALISE;
   const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.6, plonge: 0.35, cible: [0, 0.75, 0.6], lampe: [[0, 3.4, 2.2], [0, 0.6, 0.6]], force: 0.6 });
-  it.noter([[0.45, 0.32, 0.95, "Malle en bois cerclée de fer : le bagage des familles qui émigrent"], [-0.2, 0.62, 0.66, "Du wax plié : les tissus du pays, emportés"], [0.25, 0.66, 0.55, "Une photo de famille"], [-0.25, 1.0, 0.36, "Étiquettes : Larache, le ferry de Tanger, Londres"]]);
+  it.noter([[0.45, 0.32, 0.95, "Malle en bois cerclée de fer : le bagage des familles qui émigrent"], [-0.2, 0.62, 0.66, "Du wax plié : les tissus du pays, emportés"], [0.25, 0.66, 0.55, "Une photo de famille"], [-0.25, 1.0, 0.36, "Couvercle tapissé de wax : le tissu africain qui voyage avec la famille"]]);
   const cuir = toile(512, 256, (c, W, H) => { c.fillStyle = "#7a3b1c"; c.fillRect(0, 0, W, H); usure(c, W, H, 300, 0.12); c.fillStyle = "#4a2410"; c.fillRect(0, H * 0.45, W, 14); });
   // la valise est recouverte du wax de goat (fleurs rouges sur bleu)
-  const waxV = new THREE.TextureLoader().load("assets/objets/valise-wax.webp"); waxV.colorSpace = THREE.SRGBColorSpace; waxV.wrapS = waxV.wrapT = THREE.RepeatWrapping; waxV.repeat.set(1.3, 1.3); waxV.anisotropy = 8;
-  const mc = new THREE.MeshStandardMaterial({ map: waxV, roughness: 0.75 });
+  const mc = new THREE.MeshStandardMaterial({ map: cuir, roughness: 0.6 });
+  // le dessus du couvercle : le wax de goat (fleurs rouges sur bleu)
+  const waxV = new THREE.TextureLoader().load("assets/objets/valise-wax.webp"); waxV.colorSpace = THREE.SRGBColorSpace; waxV.anisotropy = 8;
   const W = 0.9, D = 0.55, Hb = 0.2, ep = 0.02;
   // la malle en bois cerclée de fer, sur laquelle la valise est posée
   const bois = toile(512, 256, (c, W2, H2) => { c.fillStyle = "#5a3a20"; c.fillRect(0, 0, W2, H2); for (let y = 0; y < H2; y += 32) { c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(0, y, W2, 2); } for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? "255,220,170" : "0,0,0"},.06)`; c.fillRect(Math.random() * W2, Math.random() * H2, 30 + Math.random() * 80, 1.5); } c.fillStyle = "#2a2622"; c.fillRect(0, 0, W2, 18); c.fillRect(0, H2 - 18, W2, 18); for (const x of [0.12, 0.88]) c.fillRect(W2 * x - 10, 0, 20, H2); c.fillStyle = "#b08a3a"; c.fillRect(W2 / 2 - 22, H2 * 0.3, 44, 54); usure(c, W2, H2, 80, 0.15); });
@@ -97,18 +98,9 @@ export function creerValise(scene) {
   const photo = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.2), new THREE.MeshStandardMaterial({ map: toile(160, 200, (c, W2, H2) => { c.fillStyle = "#f3eee3"; c.fillRect(0, 0, W2, H2); c.fillStyle = "#6a5a48"; c.fillRect(10, 10, W2 - 20, H2 - 50); c.fillStyle = "#3b2f24"; c.beginPath(); c.arc(W2 / 2, 60, 22, 0, 7); c.fill(); c.fillRect(W2 / 2 - 28, 82, 56, 60); }), roughness: 0.7 }));
   photo.rotation.x = -Math.PI / 2; photo.rotation.z = 0.4; photo.position.set(0.25, 0.195, -0.12); val.add(photo);
   // couvercle à charnière, avec étiquettes de voyage
-  const dessinEtiq = (c, W2, H2, im) => {
-    c.fillStyle = "#1d2f7a"; c.fillRect(0, 0, W2, H2);
-    if (im) for (let y = 0; y < H2; y += 260) for (let x = 0; x < W2; x += 195) c.drawImage(im, x, y, 195, 260);
-    const ronde = (x, y, r, f, t1, t2) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = "#fff"; c.textAlign = "center"; c.font = `400 ${r * 0.42}px "Alfa Slab One"`; c.fillText(t1, x, y + 4); c.font = `400 ${r * 0.3}px "Rakkas"`; c.fillText(t2, x, y + r * 0.5); };
-    ronde(120, 110, 80, "#c0262d", "LONDON", "لندن"); ronde(330, 200, 70, "#1d3fbb", "LARACHE", "العرايش"); ronde(420, 80, 56, "#1e8c45", "TANGER", "طنجة");
-    c.save(); c.translate(150, 250); c.rotate(-0.2); c.fillStyle = "#ffd400"; c.fillRect(-90, -30, 180, 60); c.fillStyle = "#111"; c.font = '400 30px "Alfa Slab One"'; c.textAlign = "center"; c.fillText("FERRY 1973", 0, 10); c.restore();
-  };
-  const etiq = toile(512, 320, (c, W2, H2) => dessinEtiq(c, W2, H2, null));
-  { const im = new Image(); im.onload = () => { dessinEtiq(etiq.image.getContext("2d"), 512, 320, im); etiq.needsUpdate = true; }; im.src = "assets/objets/valise-wax.webp"; }
   const couv = new THREE.Group(); couv.position.set(0, Hb, -D / 2); val.add(couv);
   const doublure = motif("kente"); doublure.wrapS = doublure.wrapT = THREE.RepeatWrapping;
-  const plaque = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), [mc, mc, new THREE.MeshStandardMaterial({ map: etiq, roughness: 0.6 }), new THREE.MeshStandardMaterial({ map: doublure, roughness: 0.9 }), mc, mc]), "valise");
+  const plaque = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), [mc, mc, new THREE.MeshStandardMaterial({ map: waxV, roughness: 0.75 }), new THREE.MeshStandardMaterial({ map: doublure, roughness: 0.9 }), mc, mc]), "valise");
   plaque.position.set(0, 0.03, D / 2); couv.add(plaque);
   it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["1973 : la famille quitte Larache pour Londres, avec ce qu'elle peut emporter.", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 0.55);
   let ferme = 0, cible = 0;

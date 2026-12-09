@@ -6,10 +6,10 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { COULOIR, OCCUPE, TITRES } from "./data.js?v=38";
-import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=38";
-import { textureHalo } from "./textures.js?v=38";
-import { motif } from "./cloth.js?v=38";
+import { COULOIR, OCCUPE, TITRES } from "./data.js?v=39";
+import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=39";
+import { textureHalo } from "./textures.js?v=39";
+import { motif } from "./cloth.js?v=39";
 
 let graine = 41;
 const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
@@ -125,7 +125,7 @@ export function creerCouloir(scene, renderer) {
   }
 
   /* ---------- portes, fenêtres, affiches, enseignes ---------- */
-  const REFS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `assets/cartes/carte-${n}.webp`).concat(["assets/oeuvres/kesh-3.jpg", "assets/oeuvres/kesh-4.jpg"]);
+  const REFS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `assets/cartes/carte-${n}.webp`);
   const halo = textureHalo(), texFlaque = flaque();
   const matFlaque = new THREE.MeshBasicMaterial({ map: texFlaque, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const surMur = (obj, cote, z, y, dz = 0.01) => { obj.position.set(cote * (W / 2 - dz), y, z); obj.rotation.y = -cote * Math.PI / 2; g.add(obj); return obj; };

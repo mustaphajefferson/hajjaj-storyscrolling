@@ -1,17 +1,18 @@
-/* L'accueil : par-dessus le rayonnage 3D (rayonnage.js, dans la scène de la ruelle), le titre de l'expo,
+/* L'accueil : par-dessus le rideau de fer 3D (rideau.js, dans la scène de la ruelle), le titre de l'expo,
    qui se développe comme celui de la ruelle (même shader) et dont les lettres se soulèvent au survol,
-   et les boutons. « Commencer l'expérience » : le titre brûle, les étagères s'écartent, on entre. */
+   et l'invitation. « Lever le rideau » (clic, molette ou clic sur le rideau) : le titre brûle, le rideau
+   remonte, on entre. */
 import * as THREE from "three";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=38";
-import { TITRES } from "./data.js?v=38";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=39";
+import { TITRES } from "./data.js?v=39";
 
 export function monterAccueil({ onMusique } = {}) {
   const el = document.createElement("section");
   el.className = "accueil"; el.setAttribute("aria-label", "Accueil");
   el.innerHTML = `<canvas class="accueil-titre" aria-label="Hassan Hajjaj · My Rock Stars"></canvas>
     <div class="accueil-centre">
-      <button class="accueil-go" type="button" disabled><span class="accueil-go-txt">Chargement <b>0</b> %</span></button>
-      <button class="accueil-musique" type="button"><svg viewBox="0 0 28 18" width="22" height="14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="26" height="16" rx="2"/><circle cx="9" cy="8" r="2.6"/><circle cx="19" cy="8" r="2.6"/><path d="M7 17l2-4h10l2 4"/></svg>Choisir la musique</button>
+      <button class="accueil-go" type="button" disabled><svg class="accueil-fleche" viewBox="0 0 24 14" width="24" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12L12 2l10 10"/></svg><span class="accueil-go-txt">Chargement <b>0</b> %</span><span class="accueil-go-sous">ou faites défiler</span></button>
+      <button class="accueil-musique" type="button"><svg viewBox="0 0 28 18" width="18" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="26" height="16" rx="2"/><circle cx="9" cy="8" r="2.6"/><circle cx="19" cy="8" r="2.6"/><path d="M7 17l2-4h10l2 4"/></svg>Choisir la musique</button>
     </div>`;
   document.body.appendChild(el);
   const go = el.querySelector(".accueil-go"), goTxt = el.querySelector(".accueil-go-txt");
@@ -75,16 +76,17 @@ export function monterAccueil({ onMusique } = {}) {
 
   let resoudre;
   const parti = new Promise((r) => (resoudre = r));
-  go.addEventListener("click", () => {
-    if (depart) return;
+  function lancer() {
+    if (depart || go.disabled) return;
     depart = 1; tDepart = (performance.now() - t0) / 1000; el.classList.add("ouvre");
     resoudre();
     setTimeout(() => { actif = false; cancelAnimationFrame(raf); rendu.dispose(); el.remove(); }, 4300);
-  });
+  }
+  go.addEventListener("click", lancer);
 
   return {
     progression(p) { goTxt.innerHTML = `Chargement <b>${Math.round(p * 100)}</b> %`; },
-    pret() { go.disabled = false; goTxt.textContent = "Commencer l'expérience"; el.classList.add("pret"); },
-    parti,
+    pret() { go.disabled = false; goTxt.textContent = "Lever le rideau"; el.classList.add("pret"); },
+    parti, lancer,
   };
 }

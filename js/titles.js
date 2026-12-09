@@ -4,15 +4,17 @@
    BRÛLENT et se désagrègent. Le volume vient de tranches empilées (fausse extrusion), et le bassin
    les reflète. L'arabe est dessiné par le navigateur (formes liées correctes), pas en géométrie. */
 import * as THREE from "three";
-import { TITRES, TITRES_INVERSES } from "./data.js?v=38";
-import { Z_DEPART } from "./camera.js?v=38";
+import { TITRES, TITRES_INVERSES } from "./data.js?v=39";
+import { Z_DEPART } from "./camera.js?v=39";
 
 const LARGEUR = 6.3;      // m (le couloir fait 7 m)
 const Y = 2.0;           // centre du titre, à peine au-dessus des yeux
 const TRANCHES = 7, PAS = 0.022;
 
 const NB = 64;             // lettres max par titre (arabe + latin ; le sous-titre ne bouge pas)
-const BANDES = [785, 965];  // limites des 3 lignes (px du canevas) : arabe | latin | sous-titre
+// limites des 3 lignes (arabe | latin | sous-titre) : mesurées sur le dessin, à mi-chemin entre le bas
+// d'une ligne et le haut de la suivante (sinon le haut des lettres latines dépasse dans la bande de
+// l'arabe et suit les lettres arabes quand elles bougent : les fins « cadres blancs »)
 
 export function textureTitre(T) {
   const W = 2400, H = 1250;
@@ -37,24 +39,28 @@ export function textureTitre(T) {
   let t = 560; ctx.font = `400 ${t}px "Rakkas"`; ctx.direction = "rtl";
   while (ctx.measureText(T.ar).width > W * 0.96) { t -= 10; ctx.font = `400 ${t}px "Rakkas"`; }
   ctx.fillText(T.ar, W / 2, 600);
+  const basAr = 600 + ctx.measureText(T.ar).actualBoundingBoxDescent;
   noter(T.ar, 0, 600 - t * 0.32, 1, true);
   ctx.direction = "ltr";
   // ligne latine : slab d'affiche (étiquettes de conserves, enseignes peintes), plus de Bodoni
   let f = 150; ctx.font = `400 ${f}px "Alfa Slab One"`; if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
   while (ctx.measureText(T.fr).width > W * 0.86) { f -= 6; ctx.font = `400 ${f}px "Alfa Slab One"`; }
   ctx.fillText(T.fr, W / 2, 900); noter(T.fr, 1, 900 - f * 0.36, 0.55, false);
+  const mFr = ctx.measureText(T.fr), hautFr = 900 - mFr.actualBoundingBoxAscent, basFr = 900 + mFr.actualBoundingBoxDescent;
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   // sous-titre
   ctx.font = `400 58px "Manrope"`; ctx.globalAlpha = 0.85;
   ctx.fillText(T.sous, W / 2, 1060);
+  const hautSous = 1060 - ctx.measureText(T.sous).actualBoundingBoxAscent;
+  const b0 = hautFr > basAr ? (basAr + hautFr) / 2 : hautFr - 2, b1 = (basFr + hautSous) / 2;
   const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
-  return { tex, ratio: W / H, lettres: creerLettres(lettres, W, H) };
+  return { tex, ratio: W / H, lettres: creerLettres(lettres, W, H, [1 - b0 / H, 1 - b1 / H]) };
 }
 
 /* Les lettres bougent sans changer de taille : chacune est une colonne du canevas, avec son propre
    décalage (x, y, angle) suivi par un ressort. Sous la souris elles se soulèvent, s'écartent un peu
    et penchent, puis retombent en rebondissant. Le shader va chercher la lettre à sa nouvelle place. */
-function creerLettres(L, W, H) {
+function creerLettres(L, W, H, bandes) {
   const LX = 1024;
   const ids = new Uint8Array(LX * 3 * 4).fill(255);
   L.forEach((l, i) => {
@@ -92,7 +98,7 @@ function creerLettres(L, W, H) {
       uL[i].x = e.x / R; uL[i].y = e.y; uL[i].z = e.r;
     });
   }
-  return { uniforms: { uIds: { value: tIds }, uL: { value: uL }, uLy: { value: uLy }, uRatio: { value: R } }, maj };
+  return { uniforms: { uIds: { value: tIds }, uL: { value: uL }, uLy: { value: uLy }, uRatio: { value: R }, uBandes: { value: new THREE.Vector2(...bandes) } }, maj };
 }
 
 export const vertTitre = /* glsl */`
@@ -102,7 +108,7 @@ export const vertTitre = /* glsl */`
     #include <fog_vertex>
   }`;
 export const fragTitre = /* glsl */`
-  uniform sampler2D map, uIds; uniform vec4 uL[${NB}]; uniform vec3 uLy; uniform float uApp, uDisp, uTemps, uSombre, uGraine, uGras, uRatio; uniform vec2 uSouris;
+  uniform sampler2D map, uIds; uniform vec4 uL[${NB}]; uniform vec3 uLy; uniform float uApp, uDisp, uTemps, uSombre, uGraine, uGras, uRatio; uniform vec2 uSouris, uBandes;
   varying vec2 vUv;
   #include <fog_pars_fragment>
   float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -112,12 +118,15 @@ export const fragTitre = /* glsl */`
   void main() {
     // chaque lettre a son décalage : on cherche, ligne par ligne, quelle lettre arrive ici
     float a = 0.0;
+    // dérivées prises sur vUv (continu) : sinon, aux bords des colonnes déplacées, q saute, la carte
+    // graphique croit à un énorme zoom arrière et lit un mipmap flou = les fins « cadres blancs »
+    vec2 gx = dFdx(vUv), gy = dFdy(vUv);
     for (int L = 0; L < 3; L++) {
       float fl = float(L);
-      float haut = L == 0 ? 1.0 : (L == 1 ? ${(1 - BANDES[0] / 1250).toFixed(4)} : ${(1 - BANDES[1] / 1250).toFixed(4)});
-      float bas = L == 0 ? ${(1 - BANDES[0] / 1250).toFixed(4)} : (L == 1 ? ${(1 - BANDES[1] / 1250).toFixed(4)} : 0.0);
+      float haut = L == 0 ? 1.0 : (L == 1 ? uBandes.x : uBandes.y);
+      float bas = L == 0 ? uBandes.x : (L == 1 ? uBandes.y : 0.0);
       float id = floor(texture2D(uIds, vec2(vUv.x, (fl + 0.5) / 3.0)).r * 255.0 + 0.5);
-      if (id > 254.0 || id >= ${NB}.0) { if (vUv.y <= haut && vUv.y > bas) a = max(a, texture2D(map, vUv).a); continue; }
+      if (id > 254.0 || id >= ${NB}.0) { if (vUv.y <= haut && vUv.y > bas) a = max(a, textureGrad(map, vUv, gx, gy).a); continue; }
       vec4 o = uL[int(id)];
       vec2 c = vec2(o.w, L == 0 ? uLy.x : (L == 1 ? uLy.y : uLy.z));
       vec2 d = vUv - c - o.xy; d.x *= uRatio;
@@ -127,7 +136,7 @@ export const fragTitre = /* glsl */`
       if (q.y > haut || q.y <= bas) continue;
       float id2 = floor(texture2D(uIds, vec2(q.x, (fl + 0.5) / 3.0)).r * 255.0 + 0.5);
       if (abs(id2 - id) > 0.5) continue;
-      a = max(a, texture2D(map, q).a);
+      a = max(a, textureGrad(map, q, gx, gy).a);
     }
     if (a < 0.02) discard;
     // apparition : des fragments se « développent » depuis le noir

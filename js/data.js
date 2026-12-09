@@ -66,11 +66,16 @@ export const FIL = { z: -162, cote: -1, bandes: ["rouge", "wax", "natte", "kente
 export const STUDIO = { z: -162, cote: 1, l: 1.3 };       // fond, flash, Polaroid (large : pas de porte à côté)
 
 // VII. Kesh Angels
-export const KESH = { z: -182, img: ["kesh-1", "kesh-2"] };   // deux photos de la série (à fournir)
+// photos de la série, face à face (r = largeur / hauteur) ; goat doit en envoyer 2 de plus (3 de chaque côté)
+export const KESH = { z: -182, photos: [
+  { z: -178, cote: -1, img: "kesh-1", r: 1019 / 1400 }, { z: -178, cote: 1, img: "kesh-2", r: 1000 / 1353 },
+  { z: -186, cote: -1, img: "kesh-3", r: 750 / 525 }, { z: -186, cote: 1, img: "kesh-4", r: 1400 / 1019 },
+] };
 
 // toutes les stations collées aux murs (pour ne pas y mettre de porte, de gouttière, etc.)
-export const OCCUPE = [CARTES, VALISE, VINYLE, SONO, GRAFFITI, CASSETTES, ETAGERE, CAISSES, SALON, FIL, STUDIO,
-  { z: KESH.z, cote: -1 }, { z: KESH.z, cote: 1 }, ...OEUVRES.map((o) => ({ z: o.z, cote: o.cote }))];
+// (platine et ghetto-blaster retirés le 9 déc. : trop proches du sound system)
+export const OCCUPE = [CARTES, VALISE, SONO, GRAFFITI, ETAGERE, CAISSES, SALON, FIL, STUDIO,
+  ...KESH.photos.map((k) => ({ z: k.z, cote: k.cote })), ...OEUVRES.map((o) => ({ z: o.z, cote: o.cote }))];
 
 // Titres en couleurs inversées (essai : la face avant inverse ce qu'il y a derrière)
 export const TITRES_INVERSES = false;

@@ -2,9 +2,9 @@
    par terre, des bombes de peinture. On s'approche, on clique sur une bombe pour prendre sa couleur,
    puis on peint sur le mur en glissant. Le pschhh suit le geste ; la peinture coule parfois. */
 import * as THREE from "three";
-import { GRAFFITI } from "./data.js?v=38";
-import { station, toile, usure } from "./peint.js?v=38";
-import { audio } from "./musique.js?v=38";
+import { GRAFFITI } from "./data.js?v=39";
+import { station, toile, usure } from "./peint.js?v=39";
+import { audio } from "./musique.js?v=39";
 
 const COULEURS = ["#e6007e", "#ffd400", "#1d3fbb", "#49b33a", "#ff7a00", "#f4f2ee"];
 const LW = 3.4, LH = 2.4, TW = 1280, TH = Math.round(TW * LH / LW);
@@ -23,20 +23,6 @@ function murTag(c, W, H) {
   c.fillStyle = "#b7aca0"; c.fillRect(0, 0, W, H);
   usure(c, W, H, 300, 0.12);
   const g = c.createLinearGradient(0, H * 0.6, 0, H); g.addColorStop(0, "rgba(40,30,20,0)"); g.addColorStop(1, "rgba(40,30,20,.45)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  // vieux aplats repeints
-  c.fillStyle = "rgba(29,63,187,.55)"; c.fillRect(W * 0.62, H * 0.08, W * 0.34, H * 0.34);
-  c.fillStyle = "rgba(230,0,126,.35)"; c.fillRect(W * 0.04, H * 0.55, W * 0.3, H * 0.3);
-  bulle(c, "WAHLOO", W * 0.42, H * 0.36, 150, "#ffd400", "#e6007e");
-  for (let i = 0; i < 9; i++) coulure(c, W * 0.2 + Math.random() * W * 0.45, H * 0.43, "#e6007e", 20 + Math.random() * 70);
-  c.save(); c.translate(W * 0.78, H * 0.24); c.rotate(0.05); c.fillStyle = "#fff"; c.font = '400 120px "Rakkas"'; c.textAlign = "center"; c.fillText("حجاج", 0, 30); c.restore();
-  // couronne
-  c.strokeStyle = "#ffd400"; c.lineWidth = 6; c.beginPath(); c.moveTo(W * 0.13, H * 0.2); c.lineTo(W * 0.15, H * 0.1); c.lineTo(W * 0.18, H * 0.17); c.lineTo(W * 0.21, H * 0.08); c.lineTo(W * 0.24, H * 0.17); c.lineTo(W * 0.27, H * 0.1); c.lineTo(W * 0.29, H * 0.2); c.closePath(); c.stroke();
-  c.fillStyle = "#111"; c.font = '400 40px "Rakkas"'; c.fillText("زنقة", W * 0.15, H * 0.29);
-  // tags fins
-  c.strokeStyle = "#111"; c.lineWidth = 4; c.lineCap = "round";
-  for (let k = 0; k < 6; k++) { const x0 = Math.random() * W * 0.8, y0 = H * (0.6 + Math.random() * 0.3); c.beginPath(); c.moveTo(x0, y0); for (let i = 0; i < 9; i++) c.quadraticCurveTo(x0 + i * 14 + 10, y0 - 30 + Math.random() * 40, x0 + i * 16 + 16, y0 + Math.random() * 10); c.stroke(); }
-  bulle(c, "نجوم", W * 0.66, H * 0.72, 150, "#49b33a", "#1d3fbb", 0.04);
-  c.fillStyle = "#f4f2ee"; c.font = '400 36px "Alfa Slab One"'; c.fillText("ANDI WALOU 1440", W * 0.24, H * 0.93);
 }
 function texBombe(coul) {
   return toile(256, 256, (c, W, H) => {
@@ -70,8 +56,9 @@ export function creerGraffiti(scene) {
   // les graffitis de goat (détourés en code : le blanc devient transparent), collés un peu partout,
   // à des tailles et des angles différents, certains repassés en couleur, comme sur un vrai mur
   const GRAFS = [
-    ["graf-1", 0.07, 0.58, 0.2, -0.06, "#111111"], ["graf-2", 0.5, 0.08, 0.3, 0.05, "#111111"], ["graf-3", 0.9, 0.5, 0.1, 0.02, "#f4f2ee"],
-    ["graf-4", 0.36, 0.86, 0.26, -0.04, "#1d3fbb"], ["graf-5", 0.83, 0.88, 0.22, 0.07, "#111111"], ["graf-2", 0.14, 0.42, 0.16, -0.12, "#e6007e"],
+    // uniquement ceux de goat, une fois chacun, tels quels (noir)
+    ["graf-1", 0.2, 0.36, 0.3, -0.05, "#111111"], ["graf-2", 0.62, 0.22, 0.4, 0.04, "#111111"], ["graf-3", 0.88, 0.55, 0.13, 0.02, "#111111"],
+    ["graf-4", 0.42, 0.66, 0.34, -0.03, "#111111"], ["graf-5", 0.7, 0.84, 0.28, 0.06, "#111111"],
   ];
   let restants = GRAFS.length;
   for (const [nom, x, y, l, rot, coul] of GRAFS) {

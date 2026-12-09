@@ -4,7 +4,7 @@
    sa cible : elle la rattrape avec un amorti indépendant de la fréquence d'affichage.
    La souris oriente légèrement le regard. On peut aussi « se pencher » sur une œuvre (focus). */
 import * as THREE from "three";
-import { COULOIR, TITRES, OCCUPE } from "./data.js?v=38";
+import { COULOIR, TITRES, OCCUPE } from "./data.js?v=39";
 
 const Y_OEIL = 1.62;
 export const Z_DEPART = COULOIR.debut - 3;
@@ -47,7 +47,7 @@ export function zDepuisProgression(p) {
   return i >= N ? table[N] : table[i] + (table[i + 1] - table[i]) * f;
 }
 function pointPourZ(z, out) {
-  // avant l'entrée (l'accueil, devant le rayonnage) : on prolonge la trajectoire tout droit
+  // avant l'entrée (l'accueil, devant le rideau de fer) : on prolonge la trajectoire tout droit
   if (z > Z_DEPART) { courbe.getPoint(0, out); out.z += z - Z_DEPART; return out; }
   const u = THREE.MathUtils.clamp((Z_DEPART - z) / (Z_DEPART - Z_ARRIVEE), 0, 1);
   return courbe.getPoint(u, out);
@@ -72,7 +72,7 @@ export function creerCameraCtrl(camera) {
 
   function maj(dt) {
     // 1. z cible depuis la progression du scroll, rattrapé en douceur
-    // (zForce : z imposé, pour l'accueil et la traversée du rayonnage)
+    // (zForce : z imposé, pour l'accueil et le passage sous le rideau)
     if (etat.zForce != null) etat.z = etat.zForce;
     else { const zCible = zDepuisProgression(etat.progression); etat.z += (zCible - etat.z) * (1 - Math.exp(-dt * 2.4)); }
     pointPourZ(etat.z, tmp);
