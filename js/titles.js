@@ -43,9 +43,9 @@ export function textureTitre(T) {
   const basAr = 600 + ctx.measureText(T.ar).actualBoundingBoxDescent;
   noter(T.ar, 0, 600 - t * 0.32, 1, true);
   ctx.direction = "ltr";
-  // ligne latine : Marhey (lettres orientales peintes à la main, comme les enseignes de rue)
-  let f = 150; ctx.font = `700 ${f}px "Marhey"`; if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
-  while (ctx.measureText(T.fr).width > W * 0.86) { f -= 6; ctx.font = `700 ${f}px "Marhey"`; }
+  // ligne latine : slab d'affiche (étiquettes de conserves, enseignes peintes), plus de Bodoni
+  let f = 150; ctx.font = `400 ${f}px "Alfa Slab One"`; if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
+  while (ctx.measureText(T.fr).width > W * 0.86) { f -= 6; ctx.font = `400 ${f}px "Alfa Slab One"`; }
   ctx.fillText(T.fr, W / 2, 900); noter(T.fr, 1, 900 - f * 0.36, 0.55, false);
   const mFr = ctx.measureText(T.fr), hautFr = 900 - mFr.actualBoundingBoxAscent, basFr = 900 + mFr.actualBoundingBoxDescent;
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
@@ -156,7 +156,7 @@ export const fragTitre = /* glsl */`
   }`;
 
 export async function creerTitres(scene) {
-  await Promise.all([document.fonts.load('400 100px "Rakkas"', "عندي"), document.fonts.load('700 100px "Marhey"'), document.fonts.load('400 58px "Manrope"')]);
+  await Promise.all([document.fonts.load('400 100px "Rakkas"', "عندي"), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 58px "Manrope"')]);
   const titres = [];
   TITRES.forEach((T, i) => {
     const { tex, ratio, lettres } = textureTitre(T);

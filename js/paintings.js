@@ -93,7 +93,7 @@ export function texteMur(g, { date, titre, technique, paragraphes }, largeurElem
   const dd = /^(\d{4})\/(\d{4})$/.exec(date || "");
   const gauche = textureBloc([
     { texte: date, taille: 40, poids: 600, couleur: dd ? "rgba(0,0,0,0)" : "#bdb6aa", apres: 30 },
-    { texte: titre, police: "Manrope", poids: 800, taille: 84, interligne: 1.12, couleur: "#f1ebdf", majuscules: true, apres: 34 },
+    { texte: titre, police: "Alfa Slab One", taille: 84, interligne: 1.12, couleur: "#f1ebdf", majuscules: true, apres: 34 },
     ...technique.map((t) => ({ texte: t, taille: 40, poids: 500, couleur: "#bdb6aa", interligne: 1.4 })),
   ], 760);
   // gros corps de texte (on le lit de loin, quand on s'est approché) : moins de mots par ligne

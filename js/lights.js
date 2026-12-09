@@ -4,7 +4,7 @@
    caméra approche et s'éteint derrière elle. */
 import * as THREE from "three";
 
-const NB = 8;
+const NB = 12;
 const lampes = [];
 const spots = [];
 
@@ -29,7 +29,7 @@ export function majLumieres(camZ, dt) {
     l.wp.copy(l.pos); l.groupe.localToWorld(l.wp);
     l.wc.copy(l.cible); l.groupe.localToWorld(l.wc);
     const d = l.wc.z - camZ;                                  // > 0 : derrière nous
-    const cible = d > 5 ? 0 : THREE.MathUtils.clamp(1 - (-d - 4) / 15, 0, 1);
+    const cible = d > 5 ? 0 : THREE.MathUtils.clamp(1 - (-d - 24) / 10, 0, 1);       // allumées bien avant qu'on arrive : la rue est éclairée pareil tout du long
     l.lumiere += (cible - l.lumiere) * (1 - Math.exp(-dt * 2));
   }
   // les lampes les plus proches ; une lampe garde son spot tant qu'elle reste choisie, et un spot

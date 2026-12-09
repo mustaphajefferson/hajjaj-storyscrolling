@@ -17,7 +17,7 @@ function texNeon() {
     for (const [blur, larg, a] of [[40, 14, 0.5], [18, 8, 0.8], [0, 4, 1]]) { ctx.shadowColor = couleur; ctx.shadowBlur = blur; ctx.strokeStyle = a === 1 ? "#fff0fa" : couleur; ctx.globalAlpha = a; ctx.lineWidth = larg; ctx.strokeText(txt, W / 2, y); }
   };
   trace("عندي والو", '400 190px "Rakkas"', 150, "#ff2d9a");
-  trace("ANDY WAHLOO", '700 74px "Marhey"', 320, "#ff2d9a");
+  trace("ANDY WAHLOO", '400 70px "Bodoni Moda"', 320, "#ff2d9a");
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { t, ratio: W / H };
 }
 

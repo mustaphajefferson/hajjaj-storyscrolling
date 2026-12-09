@@ -133,7 +133,7 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
   /* ---------- le titre, qui flotte au-dessus de l'eau ---------- */
   const T = TITRE_ACCUEIL;
   let titre = null, mats = [], lettres = null, app = 0, disp = 0, face = null;
-  Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('700 100px "Marhey"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
+  Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
     const { tex, ratio, lettres: Lt } = textureTitre(T); lettres = Lt;
     const geo = new THREE.PlaneGeometry(6.6, 6.6 / ratio);
     titre = new THREE.Group(); titre.position.set(0, 2.55, Z_TITRE); g.add(titre);

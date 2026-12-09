@@ -60,8 +60,8 @@ const camera = new THREE.PerspectiveCamera(fovPour(innerWidth / innerHeight), in
 
 // lumière d'ambiance : très faible, bleutée ; + une « lanterne » chaude qui nous précède
 // (très faible : les murs restent noirs entre les œuvres, seuls les halos des lampes éclairent)
-scene.add(new THREE.HemisphereLight(0x6678b8, 0x2a1a0c, 0.05));
-const lanterne = new THREE.PointLight(0xffd9a8, 0.9, 9, 1.6);
+scene.add(new THREE.HemisphereLight(0x6678b8, 0x2a1a0c, 0.12));
+const lanterne = new THREE.PointLight(0xffd9a8, 0.45, 9, 1.6);
 scene.add(lanterne);
 initLumieres(scene);
 
@@ -465,7 +465,7 @@ function boucle() {
 
 /* ---------- démarrage ---------- */
 (async () => {
-  await Promise.all([document.fonts.load('400 64px "Manrope"'), document.fonts.load('700 64px "Manrope"'), document.fonts.load('800 64px "Manrope"'), document.fonts.load('700 64px "Marhey"'), document.fonts.load('400 64px "Rakkas"', "نجوم"), document.fonts.load('400 64px "Rakkas"', "A")]);
+  await Promise.all([document.fonts.load('400 64px "Manrope"'), document.fonts.load('700 64px "Manrope"'), document.fonts.load('800 64px "Manrope"'), document.fonts.load('400 64px "Bodoni Moda"'), document.fonts.load('400 64px "Alfa Slab One"'), document.fonts.load('400 64px "Rakkas"', "نجوم"), document.fonts.load('400 64px "Rakkas"', "A")]);
   creerStations();
   titres = await creerTitres(scene);
   await charge;
