@@ -2,10 +2,10 @@
    natte, kente). Vraie simulation (Verlet) : les bandes pendent, ondulent, et on les attrape à la souris
    pour tirer dessus. Tire trop fort : la bande se décroche et tombe ; elle revient quand on s'éloigne. */
 import * as THREE from "three";
-import { FIL } from "./data.js?v=42";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=42";
-import { ajouterLampe } from "./lights.js?v=42";
-import * as sons from "./sons.js?v=42";
+import { FIL } from "./data.js?v=43";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=43";
+import { ajouterLampe } from "./lights.js?v=43";
+import * as sons from "./sons.js?v=43";
 
 const NX = 11, NY = 24, ECART = 0.14, Y_FIL = 3.35, Z_FIL = 0.32;
 // les tissus de goat, au format de ses photos (largeur / hauteur)

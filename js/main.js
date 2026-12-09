@@ -4,32 +4,32 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES, ACCUEIL } from "./data.js?v=42";
+import { COULOIR, PARTIES, ACCUEIL } from "./data.js?v=43";
 const Z_ACCUEIL = ACCUEIL === "eau" ? Z_EAU : Z_RIDEAU;
-import { creerCouloir } from "./medina.js?v=42";
-import { creerEau, goutte } from "./water.js?v=42";
-import { creerOeuvres } from "./paintings.js?v=42";
-import { creerParticules } from "./particles.js?v=42";
-import { creerTitres } from "./titles.js?v=42";
-import { creerFil } from "./cloth.js?v=42";
-import { creerEtagere } from "./shelf.js?v=42";
-import { creerSalon } from "./salon.js?v=42";
-import { creerFlottants } from "./floating.js?v=42";
-import { initLumieres, majLumieres } from "./lights.js?v=42";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=42";
-import { creerCaisses } from "./caisses.js?v=42";
-import { creerGraffiti } from "./graffiti.js?v=42";
-import { creerStudio } from "./studio.js?v=42";
-import { creerCartes, creerValise, creerSono } from "./larache.js?v=42";
-import { creerKesh } from "./kesh.js?v=42";
-import { creerCiel } from "./ciel.js?v=42";
-import { creerBloom } from "./bloom.js?v=42";
-import { monterAccueil } from "./home.js?v=42";
-import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=42";
-import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=42";
-import { couperSon, estMuet, audio } from "./musique.js?v=42";
-import * as sons from "./sons.js?v=42";
-import { monterFin } from "./finale.js?v=42";
+import { creerCouloir } from "./medina.js?v=43";
+import { creerEau, goutte } from "./water.js?v=43";
+import { creerOeuvres } from "./paintings.js?v=43";
+import { creerParticules } from "./particles.js?v=43";
+import { creerTitres } from "./titles.js?v=43";
+import { creerFil } from "./cloth.js?v=43";
+import { creerEtagere } from "./shelf.js?v=43";
+import { creerSalon } from "./salon.js?v=43";
+import { creerFlottants } from "./floating.js?v=43";
+import { initLumieres, majLumieres } from "./lights.js?v=43";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=43";
+import { creerCaisses } from "./caisses.js?v=43";
+import { creerGraffiti } from "./graffiti.js?v=43";
+import { creerStudio } from "./studio.js?v=43";
+import { creerCartes, creerValise, creerSono } from "./larache.js?v=43";
+import { creerKesh } from "./kesh.js?v=43";
+import { creerCiel } from "./ciel.js?v=43";
+import { creerBloom } from "./bloom.js?v=43";
+import { monterAccueil } from "./home.js?v=43";
+import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=43";
+import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=43";
+import { couperSon, estMuet, audio } from "./musique.js?v=43";
+import * as sons from "./sons.js?v=43";
+import { monterFin } from "./finale.js?v=43";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -112,7 +112,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=42";
+import { zDepuisProgression } from "./camera.js?v=43";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -444,7 +444,9 @@ function boucle() {
   if (etat === ETAT.WALKING && z < COULOIR.porte - 3 && scrollY / maxScroll() > 0.975) { setEtat(ETAT.FINAL); $("#fin").classList.add("visible"); }
   if (etat === ETAT.FINAL && scrollY / maxScroll() < 0.95) { setEtat(ETAT.WALKING); $("#fin").classList.remove("visible"); }
 
+  rideau?.avantRendu?.(renderer, scene, camera, [ciel.champ, ciel.dome]);
   bloom.rendre(scene, camera);
+  rideau?.apresRendu?.();
 
   // qualité adaptative : si les 90 premières images sont lentes, on baisse la résolution
   if (!fps.fait && etat !== ETAT.LOADING) {
@@ -476,11 +478,12 @@ function boucle() {
     requestAnimationFrame(boucle);                          // la ruelle est déjà là, derrière le rideau
     await accueil.parti;
     audio();
-    document.body.classList.remove("accueil-actif", "verrou");
+    document.body.classList.remove("accueil-actif");
     // le rideau remonte d'un coup dans son coffre, puis on passe dessous, jusqu'à l'entrée de la ruelle
     rideau.ouvrir(); sons.demarrerAmbiance({ derriereRideau: ACCUEIL !== "eau" }); sons.ouvrirAmbiance();
     await new Promise((r) => gsap.to(cam.etat, { zForce: Z_DEPART, duration: reduit ? 0.01 : (ACCUEIL === "eau" ? 7.5 : 4.2), delay: reduit ? 0 : (ACCUEIL === "eau" ? 0.6 : 1.1), ease: "power2.inOut", onComplete: r }));
-    cam.etat.zForce = null;
+    scrollTo(0, 0); cam.etat.progression = 0; cam.etat.zForce = null;
+    document.body.classList.remove("verrou");
   }
   setEtat(ETAT.INTRO);
   document.body.classList.remove("chargement");
@@ -517,7 +520,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=42"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=43"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner

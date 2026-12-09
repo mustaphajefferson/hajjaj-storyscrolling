@@ -2,11 +2,12 @@
    table basse avec plateau, théière et verres, natte au sol. Au-dessus, un néon rose « Andy Wahloo » qui
    grésille. Clic sur un pouf : il rebondit ; sur la théière : elle sert ; sur le néon : il clignote. */
 import * as THREE from "three";
-import { SALON } from "./data.js?v=42";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=42";
-import { ajouterLampe } from "./lights.js?v=42";
-import { motif } from "./cloth.js?v=42";
-import { souffle } from "./peint.js?v=42";
+import { SALON } from "./data.js?v=43";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=43";
+import { ajouterLampe } from "./lights.js?v=43";
+import { motif } from "./cloth.js?v=43";
+import { souffle } from "./peint.js?v=43";
+import { neon as sonNeon } from "./sons.js?v=43";
 
 function texNeon() {
   const W = 1024, H = 400, c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
@@ -120,6 +121,7 @@ export function creerSalon(scene) {
     return true;
   };
   it.glisser = () => {}; it.lacher = () => {};
+  let onPrec = 1;
   it.maj = (dt, tps, camZ) => {
     ecrireTextes(it, dt);
     it.lampe.bonus = it.survol;
@@ -131,6 +133,9 @@ export function creerSalon(scene) {
     if (gresil > 0) on = Math.random() < 0.5 ? 0.25 : 1;
     if (coupure > 0) on = coupure > 0.9 ? 0 : Math.random() < 0.6 ? 0.1 : 1;
     neon.material.opacity = (0.35 + 0.65 * on) * 0.6; lueur.intensity = 1.2 * on;
+    // chaque coupure du néon s'entend (plus fort quand on est devant)
+    if (on < 0.5 && onPrec >= 0.5) sonNeon(THREE.MathUtils.clamp(1.4 - Math.abs(camZ - S.z) / 12, 0, 1));
+    onPrec = on;
     // poufs : ressort amorti
     for (const p of poufs) { p.v += -p.e * 120 * dt; p.v *= Math.exp(-dt * 5); p.e += p.v * dt; p.p.scale.set(1 - p.e * 0.3, 1 + p.e, 1 - p.e * 0.3); }
     // le thé versé de haut : la théière se lève au-dessus d'un verre, s'incline, monte très haut pendant

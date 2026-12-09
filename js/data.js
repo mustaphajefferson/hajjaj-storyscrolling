@@ -11,10 +11,13 @@ export const COULOIR = {
   eau: 4.4,            // largeur du bassin central
   hauteur: 7,
   debut: 8,            // z de l'entrée
-  avant: 24,           // le sol (bassin + pavés) continue devant l'entrée : la chaussée de l'accueil
+  avant: ACCUEIL === "eau" ? 2 : 10,   // le sol continue devant l'entrée (rideau : la rue devant le rideau ; eau : la chaussée est dans arrivee.js)
   porte: -194,         // z du mur du fond (la grande porte)
   fin: -208,           // fond de la pièce lumineuse derrière
 };
+
+// le titre de l'expo, qui flotte au-dessus de l'eau à l'accueil (arrivee.js)
+export const TITRE_ACCUEIL = { ar: "نجوم الروك ديالي", fr: "MY ROCK STARS", sous: "Hassan Hajjaj · Musée de la musique · 22.09.2026 → 25.04.2027" };
 
 // Le parcours : des photos ET des objets, partie par partie. Chaque objet a une photo en face (ou un autre
 // objet), pour que les deux murs racontent la même chose. cote -1 = mur de gauche, 1 = mur de droite.
@@ -89,7 +92,7 @@ export const TEXTE_MUR = true;
 // Titres : une ligne en darija (arabe), une ligne en français, un sous-titre.
 export const TITRES = [
   // titre d'ouverture : apparaît doucement dès les premiers pas, avant les photos
-  { z: -11, intro: true, ar: "نجوم الروك ديالي", fr: "MY ROCK STARS", sous: "Hassan Hajjaj · Musée de la musique · 22.09.2026 → 25.04.2027" },
+  { z: -11, intro: true, ar: "ناسو", fr: "SES GENS.", sous: "Musiciens, amis, inconnus : un panthéon personnel, sans hiérarchie" },
   { z: -36, ar: "الرحلة", fr: "LE DÉPART.", sous: "Larache → Londres · 1973 · il a 12 ans" },
   { z: -64, ar: "لندن", fr: "LONDRES.", sous: "Grandir à Londres : sound systems, reggae, hip-hop · années 80" },
   { z: -98, ar: "عندي والو", fr: "ANDY WAHLOO.", sous: "« Je n'ai rien du tout », en darija" },
@@ -100,7 +103,7 @@ export const TITRES = [
 
 // Les parties (barre de progression : au survol, on voit les parties et on peut y sauter)
 export const PARTIES = [
-  { nom: "My Rock Stars", z: -11 },
+  { nom: "Ses gens", z: -11 },
   { nom: "Le départ", z: -36 },
   { nom: "Londres", z: -64 },
   { nom: "Andy Wahloo", z: -98 },

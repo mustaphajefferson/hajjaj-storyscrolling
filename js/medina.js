@@ -6,10 +6,10 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { COULOIR, OCCUPE, TITRES } from "./data.js?v=42";
-import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=42";
-import { textureHalo } from "./textures.js?v=42";
-import { motif } from "./cloth.js?v=42";
+import { COULOIR, OCCUPE, TITRES } from "./data.js?v=43";
+import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=43";
+import { textureHalo } from "./textures.js?v=43";
+import { motif } from "./cloth.js?v=43";
 
 let graine = 41;
 const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
@@ -185,7 +185,8 @@ export function creerCouloir(scene, renderer) {
       const hm = hauteurA(cote, z);
       if (hm > 5.6 && r() < 0.8) {
         const allumee = r() < 0.72;
-        const zf = z + entre(-1, 1), yf = entre(4.3, Math.min(hm - 0.8, 5.6));
+        const zf = z + entre(-1, 1); let yf = entre(4.3, Math.min(hm - 0.8, 5.6));
+        if (occupe(cote, zf, 1.6)) yf = Math.max(yf, 4.85);           // au-dessus d'une station (l'enseigne du studio…), plus haut
         if (allumee) {
           // la pièce derrière : lumière chaude (ou télé bleutée) et, de temps en temps, quelqu'un qui passe
           surMur(new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.ShaderMaterial({ uniforms: { uT: tempsFen, uVis: visFen, uPh: { value: r() * 40 }, uTele: { value: r() < 0.3 ? 1 : 0 }, uV: { value: 0.6 + r() * 0.5 } }, vertexShader: VERT_FEN, fragmentShader: FRAG_FEN })), cote, zf, yf, 0.011);

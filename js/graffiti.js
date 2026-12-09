@@ -2,9 +2,9 @@
    par terre, des bombes de peinture. On s'approche, on clique sur une bombe pour prendre sa couleur,
    puis on peint sur le mur en glissant. Le pschhh suit le geste ; la peinture coule parfois. */
 import * as THREE from "three";
-import { GRAFFITI } from "./data.js?v=42";
-import { station, toile, usure } from "./peint.js?v=42";
-import { audio } from "./musique.js?v=42";
+import { GRAFFITI } from "./data.js?v=43";
+import { station, toile, usure } from "./peint.js?v=43";
+import { audio } from "./musique.js?v=43";
 
 const COULEURS = ["#e6007e", "#ffd400", "#1d3fbb", "#49b33a", "#ff7a00", "#f4f2ee"];
 const LW = 3.4, LH = 2.4, TW = 1280, TH = Math.round(TW * LH / LW);

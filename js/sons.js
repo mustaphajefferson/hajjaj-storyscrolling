@@ -6,7 +6,7 @@
    Tout passe par un bus commun (filtre doux + compresseur + réverbération de ruelle). Le bouton son
    coupe tout. RÈGLE (V20, goat : « grésillement super fort ») : rien d'aigu ni de haché, pas de
    crépitement continu ; des sons courts, ronds, bas, loin derrière. */
-import { audio, estMuet } from "./musique.js?v=42";
+import { audio, estMuet } from "./musique.js?v=43";
 
 let A = null, bus = null, rev = null, amb = null, ambFiltre = null;
 const hasard = (a, b) => a + Math.random() * (b - a);
@@ -90,14 +90,23 @@ export function trait(i = 0) { if (!pret()) return; const f = PENTA[i % PENTA.le
 // un titre apparaît : une nappe qui se lève (quinte grave + scintillement doux)
 export function apparition() {
   if (!pret()) return;
-  ton(110, 3.2, { gain: 0.03, attaque: 1.4, wet: 0.7 }); ton(165, 3, { gain: 0.016, attaque: 1.6, wet: 0.7 });
-  for (let k = 0; k < 6; k++) ton(choix(PENTA), 1.4, { gain: 0.004, quand: 0.4 + k * 0.35, wet: 0.9, attaque: 0.05, pan: hasard(-0.6, 0.6) });
+  // un souffle qui monte (comme un son à l'envers), une quinte grave qui s'ouvre, et une pluie de clochettes
+  rafale(1.6, { freq: 300, freq2: 2400, q: 0.9, type: "lowpass", gain: 0.06, attaque: 1.4, wet: 0.7 });
+  ton(110, 3.6, { gain: 0.07, attaque: 1.2, wet: 0.7 }); ton(165, 3.4, { gain: 0.04, attaque: 1.4, wet: 0.7 }); ton(220, 3, { gain: 0.02, attaque: 1.6, wet: 0.8 });
+  for (let k = 0; k < 9; k++) ton(choix(PENTA) * 2, 1.6, { gain: 0.012, quand: 1.2 + k * 0.16, wet: 0.9, attaque: 0.02, pan: hasard(-0.7, 0.7) });
 }
-// un titre se désintègre : un souffle qui retombe et des grains qui s'éparpillent vers le grave
+// un titre se désintègre : un souffle qui retombe, un grave qui s'effondre, des grains qui s'éparpillent
 export function desintegration() {
   if (!pret()) return;
-  rafale(2.2, { freq: 1800, freq2: 220, q: 0.6, type: "lowpass", gain: 0.03, attaque: 0.4, wet: 0.6 });
-  for (let k = 0; k < 18; k++) { const f = hasard(500, 1400) * (1 - k / 30); ton(f, 0.12, { gain: 0.006, quand: 0.1 + k * 0.09 + hasard(0, 0.05), wet: 0.6, attaque: 0.012, freq2: f * 0.7, pan: hasard(-0.7, 0.7) }); }
+  rafale(2.6, { freq: 2600, freq2: 180, q: 0.7, type: "lowpass", gain: 0.07, attaque: 0.25, wet: 0.6 });
+  ton(150, 2.2, { gain: 0.05, attaque: 0.1, freq2: 55, wet: 0.6 });
+  for (let k = 0; k < 26; k++) { const f = hasard(600, 1800) * (1 - k / 36); ton(f, 0.14, { gain: 0.014, quand: 0.05 + k * 0.07 + hasard(0, 0.05), wet: 0.6, attaque: 0.01, freq2: f * 0.6, pan: hasard(-0.8, 0.8) }); }
+}
+// le néon qui clignote : un « tic » électrique et un bourdonnement grave, bref (pas de grésillement aigu)
+export function neon(force = 1) {
+  if (!pret()) return;
+  ton(100, 0.12, { gain: 0.03 * force, attaque: 0.004, filtre: 600, wet: 0.2 }); ton(200, 0.1, { gain: 0.015 * force, attaque: 0.004, filtre: 600, wet: 0.2 });
+  rafale(0.03, { freq: 1400, type: "lowpass", gain: 0.035 * force, attaque: 0.002, wet: 0.2 });
 }
 // un tissu qu'on attrape, qu'on tire
 export function tissu(force = 1) { if (!pret()) return; rafale(0.3, { freq: 1200, type: "lowpass", q: 0.5, gain: 0.03 * force, attaque: 0.06, wet: 0.2 }); }

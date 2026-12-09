@@ -4,7 +4,7 @@
    sa cible : elle la rattrape avec un amorti indépendant de la fréquence d'affichage.
    La souris oriente légèrement le regard. On peut aussi « se pencher » sur une œuvre (focus). */
 import * as THREE from "three";
-import { COULOIR, TITRES, OCCUPE } from "./data.js?v=42";
+import { COULOIR, TITRES, OCCUPE } from "./data.js?v=43";
 
 const Y_OEIL = 1.62;
 export const Z_DEPART = COULOIR.debut - 3;
