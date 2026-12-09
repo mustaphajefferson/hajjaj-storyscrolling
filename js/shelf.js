@@ -3,11 +3,11 @@
    dedans. Tout s'écroule pour de vrai. La physique ne tourne que quand quelque chose bouge. */
 import * as THREE from "three";
 import * as CANNON from "cannon-es";
-import { ETAGERE } from "./data.js?v=45";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=45";
-import { ajouterLampe } from "./lights.js?v=45";
-import { pot, POT_H } from "./objets.js?v=45";
-import * as sons from "./sons.js?v=45";
+import { ETAGERE } from "./data.js?v=46";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=46";
+import { ajouterLampe } from "./lights.js?v=46";
+import { pot, POT_H } from "./objets.js?v=46";
+import * as sons from "./sons.js?v=46";
 let dernierChoc = 0;
 
 const LARG = 2.5, PROF = 0.32, PLANCHES = [0.55, 1.3, 2.05], EP = 0.04;
@@ -83,7 +83,7 @@ export function creerEtagere(scene, loader) {
   it.saisir = (hit, ray) => {
     if (hit.object !== im || hit.instanceId == null) return false;
     local(ray);
-    saisi = corps[hit.instanceId]; corps.forEach((b) => b.wakeUp()); bouge = true; derange = true; sons.canette(0.5);
+    saisi = corps[hit.instanceId]; corps.forEach((b) => { if (b.position.distanceTo(saisi.position) < 0.7) b.wakeUp(); }); bouge = true; derange = true; sons.canette(0.5);
     pointHit.copy(hit.point).applyMatrix4(inv); dirRay.copy(rl.direction);
     plan.set(new THREE.Vector3(0, 0, 1), -Math.max(saisi.position.z + 0.15, 0.4));   // on tire un peu vers soi
     cible.set(saisi.position.x, saisi.position.y, -plan.constant);
@@ -108,6 +108,7 @@ export function creerEtagere(scene, loader) {
     saisi = null;
   };
 
+  let lent = 0;
   it.maj = (dt, t, camZ) => {
     ecrireTextes(it, dt);
     it.lampe.bonus = it.survol;
@@ -118,7 +119,12 @@ export function creerEtagere(scene, loader) {
       saisi.velocity.set((cible.x - saisi.position.x) * 14, (cible.y - saisi.position.y) * 14, (cible.z - saisi.position.z) * 14);
       saisi.angularVelocity.scale(0.9, saisi.angularVelocity);
     }
-    world.step(1 / 60, dt, 3);
+    const t1 = performance.now();
+    world.step(1 / 60, Math.min(dt, 1 / 30), 2);
+    // garde-fous : un pot éjecté (NaN, tombé hors du meuble) ou une physique trop lente → on range tout
+    if (corps.some((b) => !Number.isFinite(b.position.x) || b.position.y < -2)) { remettre(); return; }
+    lent = performance.now() - t1 > 14 ? lent + 1 : 0;
+    if (lent > 20) { lent = 0; corps.forEach((b) => { if (b !== saisi) b.sleep(); }); }
     dessiner();
     bouge = saisi || corps.some((b) => b.sleepState !== CANNON.BODY_SLEEP_STATES.SLEEPING);
   };

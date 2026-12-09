@@ -3,8 +3,8 @@
    et l'invitation. « Lever le rideau » (clic, molette ou clic sur le rideau) : le titre brûle, le rideau
    remonte, on entre. */
 import * as THREE from "three";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=45";
-import { TITRES } from "./data.js?v=45";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=46";
+import { TITRES } from "./data.js?v=46";
 
 export function monterAccueil({ onMusique, titre: avecTitre = true, texte = "Lever le rideau" } = {}) {
   const el = document.createElement("section");

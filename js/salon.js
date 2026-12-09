@@ -2,12 +2,12 @@
    table basse avec plateau, théière et verres, natte au sol. Au-dessus, un néon rose « Andy Wahloo » qui
    grésille. Clic sur un pouf : il rebondit ; sur la théière : elle sert ; sur le néon : il clignote. */
 import * as THREE from "three";
-import { SALON } from "./data.js?v=45";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=45";
-import { ajouterLampe } from "./lights.js?v=45";
-import { motif } from "./cloth.js?v=45";
-import { souffle } from "./peint.js?v=45";
-import { neon as sonNeon } from "./sons.js?v=45";
+import { SALON } from "./data.js?v=46";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=46";
+import { ajouterLampe } from "./lights.js?v=46";
+import { motif } from "./cloth.js?v=46";
+import { souffle } from "./peint.js?v=46";
+import { neon as sonNeon } from "./sons.js?v=46";
 
 function texNeon() {
   const W = 1024, H = 400, c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
