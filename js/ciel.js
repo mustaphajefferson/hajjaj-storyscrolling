@@ -4,8 +4,8 @@
    nom et leur histoire s'écrivent à côté.
    Sources : Royal Museums Greenwich, « South African star myths ». */
 import * as THREE from "three";
-import { COULOIR } from "./data.js?v=52";
-import { trait, plume } from "./sons.js?v=52";
+import { COULOIR } from "./data.js?v=53";
+import { trait, plume } from "./sons.js?v=53";
 
 export const CONSTELLATIONS = [
   { nom: "Les trois cochons et les trois chiens", peuple: "Tswana · « dintsa le dikolobe »", texte: "Les trois étoiles de la ceinture d'Orion sont trois cochons ; les trois de l'épée, trois chiens qui les poursuivent.",

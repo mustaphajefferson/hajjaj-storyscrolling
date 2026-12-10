@@ -4,32 +4,33 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=52";
+import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=53";
 const Z_ACCUEIL = ACCUEIL === "eau" ? Z_EAU : Z_RIDEAU;
-import { creerCouloir } from "./medina.js?v=52";
-import { creerEau, goutte } from "./water.js?v=52";
-import { creerOeuvres } from "./paintings.js?v=52";
-import { creerParticules } from "./particles.js?v=52";
-import { creerTitres } from "./titles.js?v=52";
-import { creerFil } from "./cloth.js?v=52";
-import { creerEtagere } from "./shelf.js?v=52";
-import { creerSalon } from "./salon.js?v=52";
-import { creerFlottants } from "./floating.js?v=52";
-import { initLumieres, majLumieres } from "./lights.js?v=52";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=52";
-import { creerCaisses } from "./caisses.js?v=52";
-import { creerGraffiti } from "./graffiti.js?v=52";
-import { creerStudio } from "./studio.js?v=52";
-import { creerCartes, creerValise, creerSono } from "./larache.js?v=52";
-import { creerKesh } from "./kesh.js?v=52";
-import { creerCiel } from "./ciel.js?v=52";
-import { creerBloom } from "./bloom.js?v=52";
-import { monterAccueil } from "./home.js?v=52";
-import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=52";
-import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=52";
-import { couperSon, estMuet, audio } from "./musique.js?v=52";
-import * as radio from "./radio.js?v=52";
-import * as sons from "./sons.js?v=52";
+import { creerCouloir } from "./medina.js?v=53";
+import { creerEau, goutte } from "./water.js?v=53";
+import { creerOeuvres } from "./paintings.js?v=53";
+import { creerParticules } from "./particles.js?v=53";
+import { creerTitres } from "./titles.js?v=53";
+import { creerFil } from "./cloth.js?v=53";
+import { creerEtagere } from "./shelf.js?v=53";
+import { creerSalon } from "./salon.js?v=53";
+import { creerFlottants } from "./floating.js?v=53";
+import { initLumieres, majLumieres } from "./lights.js?v=53";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=53";
+import { creerCaisses } from "./caisses.js?v=53";
+import { creerGraffiti } from "./graffiti.js?v=53";
+import { creerStudio } from "./studio.js?v=53";
+import { creerCartes, creerValise, creerSono } from "./larache.js?v=53";
+import { creerKesh } from "./kesh.js?v=53";
+import { creerCiel } from "./ciel.js?v=53";
+import { creerBloom } from "./bloom.js?v=53";
+import { monterAccueil } from "./home.js?v=53";
+import { creerIntro } from "./intro.js?v=53";
+import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=53";
+import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=53";
+import { couperSon, estMuet, audio } from "./musique.js?v=53";
+import * as radio from "./radio.js?v=53";
+import * as sons from "./sons.js?v=53";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -73,6 +74,7 @@ let finChargement;
 const charge = new Promise((r) => (finChargement = r));
 const manager = new THREE.LoadingManager(() => finChargement());
 const pct = $("#pct");
+const intro = creerIntro($("#chargeur"));
 // l'accueil (mur de rangées d'objets) s'affiche tout de suite, pendant le chargement de la ruelle ;
 // #ruelle dans l'adresse = on entre directement (retour depuis la page des œuvres)
 // (le # est retiré aussitôt : un rafraîchissement ramène toujours à l'accueil)
@@ -83,7 +85,7 @@ if (hashDepart) history.replaceState(null, "", location.pathname + location.sear
 let accueil = hashDepart === "#ruelle" || hashDepart === "#musique" ? null : monterAccueil({ onMusique: (x, y) => ouvrirMusique(x, y), titre: ACCUEIL !== "eau", texte: ACCUEIL === "eau" ? "Entrer dans la médina" : "Lever le rideau" });
 let rideau = null;         // le rideau de fer de l'accueil, créé avec la scène (plus bas)
 if (accueil) document.body.classList.add("accueil-actif", "verrou");
-manager.onProgress = (_u, n, total) => { pct.textContent = Math.round((n / total) * 100); accueil?.progression(n / total); };
+manager.onProgress = (_u, n, total) => { pct.textContent = Math.round((n / total) * 100); accueil?.progression(n / total); intro.progression(n / total); };
 const loader = new THREE.TextureLoader(manager);
 
 const couloir = creerCouloir(scene, renderer);
@@ -115,7 +117,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=52";
+import { zDepuisProgression } from "./camera.js?v=53";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -477,6 +479,7 @@ function boucle() {
   renderer.compile(scene, camera);
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   scrollTo(0, 0);
+  await intro.terminer(); intro.arreter();
   if (accueil) { requestAnimationFrame(boucle); await sequenceAccueil(); }
   entrerDansLaRuelle();
 })();
@@ -565,7 +568,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=52"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=53"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner

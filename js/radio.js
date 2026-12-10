@@ -5,7 +5,7 @@
    - jouer(piste) : une cassette choisie passe en musique principale (plus fort), en fondu ;
    - arreter() : on revient au morceau de fond.
    Les fichiers sont lus en streaming (<audio>), pas décodés en entier : léger en mémoire. */
-import { audio } from "./musique.js?v=52";
+import { audio } from "./musique.js?v=53";
 
 export const PISTES = {
   stil: { fichier: "assets/musique/stil.mp3", titre: "Stil", qui: "Acid Arab" },
@@ -13,7 +13,7 @@ export const PISTES = {
   leila: { fichier: "assets/musique/leila.mp3", titre: "Leila", qui: "Acid Arab feat. Sofiane Saïdi" },
   kounti: { fichier: "assets/musique/kounti-cheba.mp3", titre: "Kounti Cheba", qui: "Acid Arab, Sofiane Saïdi" },
 };
-const FOND = "kounti", NIV_FOND = 0.035, NIV_PRINCIPAL = 0.24;   // fond : « Kounti Cheba » (démarre tout de suite, sans intro)
+const FOND = "kounti", NIV_FOND = 0.06, NIV_PRINCIPAL = 0.28;   // fond : « Kounti Cheba » (démarre tout de suite, sans intro)
 
 let A = null, entree = null, joueurs = {}, courante = null;
 
@@ -22,7 +22,7 @@ function chaine() {
   A = audio();
   // le poste : passe-haut, passe-bas, bosse dans les médiums, saturation très douce, puis un peu de corps
   const hp = A.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 480; hp.Q.value = 0.7;
-  const lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1900; lp.Q.value = 0.8;
+  const lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2200; lp.Q.value = 0.8;
   const bosse = A.createBiquadFilter(); bosse.type = "peaking"; bosse.frequency.value = 1300; bosse.Q.value = 0.9; bosse.gain.value = 4;
   const sat = A.createWaveShaper(); const k = 2.2, n = 1024, courbe = new Float32Array(n);
   for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; courbe[i] = Math.tanh(k * x) / Math.tanh(k); }
@@ -32,11 +32,11 @@ function chaine() {
   // au loin : la radio de quelqu'un, plus loin dans la médina. Peu de son direct, beaucoup de réverbération
   // de ruelle (murs en pierre), en mono
   const mono = A.createGain(); mono.channelCount = 1; mono.channelCountMode = "explicit"; mono.channelInterpretation = "speakers";
-  const sec = A.createGain(); sec.gain.value = 0.12;
+  const sec = A.createGain(); sec.gain.value = 0.2;
   const rev = A.createConvolver(); const L = Math.round(A.sampleRate * 2.6), ir = A.createBuffer(2, L, A.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp1 = 0; for (let i = 0; i < L; i++) { lp1 += ((Math.random() * 2 - 1) - lp1) * 0.35; d[i] = lp1 * Math.pow(1 - i / L, 2.4) * (i < A.sampleRate * 0.03 ? i / (A.sampleRate * 0.03) : 1); } }
   rev.buffer = ir;
-  const mouille = A.createGain(); mouille.gain.value = 0.85;
+  const mouille = A.createGain(); mouille.gain.value = 0.8;
   entree.connect(hp).connect(bosse).connect(sat).connect(lp).connect(corps).connect(mono);
   mono.connect(sec).connect(A.destination);
   const retard = A.createDelay(0.2); retard.delayTime.value = 0.07;   // pré-délai : le son rebondit sur les murs avant d'arriver

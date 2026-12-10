@@ -2,10 +2,10 @@
    lampe de tableau en laiton, ombre de contact, petit cartel, et le texte écrit sur le mur qui
    se révèle quand on s'approche (clic). */
 import * as THREE from "three";
-import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=52";
-import { textureBloc } from "./textures.js?v=52";
-import { ajouterLampe } from "./lights.js?v=52";
-import { plume, compteur } from "./sons.js?v=52";
+import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=53";
+import { textureBloc } from "./textures.js?v=53";
+import { ajouterLampe } from "./lights.js?v=53";
+import { plume, compteur } from "./sons.js?v=53";
 
 export const HAUT = 2.0;          // hauteur des œuvres (m)
 export const CENTRE_Y = 2.25;     // centre des œuvres : un peu au-dessus des yeux
