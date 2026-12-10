@@ -5,8 +5,8 @@
    monterCassettes() construit tout une seule fois ; ouvrir()/fermer() l'affichent sans rien recharger.
    La boucle de rendu ne tourne que quand le calque est ouvert. */
 import * as THREE from "three";
-import { audio } from "./musique.js?v=51";
-import * as radio from "./radio.js?v=51";
+import { audio } from "./musique.js?v=52";
+import * as radio from "./radio.js?v=52";
 
 export async function monterCassettes({ auFermer } = {}) {
 await Promise.all([document.fonts.load('400 100px "Rakkas"', "الموسيقى"), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 60px "Manrope"')]).catch(() => {});
@@ -30,8 +30,8 @@ const amorti = (k, dt) => 1 - Math.exp(-k * dt);
 const racine = document.createElement("section"); racine.className = "kas"; racine.setAttribute("aria-hidden", "true");
 racine.innerHTML = `<canvas class="kas-gl" aria-label="Cassettes en 3D : faites défiler, survolez, cliquez pour choisir"></canvas><canvas class="kas-hud" aria-hidden="true"></canvas>
   <div class="kas-titre"><h2>Sa musique</h2><p>Gnawa de Marrakech, dub et reggae des sound systems de Londres, hip-hop, raï, chaâbi, rock… Hajjaj photographie toujours en musique.</p><blockquote>« Je mets un morceau et je photographie en rythme. C'est presque comme si je dansais avec l'appareil photo et avec le modèle. »<cite>Hassan Hajjaj, entretien avec Taous Dahmani, 2026</cite></blockquote></div>
-  <button class="kas-retour" type="button"><span>Revenir dans la ruelle</span><kbd>Échap</kbd><b>×</b></button>
-  <button class="kas-play" type="button" aria-label="Écouter / arrêter"><span class="kas-bobines"><i></i><i></i></span><b></b></button>`;
+  <button class="kas-retour" type="button"><span>Revenir dans la ruelle</span><b>×</b></button>
+  <button class="kas-play" type="button" aria-label="Écouter / arrêter"><span class="kas-rond"><i class="ic-play"></i><i class="ic-pause"></i></span><span class="kas-txt"><em></em><b></b></span></button>`;
 document.body.appendChild(racine);
 let actif = false;
 const gl = racine.querySelector(".kas-gl");
@@ -285,17 +285,18 @@ function choisir(C) {
   for (const K of cassettes) K.cibleSortie = K === C ? 1 : 0;
   choisie = C;
   btPlay.querySelector("b").textContent = C ? C.P.titre : "";
+  btPlay.querySelector("em").textContent = (C && lecture && lecture.C.P.id === C.P.id) ? "Pause" : "Écouter";
   btPlay.classList.toggle("visible", !!C); btPlay.classList.toggle("joue", !!(C && lecture && lecture.C.P.id === C.P.id));
 }
 btPlay.addEventListener("click", (e) => { e.stopPropagation(); if (!choisie) return; if (lecture && lecture.C.P.id === choisie.P.id) arreter(); else jouerC(choisie); });
 function jouerC(C) {
   audio(); radio.jouer(C.P.id);
-  lecture = { C }; btPlay.classList.add("joue");
+  lecture = { C }; btPlay.classList.add("joue"); btPlay.querySelector("em").textContent = "Pause";
 }
 function arreter() {
   if (!lecture) return;
   radio.arreter();                                         // on revient à la musique de fond
-  lecture = null; btPlay.classList.remove("joue");
+  lecture = null; btPlay.classList.remove("joue"); btPlay.querySelector("em").textContent = "Écouter";
 }
 gl.addEventListener("click", () => {
   const C = pick(); if (!C) return;

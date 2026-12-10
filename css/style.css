@@ -184,19 +184,19 @@ body.ciel .progression, body.ciel .aide { opacity: 0; pointer-events: none; }
 .kas-retour b { width: 44px; height: 44px; border: 1px solid rgba(241,231,214,.45); border-radius: 50%; display: grid; place-items: center; font-weight: 300; font-size: 22px; color: #f1e7d6; transition: background .3s; }
 .kas-retour:hover { color: #f1e7d6; } .kas-retour:hover b { background: rgba(241,231,214,.12); }
 .kas-retour kbd { font: inherit; font-size: 12px; border: 1px solid rgba(241,231,214,.35); border-radius: 3px; padding: 1px 5px; }
-/* le petit lecteur : deux bobines + le nom ; les bobines tournent quand ça joue */
-.kas-play { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: 6px 4px; color: #f1e7d6; opacity: 0; pointer-events: none; transition: opacity .5s; text-shadow: 0 1px 10px rgba(0,0,0,.9); }
+/* le lecteur : un grand rond play/pause + « Écouter » / « Pause » et le titre */
+.kas-play { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 14px; padding: 4px; color: #f1e7d6; opacity: 0; pointer-events: none; transition: opacity .5s; text-shadow: 0 1px 10px rgba(0,0,0,.9); cursor: pointer; }
 .kas-play.visible { opacity: 1; pointer-events: auto; }
-.kas-bobines { display: flex; gap: 5px; padding: 5px 7px; border: 1px solid rgba(241,231,214,.55); border-radius: 4px; }
-.kas-bobines i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid currentColor; position: relative; }
-.kas-bobines i::before, .kas-bobines i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); }
-.kas-bobines i::after { transform: translate(-50%, -50%) rotate(90deg); }
-.kas-play.joue .kas-bobines i { animation: bobine 1.4s linear infinite; }
-@keyframes bobine { to { transform: rotate(360deg); } }
-.kas-play b { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
-.kas-play b::before { content: "▸ "; color: #e9c98f; }
-.kas-play.joue b::before { content: "❚❚ "; font-size: 10px; }
-.kas-play:hover .kas-bobines { border-color: #f1e7d6; }
+.kas-rond { position: relative; width: 58px; height: 58px; border-radius: 50%; background: #f1e7d6; box-shadow: 0 6px 24px rgba(0,0,0,.55), 0 0 0 0 rgba(241,231,214,.5); display: grid; place-items: center; transition: transform .25s cubic-bezier(.2,.8,.2,1), background .25s; animation: kas-appel 2.2s ease-out infinite; }
+.kas-play.joue .kas-rond { animation: none; background: #e9c98f; }
+.kas-play:hover .kas-rond { transform: scale(1.08); }
+@keyframes kas-appel { 0% { box-shadow: 0 6px 24px rgba(0,0,0,.55), 0 0 0 0 rgba(241,231,214,.45); } 100% { box-shadow: 0 6px 24px rgba(0,0,0,.55), 0 0 0 18px rgba(241,231,214,0); } }
+.ic-play { width: 0; height: 0; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent #1a120c; margin-left: 5px; }
+.ic-pause { display: none; width: 16px; height: 20px; border-left: 5.5px solid #1a120c; border-right: 5.5px solid #1a120c; box-sizing: border-box; }
+.kas-play.joue .ic-play { display: none; } .kas-play.joue .ic-pause { display: block; }
+.kas-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.kas-txt em { font-style: normal; font-family: "Manrope", sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #e9c98f; }
+.kas-play b { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 16px; letter-spacing: .04em; text-transform: uppercase; }
 body.musique .haut, body.musique .aide, body.musique .progression, body.musique .cassette-lien { opacity: 0; pointer-events: none; }
 body.musique .son { z-index: 13; }
 @media (max-width: 760px) { .kas-titre { left: 20px; bottom: 20px; width: 80vw; } .kas-titre p, .kas-titre blockquote { display: none; } .kas-retour { right: 20px; top: 20px; } .kas-retour span { display: none; } .kas-retour kbd { display: none; } }
