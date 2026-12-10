@@ -3,11 +3,11 @@
    dedans. Tout s'écroule pour de vrai. La physique ne tourne que quand quelque chose bouge. */
 import * as THREE from "three";
 import * as CANNON from "cannon-es";
-import { ETAGERE, COULOIR } from "./data.js?v=50";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=50";
-import { ajouterLampe } from "./lights.js?v=50";
-import { pot, POT_H } from "./objets.js?v=50";
-import * as sons from "./sons.js?v=50";
+import { ETAGERE, COULOIR } from "./data.js?v=51";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=51";
+import { ajouterLampe } from "./lights.js?v=51";
+import { pot, POT_H } from "./objets.js?v=51";
+import * as sons from "./sons.js?v=51";
 let dernierChoc = 0;
 
 const SURFACE = -0.22;                                   // la surface de l'eau du bassin
