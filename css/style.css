@@ -205,6 +205,11 @@ body.musique .son { z-index: 13; }
 .accueil { position: fixed; inset: 0; z-index: 11; overflow: hidden; pointer-events: none; }
 .accueil-centre, .accueil-centre *, .accueil-resa a { pointer-events: auto; }
 .accueil-resa { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: #fff3e2; text-shadow: 0 2px 14px rgba(0,0,0,.9); opacity: 0; animation: accueil-centre 1.2s 2.4s cubic-bezier(.2,.7,.2,1) forwards; }
+.accueil-recommencer { color: #ffcf98; opacity: 0; transition: opacity .6s, transform .6s cubic-bezier(.2,.7,.2,1); }
+.accueil.pret .accueil-recommencer { opacity: .9; }
+.accueil.pret .accueil-go:hover .accueil-recommencer { transform: rotate(-200deg); }
+body.fin-boucle .accueil-go { font-size: 13px; color: #fff3e2; border: 1px solid rgba(255,243,226,.35); border-radius: 40px; padding: 12px 26px 14px; }
+body.fin-boucle .accueil-go:hover { border-color: rgba(255,207,152,.8); }
 .accueil-resa-sur { font: 400 11px "Manrope", sans-serif; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
 .accueil-resa-dates { font: 400 14px "Manrope", sans-serif; opacity: .85; }
 .accueil-resa .fin-cta { margin-top: 10px; font-size: clamp(14px, 1.3vw, 19px); }

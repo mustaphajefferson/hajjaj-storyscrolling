@@ -5,17 +5,17 @@
    traverse). « Entrer » : les vantaux s'ouvrent sur la ruelle, et on avance.
    Le rideau de fer (rideau.js) reste en réserve : ACCUEIL = "rideau" dans data.js. */
 import * as THREE from "three";
-import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=48";
-import { creerEau } from "./water.js?v=48";
-import { enduit, grandePorte, paves } from "./medina-textures.js?v=48";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=48";
-import * as sons from "./sons.js?v=48";
+import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=49";
+import { creerEau } from "./water.js?v=49";
+import { enduit, grandePorte, paves } from "./medina-textures.js?v=49";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=49";
+import * as sons from "./sons.js?v=49";
 
 export const Z_ACCUEIL = 30;                 // la caméra, au bout de la chaussée
 const Z_MUR = COULOIR.debut + 0.55;          // les remparts, devant l'entrée de la ruelle
 const Z_TITRE = 21.5;
 
-export function creerArrivee(scene, renderer, { onOuvrir, titre: titreT = null, lien = null } = {}) {
+export function creerArrivee(scene, renderer, { onOuvrir, titre: titreT = null, lien = null, molette = true } = {}) {
   const g = new THREE.Group(); scene.add(g);
 
   /* ---------- le lac (un 2e miroir, seulement pendant l'accueil) ---------- */
@@ -140,7 +140,7 @@ export function creerArrivee(scene, renderer, { onOuvrir, titre: titreT = null, 
 
   // la molette : on avance d'un pas, et on entre
   let cumul = 0;
-  addEventListener("wheel", (ev) => { if (ouvert >= 0) return; cumul += Math.max(0, ev.deltaY); if (cumul > 160) onOuvrir?.(); }, { passive: true });
+  addEventListener("wheel", (ev) => { if (ouvert >= 0 || !molette) return; cumul += Math.max(0, ev.deltaY); if (cumul > 160) onOuvrir?.(); }, { passive: true });
   let zCam = Z_ACCUEIL, libere = false; const caches = [];
   let ouvert = -1, surTitre = null, t0 = performance.now(), sonApparu = false, sonBrule = false;
   const maintenant = () => performance.now() / 1000;

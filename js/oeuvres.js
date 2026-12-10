@@ -1,7 +1,7 @@
 /* « Toutes les œuvres » : les tirages pincés sur un fil à linge. La molette (ou le doigt) fait glisser
    le fil de gauche à droite ; les tirages se balancent selon la vitesse. Clic = le tirage en grand,
    avec son texte. Pour ceux qui veulent juste voir les photos. Tout en transform (une seule boucle). */
-import { OEUVRES } from "./data.js?v=48";
+import { OEUVRES } from "./data.js?v=49";
 
 const piste = document.querySelector(".o-piste");
 const items = OEUVRES.map((o, i) => {

@@ -1,6 +1,6 @@
 /* Étiquettes de canettes peintes (Coca, Fanta, Sprite en arabe), pour les cadres de canettes. */
 import * as THREE from "three";
-import { toile, usure } from "./peint.js?v=48";
+import { toile, usure } from "./peint.js?v=49";
 
 const ETIQ = [
   { fond: "#d72631", txt: "#fff6ea", ar: "كوكا", sous: "COCA" },
