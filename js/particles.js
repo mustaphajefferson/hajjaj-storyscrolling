@@ -1,6 +1,6 @@
 /* Poussière dans l'air : quelques centaines de points qui dérivent lentement et scintillent. */
 import * as THREE from "three";
-import { COULOIR } from "./data.js?v=55";
+import { COULOIR } from "./data.js?v=56";
 
 export function creerParticules(scene, nombre = 900) {
   const { largeur: W, hauteur: H, debut, fin } = COULOIR;

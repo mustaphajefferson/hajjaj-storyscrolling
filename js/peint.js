@@ -1,9 +1,9 @@
 /* Outils communs aux installations peintes : textures en canvas, grain, plans découpés,
    squelette de station (groupe collé au mur, lampe, texte écrit au mur), petits sons fabriqués en code. */
 import * as THREE from "three";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=55";
-import { ajouterLampe } from "./lights.js?v=55";
-import { audio } from "./musique.js?v=55";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=56";
+import { ajouterLampe } from "./lights.js?v=56";
+import { audio } from "./musique.js?v=56";
 
 let graine = 97;
 export const alea = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);

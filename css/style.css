@@ -274,3 +274,11 @@ body.accueil-actif .haut, body.accueil-actif .aide, body.accueil-actif .progress
 .notes:not(.visible) .note i, .notes:not(.visible) .note span { transition-duration: .18s; transition-delay: 0s; }
 .notes.repos .note span { transition-duration: .35s; }
 @keyframes point { 50% { box-shadow: 0 0 0 7px rgba(255,212,0,.12), 0 0 14px rgba(0,0,0,.6); } }
+
+/* crédits (écran de fin) : discrets, tout en bas */
+.accueil-credits { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(92vw, 900px); margin: 0; text-align: center; font: 400 10px/1.5 "Manrope", sans-serif; letter-spacing: .04em; color: rgba(255,243,226,.42); pointer-events: auto; opacity: 0; animation: credits-in 1.2s 3.4s ease forwards; }
+@keyframes credits-in { to { opacity: 1; } }
+.accueil-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.accueil-credits a:hover { color: rgba(255,243,226,.8); }
+body.fin-boucle .accueil-centre { top: 85%; }
+.accueil-credits { bottom: 0; padding: 22px 0 10px; width: 100vw; background: linear-gradient(to top, rgba(2,2,3,.85), rgba(2,2,3,0)); text-shadow: 0 1px 6px rgba(0,0,0,.9); }

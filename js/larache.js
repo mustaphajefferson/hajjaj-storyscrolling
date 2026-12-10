@@ -1,10 +1,10 @@
 /* Partie IV. Larache → Londres : les cartes postales et les timbres épinglés au mur (clic = on la retourne),
    la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre), et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
 import * as THREE from "three";
-import { CARTES, VALISE, SONO } from "./data.js?v=55";
-import { station, toile, usure, alea, souffle, note } from "./peint.js?v=55";
-import { motif } from "./cloth.js?v=55";
-import { audio, boucle } from "./musique.js?v=55";
+import { CARTES, VALISE, SONO } from "./data.js?v=56";
+import { station, toile, usure, alea, souffle, note } from "./peint.js?v=56";
+import { motif } from "./cloth.js?v=56";
+import { audio, boucle } from "./musique.js?v=56";
 
 /* ---------- cartes postales ---------- */
 const RECTO = [

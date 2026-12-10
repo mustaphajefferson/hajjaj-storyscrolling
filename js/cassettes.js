@@ -5,8 +5,8 @@
    monterCassettes() construit tout une seule fois ; ouvrir()/fermer() l'affichent sans rien recharger.
    La boucle de rendu ne tourne que quand le calque est ouvert. */
 import * as THREE from "three";
-import { audio } from "./musique.js?v=55";
-import * as radio from "./radio.js?v=55";
+import { audio } from "./musique.js?v=56";
+import * as radio from "./radio.js?v=56";
 
 export async function monterCassettes({ auFermer } = {}) {
 await Promise.all([document.fonts.load('400 100px "Rakkas"', "الموسيقى"), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 60px "Manrope"')]).catch(() => {});
