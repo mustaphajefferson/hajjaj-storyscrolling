@@ -18,7 +18,7 @@ export const COULOIR = {
 
 // le titre de l'expo, qui flotte au-dessus de l'eau à l'accueil (arrivee.js)
 // à la fin, on ressort sur l'eau devant la porte (boucle) : le texte qui flotte invite à réserver
-export const TITRE_FIN = { ar: "احجز بلاصتك", fr: "RÉSERVER SA PLACE", sous: "Cliquez pour réserver" };
+export const TITRE_FIN = { ar: "أجيو تكتاشفو", fr: "VENEZ DÉCOUVRIR SON UNIVERS", sous: "Hassan Hajjaj · au Musée de la musique" };
 export const LIEN_RESA = "https://philharmoniedeparis.fr/";
 export const TITRE_ACCUEIL = { ar: "نجوم الروك ديالي", fr: "MY ROCK STARS", sous: "Hassan Hajjaj · Musée de la musique · 22.09.2026 → 25.04.2027" };
 

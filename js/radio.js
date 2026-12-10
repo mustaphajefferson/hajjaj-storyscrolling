@@ -1,0 +1,54 @@
+/* La musique (vrais morceaux d'Acid Arab, fournis par goat), passée dans un « poste de radio » :
+   bande étroite (comme un petit haut-parleur), médiums poussés, légère saturation douce. Pas de souffle
+   ni de crépitement ajouté (goat : jamais de grésillement).
+   - fond() : « Stil » tourne en boucle, bas, sous les sons du site ;
+   - jouer(piste) : une cassette choisie passe en musique principale (plus fort), en fondu ;
+   - arreter() : on revient à « Stil » en fond.
+   Les fichiers sont lus en streaming (<audio>), pas décodés en entier : léger en mémoire. */
+import { audio } from "./musique.js?v=50";
+
+export const PISTES = {
+  stil: { fichier: "assets/musique/stil.mp3", titre: "Stil", qui: "Acid Arab" },
+  gul: { fichier: "assets/musique/gul-l-abi.mp3", titre: "Gul l'Abi", qui: "Acid Arab feat. A-WA" },
+  leila: { fichier: "assets/musique/leila.mp3", titre: "Leila", qui: "Acid Arab feat. Sofiane Saïdi" },
+  kounti: { fichier: "assets/musique/kounti-cheba.mp3", titre: "Kounti Cheba", qui: "Acid Arab, Sofiane Saïdi" },
+};
+const FOND = "stil", NIV_FOND = 0.16, NIV_PRINCIPAL = 0.5;
+
+let A = null, entree = null, joueurs = {}, courante = null;
+
+function chaine() {
+  if (entree) return;
+  A = audio();
+  // le poste : passe-haut, passe-bas, bosse dans les médiums, saturation très douce, puis un peu de corps
+  const hp = A.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 260; hp.Q.value = 0.7;
+  const lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600; lp.Q.value = 0.8;
+  const bosse = A.createBiquadFilter(); bosse.type = "peaking"; bosse.frequency.value = 1300; bosse.Q.value = 0.9; bosse.gain.value = 4;
+  const sat = A.createWaveShaper(); const k = 2.2, n = 1024, courbe = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; courbe[i] = Math.tanh(k * x) / Math.tanh(k); }
+  sat.curve = courbe; sat.oversample = "2x";
+  const corps = A.createBiquadFilter(); corps.type = "lowshelf"; corps.frequency.value = 380; corps.gain.value = 2;
+  entree = A.createGain(); entree.gain.value = 0.8;
+  entree.connect(hp).connect(bosse).connect(sat).connect(lp).connect(corps).connect(A.destination);
+}
+
+function joueur(id) {
+  if (joueurs[id]) return joueurs[id];
+  const el = new Audio(PISTES[id].fichier); el.loop = true; el.preload = "auto"; el.crossOrigin = "anonymous";
+  const src = A.createMediaElementSource(el), g = A.createGain(); g.gain.value = 0;
+  src.connect(g).connect(entree);
+  return (joueurs[id] = { el, g });
+}
+
+function vers(id, niveau) {
+  chaine();
+  for (const [k, J] of Object.entries(joueurs)) if (k !== id) { J.g.gain.setTargetAtTime(0, A.currentTime, 0.6); setTimeout(() => { if (courante !== k) J.el.pause(); }, 3500); }
+  const J = joueur(id); courante = id;
+  J.el.play().catch(() => {});
+  J.g.gain.cancelScheduledValues(A.currentTime); J.g.gain.setTargetAtTime(niveau, A.currentTime, 0.8);
+}
+
+export function fond() { if (courante) return; vers(FOND, NIV_FOND); }
+export function jouer(id) { vers(id, NIV_PRINCIPAL); }
+export function arreter() { vers(FOND, NIV_FOND); }
+export const enCours = () => courante;

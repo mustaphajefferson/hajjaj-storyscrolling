@@ -5,27 +5,19 @@
    monterCassettes() construit tout une seule fois ; ouvrir()/fermer() l'affichent sans rien recharger.
    La boucle de rendu ne tourne que quand le calque est ouvert. */
 import * as THREE from "three";
-import { audio, boucle } from "./musique.js?v=49";
+import { audio } from "./musique.js?v=50";
+import * as radio from "./radio.js?v=50";
 
 export async function monterCassettes({ auFermer } = {}) {
 await Promise.all([document.fonts.load('400 100px "Rakkas"', "الموسيقى"), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 60px "Manrope"')]).catch(() => {});
 
 /* ---------- contenu (provisoire) ---------- */
+// les vrais morceaux (Acid Arab, la création sonore de l'expo), lus avec l'effet radio (radio.js)
 const PISTES = [
-  { titre: "Gnawa", qui: "Mehdi Nassouli", an: "2019", img: "mehdi-nassouli", style: "gnawa" },
-  { titre: "Rock steady", qui: "Lee Scratch Perry", an: "2019", img: "lee-scratch-perry", style: "dub" },
-  { titre: "Rock el Casbah", qui: "Rachid Taha", an: "2011", img: "rachid-taha", style: "acid" },
-  { titre: "Dimanche à Bamako", qui: "Mariam & Amadou", an: "2017", img: "mariam-amadou", style: "chaabi" },
-  { titre: "Hip-hop", qui: "Tierra Whack", an: "2019", img: "tierra-whack", style: "hiphop" },
-  { titre: "Chaâbi", qui: "Souad Massi", an: "2018", img: "souad-massi", style: "chaabi" },
-  { titre: "Blufunk", qui: "Keziah Jones", an: "2011", img: "keziah-jones", style: "hiphop" },
-  { titre: "Guembri", qui: "Yakut", an: "2015", img: "yakut", style: "gnawa" },
-  { titre: "Tbel", qui: "Khadija Ouarzazia", an: "2015", img: "tbel", style: "gnawa" },
-  { titre: "Caravane", qui: "Venus Bushfires", an: "2011", img: "caravane", style: "dub" },
-  { titre: "Pop", qui: "Billie Eilish", an: "2019", img: "billie-eilish", style: "hiphop" },
-  { titre: "Tokyo", qui: "Maïa Barouh", an: "2023", img: "maia-barouh", style: "acid" },
-  { titre: "Kente", qui: "Hassan Hajjaj", an: "2023", img: "kente", style: "dub" },
-  { titre: "Lila", qui: "Gnawa de Marrakech", an: "2015", img: "gnawa-assis", style: "gnawa" },
+  { id: "stil", titre: "Stil", qui: "Acid Arab", an: "2016", img: "maia-barouh" },
+  { id: "gul", titre: "Gul l'Abi", qui: "Acid Arab feat. A-WA", an: "2019", img: "caravane" },
+  { id: "leila", titre: "Leila", qui: "Acid Arab feat. Sofiane Saïdi", an: "2019", img: "rachid-taha" },
+  { id: "kounti", titre: "Kounti Cheba", qui: "Acid Arab, Sofiane Saïdi", an: "2022", img: "kente" },
 ];
 
 /* ---------- utilitaires ---------- */
@@ -132,7 +124,7 @@ function etiquette(P, i) {
 }
 
 /* ---------- la colonne ---------- */
-const N = PISTES.length, DY = 0.88, L = N * DY;
+const N = 12, DY = 0.88, L = N * DY;                   // une pile de 12 cassettes (les morceaux reviennent)
 // la traînée traverse l'écran en diagonale, du haut à gauche vers le bas à droite, en zigzag
 const DIAG = new THREE.Vector3(1.45, -1, 0).normalize(), PERP = new THREE.Vector3(1, 1.45, 0).normalize();
 const colonne = new THREE.Group(); scene.add(colonne);
@@ -290,26 +282,19 @@ const tampons = {};
 let choisie = null;
 const btPlay = racine.querySelector(".kas-play");
 function choisir(C) {
-  if (lecture) arreter();
   for (const K of cassettes) K.cibleSortie = K === C ? 1 : 0;
   choisie = C;
   btPlay.querySelector("b").textContent = C ? C.P.titre : "";
-  btPlay.classList.toggle("visible", !!C); btPlay.classList.remove("joue");
+  btPlay.classList.toggle("visible", !!C); btPlay.classList.toggle("joue", !!(C && lecture && lecture.C.P.id === C.P.id));
 }
-btPlay.addEventListener("click", (e) => { e.stopPropagation(); if (!choisie) return; if (lecture) arreter(); else jouerC(choisie); });
+btPlay.addEventListener("click", (e) => { e.stopPropagation(); if (!choisie) return; if (lecture && lecture.C.P.id === choisie.P.id) arreter(); else jouerC(choisie); });
 function jouerC(C) {
-  const ctx = audio();
-  if (lecture) arreter(true);
-  const buf = tampons[C.P.style] ||= (() => { const f = boucle(ctx.sampleRate, C.P.style); const b = ctx.createBuffer(1, f.length, ctx.sampleRate); b.copyToChannel(f, 0); return b; })();
-  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-  const gain = ctx.createGain(); gain.gain.value = 0; gain.gain.setTargetAtTime(0.85, ctx.currentTime, 0.15);
-  src.connect(gain).connect(ctx.destination); src.start();
-  lecture = { C, src, gain }; btPlay.classList.add("joue");
+  audio(); radio.jouer(C.P.id);
+  lecture = { C }; btPlay.classList.add("joue");
 }
-function arreter(enchaine) {
+function arreter() {
   if (!lecture) return;
-  const { src, gain, C } = lecture, ctx = audio();
-  gain.gain.setTargetAtTime(0, ctx.currentTime, 0.12); setTimeout(() => src.stop(), 600);
+  radio.arreter();                                         // on revient à la musique de fond
   lecture = null; btPlay.classList.remove("joue");
 }
 gl.addEventListener("click", () => {

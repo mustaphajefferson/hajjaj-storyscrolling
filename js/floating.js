@@ -1,8 +1,8 @@
 /* Des pots rouges qui flottent dans le bassin, de plus en plus nombreux à mesure qu'on avance :
    ils dansent doucement sur l'eau, penchés, et tournent lentement. Un seul InstancedMesh. */
 import * as THREE from "three";
-import { COULOIR } from "./data.js?v=49";
-import { pot } from "./objets.js?v=49";
+import { COULOIR } from "./data.js?v=50";
+import { pot } from "./objets.js?v=50";
 
 export function creerFlottants(scene, loader, nombre = 26) {
   const { geo, mat } = pot(loader);
