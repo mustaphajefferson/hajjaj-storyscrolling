@@ -2,8 +2,8 @@
    caisses du dessus sont pleines de bouteilles remplies à des niveaux différents (l'orgue). On s'approche, et la souris qui passe sur les
    bouteilles joue une mélodie (gamme marocaine) ; un clic fait sauter la bouteille. */
 import * as THREE from "three";
-import { CAISSES } from "./data.js?v=53";
-import { station, toile, usure, note } from "./peint.js?v=53";
+import { CAISSES } from "./data.js?v=55";
+import { station, toile, usure, note } from "./peint.js?v=55";
 
 // faces avant photographiées (fournies par goat) : caisses Coca rouges (latin / arabe) et verte
 const PHOTOS = { "#c8202a": ["coca-1", "coca-2", "coca-3"], "#1e8c45": ["vert"] };

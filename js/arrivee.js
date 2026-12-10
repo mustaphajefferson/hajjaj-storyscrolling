@@ -5,11 +5,11 @@
    traverse). « Entrer » : les vantaux s'ouvrent sur la ruelle, et on avance.
    Le rideau de fer (rideau.js) reste en réserve : ACCUEIL = "rideau" dans data.js. */
 import * as THREE from "three";
-import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=53";
-import { creerEau } from "./water.js?v=53";
-import { enduit, grandePorte, paves } from "./medina-textures.js?v=53";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=53";
-import * as sons from "./sons.js?v=53";
+import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=55";
+import { creerEau } from "./water.js?v=55";
+import { enduit, grandePorte, paves } from "./medina-textures.js?v=55";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=55";
+import * as sons from "./sons.js?v=55";
 
 export const Z_ACCUEIL = 30;                 // la caméra, au bout de la chaussée
 const Z_MUR = COULOIR.debut + 0.55;          // les remparts, devant l'entrée de la ruelle
@@ -145,7 +145,7 @@ export function creerArrivee(scene, renderer, { onOuvrir, titre: titreT = null, 
   let ouvert = -1, surTitre = null, t0 = performance.now(), sonApparu = false, sonBrule = false;
   const maintenant = () => performance.now() / 1000;
   return {
-    lien, lac, cibleTitre: () => face,
+    lien, lac, etoiles, fente, cibleTitre: () => face,
     survol(ray) {
       const h = face && disp < 0.05 ? ray.intersectObject(face, false)[0] : null;
       if (h && !surTitre) sons.survol("titre");
