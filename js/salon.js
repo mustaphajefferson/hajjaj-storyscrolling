@@ -1,13 +1,12 @@
 /* Le salon marocain pop : banquette en wax, coussins, poufs taillés dans des pneus, caisse rouge en guise de
    table basse avec plateau, théière et verres, natte au sol. Au-dessus, un néon rose « Andy Wahloo » qui
-   grésille. Clic sur un pouf : il rebondit ; sur la théière : elle sert ; sur le néon : il clignote. */
+   grésille. Clic sur un pouf : il rebondit ; la théière sert le thé en continu ; sur le néon : il clignote. */
 import * as THREE from "three";
-import { SALON } from "./data.js?v=47";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=47";
-import { ajouterLampe } from "./lights.js?v=47";
-import { motif } from "./cloth.js?v=47";
-import { souffle } from "./peint.js?v=47";
-import { neon as sonNeon } from "./sons.js?v=47";
+import { SALON } from "./data.js?v=48";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=48";
+import { ajouterLampe } from "./lights.js?v=48";
+import { motif } from "./cloth.js?v=48";
+import { neon as sonNeon } from "./sons.js?v=48";
 
 function texNeon() {
   const W = 1024, H = 400, c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
@@ -103,7 +102,7 @@ export function creerSalon(scene) {
   it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.3, 0.5); g.add(it.cible);
   it.cibles = cibles;
   it.lampe = ajouterLampe(g, new THREE.Vector3(0, 3.0, 2.4), new THREE.Vector3(0, 0.3, 0.7), 0.35);
-  texteMur(g, { date: "Andy Wahloo", titre: "Le salon", technique: ["Pneus, caisses, natte, wax", "Cliquez : poufs, théière, néon"], paragraphes: ["Andy Wahloo, c'est le nom de sa marque et du bar qu'il a décoré à Paris. « Wahloo » : « je n'ai rien », en darija, et un clin d'œil à Andy Warhol.", "Il meuble avec ce qu'on jette : pneus devenus poufs, caisses de soda en tables, plaques de rue en plateaux. Comme dans le Riad Yima, sa maison-galerie-café de Marrakech."] }, 2.6, 2.0)
+  texteMur(g, { date: "Andy Wahloo", titre: "Le salon", technique: ["Pneus, caisses, natte, wax", "Cliquez : poufs, néon"], paragraphes: ["Andy Wahloo, c'est le nom de sa marque et du bar qu'il a décoré à Paris. « Wahloo » : « je n'ai rien », en darija, et un clin d'œil à Andy Warhol.", "Il meuble avec ce qu'on jette : pneus devenus poufs, caisses de soda en tables, plaques de rue en plateaux. Comme dans le Riad Yima, sa maison-galerie-café de Marrakech."] }, 2.6, 2.0)
     .forEach((m) => { m.position.y += 0.2; (it.textes ||= []).push(m); });
 
   let verse = 0, coupure = 0, gresil = 0, cible = 0;
@@ -111,12 +110,6 @@ export function creerSalon(scene) {
   it.saisir = (hit) => {
     const d = hit.object.userData;
     if (d.part === "pouf") { const p = poufs.find((q) => q.p === d.pouf); p.v = 6; }
-    else if (d.part === "theiere" && !verse) {
-      // un autre verre à chaque fois ; quand les trois sont pleins, on les vide et on recommence
-      if (thes.every((x) => x.n >= 1)) thes.forEach((x) => { x.n = 0; x.l.visible = x.m.visible = false; });
-      cible = thes.findIndex((x) => x.n < 1); verse = 0.0001;
-      setTimeout(() => souffle(2.9, { freq: 1300, q: 0.7, gain: 0.07 }), 1300);
-    }
     else if (d.part === "neon") coupure = 1.2;
     return true;
   };
@@ -140,6 +133,12 @@ export function creerSalon(scene) {
     for (const p of poufs) { p.v += -p.e * 120 * dt; p.v *= Math.exp(-dt * 5); p.e += p.v * dt; p.p.scale.set(1 - p.e * 0.3, 1 + p.e, 1 - p.e * 0.3); }
     // le thé versé de haut : la théière se lève au-dessus d'un verre, s'incline, monte très haut pendant
     // que le filet coule (le thé mousse), redescend, puis revient sur le plateau
+    // le thé est servi en continu (idle) : la théière monte et descend sans arrêt, verre après verre ;
+    // quand les trois sont pleins, on les vide et on recommence
+    if (verse === 0) {
+      if (thes.every((x) => x.n >= 1)) thes.forEach((x) => { x.n = 0; x.l.visible = x.m.visible = false; });
+      cible = thes.findIndex((x) => x.n < 1); verse = 0.0001;
+    }
     if (verse > 0) {
       verse = Math.min(1.0001, verse + dt / 5.2);
       const p = verse, T = thes[cible], V = verres[cible];

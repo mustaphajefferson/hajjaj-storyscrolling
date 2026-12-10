@@ -3,13 +3,14 @@
    dedans. Tout s'écroule pour de vrai. La physique ne tourne que quand quelque chose bouge. */
 import * as THREE from "three";
 import * as CANNON from "cannon-es";
-import { ETAGERE } from "./data.js?v=47";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=47";
-import { ajouterLampe } from "./lights.js?v=47";
-import { pot, POT_H } from "./objets.js?v=47";
-import * as sons from "./sons.js?v=47";
+import { ETAGERE, COULOIR } from "./data.js?v=48";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=48";
+import { ajouterLampe } from "./lights.js?v=48";
+import { pot, POT_H } from "./objets.js?v=48";
+import * as sons from "./sons.js?v=48";
 let dernierChoc = 0;
 
+const SURFACE = -0.22;                                   // la surface de l'eau du bassin
 const LARG = 2.5, PROF = 0.32, PLANCHES = [0.55, 1.3, 2.05], EP = 0.04;
 
 export function creerEtagere(scene, loader) {
@@ -34,8 +35,13 @@ export function creerEtagere(scene, loader) {
   for (const x of [-LARG / 2 - 0.02, LARG / 2 + 0.02]) fixe(0.04, PLANCHES[2] + 0.5, PROF, x, (PLANCHES[2] + 0.5) / 2, PROF / 2 + 0.01, montants);
   // petit rebord à l'avant de chaque planche (comme dans les épiceries)
   for (const y of PLANCHES) fixe(LARG, 0.03, 0.012, 0, y + 0.012, PROF + 0.01, montants);
-  fixe(12, 0.2, 2, 0, -0.1, 1);                          // le sol en bois le long du mur
-  fixe(12, 0.2, 6, 0, -0.32, 5);                         // l'eau (les pots y « flottent »)
+  // le trottoir, puis le bassin : fond, bords et bouts invisibles (les pots restent dedans et y flottent)
+  const B0 = (COULOIR.largeur - COULOIR.eau) / 2, B1 = B0 + COULOIR.eau;
+  fixe(12, 0.2, B0, 0, -0.1, B0 / 2);                    // le trottoir
+  fixe(12, 0.2, COULOIR.eau, 0, -0.85, (B0 + B1) / 2);   // le fond du bassin
+  fixe(12, 0.8, 0.1, 0, -0.4, B0 - 0.05);                // bord côté trottoir (sous le trottoir)
+  fixe(12, 1.6, 0.1, 0, 0, B1 + 0.05);                   // bord d'en face
+  for (const x of [-6, 6]) fixe(0.1, 2, B1, x, 0.2, B1 / 2);
   fixe(12, 6, 0.2, 0, 3, -0.1);                          // le mur
 
   // ---------- les pots ----------
@@ -118,6 +124,16 @@ export function creerEtagere(scene, loader) {
     if (saisi) {
       saisi.velocity.set((cible.x - saisi.position.x) * 14, (cible.y - saisi.position.y) * 14, (cible.z - saisi.position.z) * 14);
       saisi.angularVelocity.scale(0.9, saisi.angularVelocity);
+    }
+    // le bassin : les pots qui y tombent flottent (poussée + traînée de l'eau), avec un plouf
+    for (const b of corps) {
+      if (b.position.z < B0 + 0.02) { b.userData = null; continue; }
+      const prof = SURFACE - b.position.y + rayon * 0.4;
+      if (prof > 0) {
+        if (!b.userData) { b.userData = 1; const v = Math.abs(b.velocity.y); if (v > 0.4) { sons.tombeEau(Math.min(1, v / 3)); const w = new THREE.Vector3(b.position.x, SURFACE, b.position.z); g.localToWorld(w); window.__ronds?.(w.x, w.z, Math.min(1.6, 0.5 + v / 3)); } }
+        b.applyForce(new CANNON.Vec3(0, b.mass * (9.82 + Math.min(prof, 0.2) * 60) - b.velocity.y * b.mass * 4, 0));
+        b.velocity.x *= 0.96; b.velocity.z *= 0.96; b.angularVelocity.scale(0.95, b.angularVelocity);
+      }
     }
     const t1 = performance.now();
     world.step(1 / 60, Math.min(dt, 1 / 30), 2);

@@ -4,32 +4,31 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES, ACCUEIL } from "./data.js?v=47";
+import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=48";
 const Z_ACCUEIL = ACCUEIL === "eau" ? Z_EAU : Z_RIDEAU;
-import { creerCouloir } from "./medina.js?v=47";
-import { creerEau, goutte } from "./water.js?v=47";
-import { creerOeuvres } from "./paintings.js?v=47";
-import { creerParticules } from "./particles.js?v=47";
-import { creerTitres } from "./titles.js?v=47";
-import { creerFil } from "./cloth.js?v=47";
-import { creerEtagere } from "./shelf.js?v=47";
-import { creerSalon } from "./salon.js?v=47";
-import { creerFlottants } from "./floating.js?v=47";
-import { initLumieres, majLumieres } from "./lights.js?v=47";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=47";
-import { creerCaisses } from "./caisses.js?v=47";
-import { creerGraffiti } from "./graffiti.js?v=47";
-import { creerStudio } from "./studio.js?v=47";
-import { creerCartes, creerValise, creerSono } from "./larache.js?v=47";
-import { creerKesh } from "./kesh.js?v=47";
-import { creerCiel } from "./ciel.js?v=47";
-import { creerBloom } from "./bloom.js?v=47";
-import { monterAccueil } from "./home.js?v=47";
-import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=47";
-import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=47";
-import { couperSon, estMuet, audio } from "./musique.js?v=47";
-import * as sons from "./sons.js?v=47";
-import { monterFin } from "./finale.js?v=47";
+import { creerCouloir } from "./medina.js?v=48";
+import { creerEau, goutte } from "./water.js?v=48";
+import { creerOeuvres } from "./paintings.js?v=48";
+import { creerParticules } from "./particles.js?v=48";
+import { creerTitres } from "./titles.js?v=48";
+import { creerFil } from "./cloth.js?v=48";
+import { creerEtagere } from "./shelf.js?v=48";
+import { creerSalon } from "./salon.js?v=48";
+import { creerFlottants } from "./floating.js?v=48";
+import { initLumieres, majLumieres } from "./lights.js?v=48";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=48";
+import { creerCaisses } from "./caisses.js?v=48";
+import { creerGraffiti } from "./graffiti.js?v=48";
+import { creerStudio } from "./studio.js?v=48";
+import { creerCartes, creerValise, creerSono } from "./larache.js?v=48";
+import { creerKesh } from "./kesh.js?v=48";
+import { creerCiel } from "./ciel.js?v=48";
+import { creerBloom } from "./bloom.js?v=48";
+import { monterAccueil } from "./home.js?v=48";
+import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=48";
+import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=48";
+import { couperSon, estMuet, audio } from "./musique.js?v=48";
+import * as sons from "./sons.js?v=48";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -80,7 +79,7 @@ const hashDepart = location.hash;
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });   // retour arrière depuis le cache : on repart de l'accueil
 if (hashDepart) history.replaceState(null, "", location.pathname + location.search);
-const accueil = hashDepart === "#ruelle" || hashDepart === "#musique" ? null : monterAccueil({ onMusique: (x, y) => ouvrirMusique(x, y), titre: ACCUEIL !== "eau", texte: ACCUEIL === "eau" ? "Entrer dans la médina" : "Lever le rideau" });
+let accueil = hashDepart === "#ruelle" || hashDepart === "#musique" ? null : monterAccueil({ onMusique: (x, y) => ouvrirMusique(x, y), titre: ACCUEIL !== "eau", texte: ACCUEIL === "eau" ? "Entrer dans la médina" : "Lever le rideau" });
 let rideau = null;         // le rideau de fer de l'accueil, créé avec la scène (plus bas)
 if (accueil) document.body.classList.add("accueil-actif", "verrou");
 manager.onProgress = (_u, n, total) => { pct.textContent = Math.round((n / total) * 100); accueil?.progression(n / total); };
@@ -115,7 +114,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=47";
+import { zDepuisProgression } from "./camera.js?v=48";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -203,7 +202,7 @@ canvas.addEventListener("pointerup", (e) => {
   down = null;
   viser(e);
   if (etat === ETAT.ACCUEIL && rideau) {
-    if (rideau.survol) { if (rideau.survol(ray)) accueil.lancer(); else if (ray.ray.intersectPlane(planLac, souris3D)) { goutte(rideau.lac, souris3D.x, souris3D.z, 1.6); plouf(); } }
+    if (rideau.survol) { if (rideau.survol(ray)) { if (rideau.lien) window.open(rideau.lien, "_blank", "noopener"); else accueil.lancer(); } else if (ray.ray.intersectPlane(planLac, souris3D)) { goutte(rideau.lac, souris3D.x, souris3D.z, 1.6); plouf(); } }
     else if (ray.intersectObject(rideau.tole, false)[0]) accueil.lancer();
     return;
   }
@@ -221,8 +220,8 @@ canvas.addEventListener("pointerup", (e) => {
   } else if (etat === ETAT.VIEWING) {
     const f = cam.etat.focus;
     const h = f && toucher(f.cibles, 12);
-    // clic sur une photo = loupe (re-clic : on revient), clic à côté = on recule
-    if (f?.type === "oeuvre" && h) { if (cam.etat.zoomCible) cam.etat.zoomCible = 0; else { cam.etat.zoomPt.copy(h.point); cam.etat.zoomCible = 1; } }
+    // clic sur la photo : rien (plus de loupe, demande de goat) ; clic à côté = on recule
+    if (f?.type === "oeuvre" && h) {}
     else if (!f?.interactif || !h) fermer();
   }
 });
@@ -359,6 +358,8 @@ let tPrec = performance.now();
 let t = 0, fps = { n: 0, somme: 0, fait: false };
 const derniereGoutte = new THREE.Vector3(); let tGoutte = 0;
 // plouf : un petit bruit d'eau fabriqué (bruit filtré qui descend + « bloup » sinusoïdal)
+// les objets qui tombent dans le bassin y font des ronds (coordonnées du monde)
+window.__ronds = (x, zz, f = 1) => goutte(eau, x, zz, f);
 function plouf() {
   if (estMuet()) return;
   const a = audio(), t0 = a.currentTime;
@@ -372,7 +373,6 @@ for (const ty of ["pointerdown", "keydown"]) addEventListener(ty, () => { if (!e
 // boutons et liens : un petit tic au survol, un clic
 addEventListener("pointerover", (e) => { const b = e.target.closest?.("button, a"); if (b && !b.contains(e.relatedTarget)) sons.survol(); });
 addEventListener("click", (e) => { if (e.target.closest?.("button, a")) sons.clic(); });
-monterFin();
 const planLac = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.34);
 const souris3D = new THREE.Vector3(), planEau = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.22);
 
@@ -444,10 +444,10 @@ function boucle() {
   // les portes sont ouvertes, on entre dans la lumière qui est derrière : passé le seuil, elle remplit
   // tout l'écran (fondu), puis devient le fond de la fin
   { const k = THREE.MathUtils.clamp((COULOIR.porte + 0.5 - z) / 4, 0, 1), e = k * k * (3 - 2 * k);
-    eclat.style.visibility = e > 0.001 ? "visible" : "hidden"; if (e > 0.001) eclat.style.opacity = e.toFixed(3); }
+    const ef = Math.max(etat === ETAT.ACCUEIL ? 0 : e, eclatForce);
+    eclat.style.visibility = ef > 0.001 ? "visible" : "hidden"; if (ef > 0.001) eclat.style.opacity = ef.toFixed(3); }
   // passage de la porte lumineuse → la fin
-  if (etat === ETAT.WALKING && z < COULOIR.porte - 3 && scrollY / maxScroll() > 0.975) { setEtat(ETAT.FINAL); $("#fin").classList.add("visible"); }
-  if (etat === ETAT.FINAL && scrollY / maxScroll() < 0.95) { setEtat(ETAT.WALKING); $("#fin").classList.remove("visible"); }
+  if (etat === ETAT.WALKING && z < COULOIR.porte - 3 && scrollY / maxScroll() > 0.975) boucler();
 
   rideau?.avantRendu?.(renderer, scene, camera, [ciel.champ, ciel.dome]);
   bloom.rendre(scene, camera);
@@ -476,19 +476,11 @@ function boucle() {
   renderer.compile(scene, camera);
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   scrollTo(0, 0);
-  if (accueil) {
-    setEtat(ETAT.ACCUEIL); document.body.classList.remove("chargement");
-    accueil.pret();
-    requestAnimationFrame(boucle);                          // la ruelle est déjà là, derrière le rideau
-    await accueil.parti;
-    audio();
-    document.body.classList.remove("accueil-actif");
-    // le rideau remonte d'un coup dans son coffre, puis on passe dessous, jusqu'à l'entrée de la ruelle
-    rideau.ouvrir(); sons.demarrerAmbiance({ derriereRideau: ACCUEIL !== "eau" }); sons.ouvrirAmbiance();
-    await new Promise((r) => gsap.to(cam.etat, { zForce: Z_DEPART, duration: reduit ? 0.01 : (ACCUEIL === "eau" ? 7.5 : 4.2), delay: reduit ? 0 : (ACCUEIL === "eau" ? 0.6 : 1.1), ease: "power2.inOut", onComplete: r }));
-    scrollTo(0, 0); cam.etat.progression = 0; cam.etat.zForce = null;
-    document.body.classList.remove("verrou");
-  }
+  if (accueil) { requestAnimationFrame(boucle); await sequenceAccueil(); }
+  entrerDansLaRuelle();
+})();
+
+function entrerDansLaRuelle() {
   setEtat(ETAT.INTRO);
   document.body.classList.remove("chargement");
   // entrée (sans l'accueil) : on arrive en glissant depuis un peu plus loin
@@ -496,7 +488,52 @@ function boucle() {
   gsap.from(".haut, .aide", { opacity: 0, y: -10, duration: 1.4, delay: 0.6, stagger: 0.15, clearProps: "opacity,transform" });
   setTimeout(() => setEtat(ETAT.WALKING), 600);
   if (!accueil) requestAnimationFrame(boucle);
-})();
+}
+
+/* L'accueil (au début ET à la fin : la boucle). On est au milieu de l'eau, devant la grande porte.
+   En boucle, le texte qui flotte invite à réserver, et la porte nous refait entrer dans la médina. */
+async function sequenceAccueil(boucleFin = false) {
+  setEtat(ETAT.ACCUEIL); document.body.classList.remove("chargement");
+  document.body.classList.add("accueil-actif", "verrou");
+  accueil.pret();
+  await accueil.parti;
+  audio();
+  document.body.classList.remove("accueil-actif");
+  rideau.ouvrir(); sons.demarrerAmbiance({ derriereRideau: ACCUEIL !== "eau" }); sons.ouvrirAmbiance();
+  await new Promise((r) => gsap.to(cam.etat, { zForce: Z_DEPART, duration: reduit ? 0.01 : (ACCUEIL === "eau" ? 7.5 : 4.2), delay: reduit ? 0 : (ACCUEIL === "eau" ? 0.6 : 1.1), ease: "power2.inOut", onComplete: r }));
+  scrollTo(0, 0); cam.etat.progression = 0; cam.etat.zForce = null;
+  document.body.classList.remove("verrou");
+}
+// au bout de la médina, on ressort… au milieu de l'eau, devant la porte : une boucle sans fin
+let eclatForce = 0;
+async function boucler() {
+  setEtat(ETAT.ACCUEIL);
+  document.body.classList.add("accueil-actif", "verrou");
+  eclatForce = 1;                                              // la lumière de la porte couvre le saut
+  accueil = monterAccueil({ onMusique: (x, y) => ouvrirMusique(x, y), titre: false, texte: "Entrer à nouveau dans la médina", reserver: true });
+  accueil.progression(1);
+  rideau = creerArrivee(scene, renderer, { onOuvrir: () => accueil.lancer(), titre: TITRE_FIN, lien: LIEN_RESA });
+  scrollTo(0, 0); cam.etat.progression = 0;
+  gsap.killTweensOf(cam.etat); cam.etat.zForce = Z_ACCUEIL; cam.etat.z = Z_ACCUEIL;
+  gsap.to({ k: 1 }, { k: 0, duration: 2.6, delay: 0.4, ease: "sine.inOut", onUpdate() { eclatForce = this.targets()[0].k; } });
+  await sequenceAccueil(true);
+  entrerDansLaRuelle();
+}
+
+/* L'icône « faites défiler » : le sens dépend de l'appareil. On ne peut pas lire le réglage avant le
+   premier geste ; on part de l'habitude (Mac et tactile : défilement « naturel », on pousse vers le haut),
+   puis on corrige au premier coup de molette (Safari dit si le sens est inversé). */
+{
+  const aide = $("#aide"), txt = aide.querySelector(".aide-txt");
+  const regler = (pave, inverse) => { aide.classList.toggle("pave-mode", inverse); txt.textContent = matchMedia("(pointer: coarse)").matches ? "Glissez vers le haut" : inverse ? (pave ? "Deux doigts vers le haut" : "Molette vers le haut") : "Molette vers le bas"; };
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  regler(mac, mac || matchMedia("(pointer: coarse)").matches);
+  addEventListener("wheel", (e) => {
+    const pave = e.deltaMode === 0 && Math.abs(e.deltaY) < 50 && !Number.isInteger(e.deltaY * 1) || Math.abs(e.deltaX) > 0;
+    if (typeof e.webkitDirectionInvertedFromDevice === "boolean") regler(pave, e.webkitDirectionInvertedFromDevice);
+    else if (!mac) regler(pave, false);
+  }, { passive: true, once: true });
+}
 
 // pour les tests automatiques
 function allerDirect(z) {
@@ -524,7 +561,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=47"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=48"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner

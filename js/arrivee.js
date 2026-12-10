@@ -5,17 +5,17 @@
    traverse). « Entrer » : les vantaux s'ouvrent sur la ruelle, et on avance.
    Le rideau de fer (rideau.js) reste en réserve : ACCUEIL = "rideau" dans data.js. */
 import * as THREE from "three";
-import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=47";
-import { creerEau } from "./water.js?v=47";
-import { enduit, grandePorte, paves } from "./medina-textures.js?v=47";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=47";
-import * as sons from "./sons.js?v=47";
+import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=48";
+import { creerEau } from "./water.js?v=48";
+import { enduit, grandePorte, paves } from "./medina-textures.js?v=48";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=48";
+import * as sons from "./sons.js?v=48";
 
 export const Z_ACCUEIL = 30;                 // la caméra, au bout de la chaussée
 const Z_MUR = COULOIR.debut + 0.55;          // les remparts, devant l'entrée de la ruelle
 const Z_TITRE = 21.5;
 
-export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
+export function creerArrivee(scene, renderer, { onOuvrir, titre: titreT = null, lien = null } = {}) {
   const g = new THREE.Group(); scene.add(g);
 
   /* ---------- le lac (un 2e miroir, seulement pendant l'accueil) ---------- */
@@ -123,7 +123,7 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
   const etoiles = new THREE.Points(geoE, matE); etoiles.frustumCulled = false; etoiles.renderOrder = -2; scene.add(etoiles);
 
   /* ---------- le titre, qui flotte au-dessus de l'eau ---------- */
-  const T = TITRE_ACCUEIL;
+  const T = titreT || TITRE_ACCUEIL;
   let titre = null, mats = [], lettres = null, app = 0, disp = 0, face = null;
   Promise.all([document.fonts.load('400 100px "Rakkas"', T.ar), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('400 58px "Manrope"')]).then(() => {
     const { tex, ratio, lettres: Lt } = textureTitre(T); lettres = Lt;
@@ -145,7 +145,7 @@ export function creerArrivee(scene, renderer, { onOuvrir } = {}) {
   let ouvert = -1, surTitre = null, t0 = performance.now(), sonApparu = false, sonBrule = false;
   const maintenant = () => performance.now() / 1000;
   return {
-    lac, cibleTitre: () => face,
+    lien, lac, cibleTitre: () => face,
     survol(ray) {
       const h = face && disp < 0.05 ? ray.intersectObject(face, false)[0] : null;
       if (h && !surTitre) sons.survol("titre");

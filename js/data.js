@@ -17,6 +17,9 @@ export const COULOIR = {
 };
 
 // le titre de l'expo, qui flotte au-dessus de l'eau à l'accueil (arrivee.js)
+// à la fin, on ressort sur l'eau devant la porte (boucle) : le texte qui flotte invite à réserver
+export const TITRE_FIN = { ar: "احجز بلاصتك", fr: "RÉSERVER SA PLACE", sous: "Cliquez pour réserver" };
+export const LIEN_RESA = "https://philharmoniedeparis.fr/";
 export const TITRE_ACCUEIL = { ar: "نجوم الروك ديالي", fr: "MY ROCK STARS", sous: "Hassan Hajjaj · Musée de la musique · 22.09.2026 → 25.04.2027" };
 
 // Le parcours : des photos ET des objets, partie par partie. Chaque objet a une photo en face (ou un autre
@@ -96,8 +99,7 @@ export const TITRES = [
   { z: -36, ar: "الرحلة", fr: "LE DÉPART.", sous: "Larache → Londres · 1973 · il a 12 ans" },
   { z: -64, ar: "لندن", fr: "LONDRES.", sous: "Grandir à Londres : sound systems, reggae, hip-hop · années 80" },
   { z: -98, ar: "عندي والو", fr: "ANDY WAHLOO.", sous: "« Je n'ai rien du tout », en darija" },
-  { z: -132, ar: "كناوة", fr: "GNAWA.", sous: "Le guembri, les qraqeb, le tbel · Marrakech" },
-  { z: -152, ar: "ستوديو فالزنقة", fr: "UN STUDIO DANS LA RUE.", sous: "Natte · caisses · canettes · Marrakech" },
+  { z: -132, ar: "ستوديو فالزنقة", fr: "UN STUDIO DANS LA RUE.", sous: "Musiciens gnawa, natte, caisses · Marrakech" },
   { z: -172, ar: "ملائكة مراكش", fr: "KESH ANGELS.", sous: "Les motardes de Marrakech" },
 ];
 
@@ -107,8 +109,7 @@ export const PARTIES = [
   { nom: "Le départ", z: -36 },
   { nom: "Londres", z: -64 },
   { nom: "Andy Wahloo", z: -98 },
-  { nom: "Gnawa", z: -132 },
-  { nom: "Le studio dans la rue", z: -152 },
+  { nom: "Le studio dans la rue", z: -132 },
   { nom: "Kesh Angels", z: -172 },
   { nom: "Réserver", z: -194 },
 ];

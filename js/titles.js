@@ -4,9 +4,9 @@
    BRÛLENT et se désagrègent. Le volume vient de tranches empilées (fausse extrusion), et le bassin
    les reflète. L'arabe est dessiné par le navigateur (formes liées correctes), pas en géométrie. */
 import * as THREE from "three";
-import { TITRES, TITRES_INVERSES } from "./data.js?v=47";
-import { Z_DEPART } from "./camera.js?v=47";
-import { apparition, desintegration } from "./sons.js?v=47";
+import { TITRES, TITRES_INVERSES } from "./data.js?v=48";
+import { Z_DEPART } from "./camera.js?v=48";
+import { apparition, desintegration } from "./sons.js?v=48";
 
 const LARGEUR = 6.3;      // m (le couloir fait 7 m)
 const Y = 2.0;           // centre du titre, à peine au-dessus des yeux
@@ -50,7 +50,7 @@ export function textureTitre(T) {
   const mFr = ctx.measureText(T.fr), hautFr = 900 - mFr.actualBoundingBoxAscent, basFr = 900 + mFr.actualBoundingBoxDescent;
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   // sous-titre
-  ctx.font = `400 58px "Manrope"`; ctx.globalAlpha = 0.85;
+  ctx.font = `600 58px "Manrope"`; ctx.globalAlpha = 0.85;
   ctx.fillText(T.sous, W / 2, 1060);
   const hautSous = 1060 - ctx.measureText(T.sous).actualBoundingBoxAscent;
   const b0 = hautFr > basAr ? (basAr + hautFr) / 2 : hautFr - 2, b1 = (basFr + hautSous) / 2;
@@ -122,6 +122,7 @@ export const fragTitre = /* glsl */`
       vec2 o = mix(uN[L * ${NN} + i0], uN[L * ${NN} + i0 + 1], f);
       vec2 q = vUv - o;
       if (q.y > haut || q.y <= bas) continue;
+      if (L == 2 && uSombre < 0.99) continue;          // la phrase du dessous : seulement sur la face avant (plus d'épaisseur floue)
       a = max(a, textureGrad(map, q, gx, gy).a);
     }
     if (a < 0.02) discard;

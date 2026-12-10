@@ -1,10 +1,10 @@
 /* Partie IV. Larache → Londres : les cartes postales et les timbres épinglés au mur (clic = on la retourne),
    la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre), et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
 import * as THREE from "three";
-import { CARTES, VALISE, SONO } from "./data.js?v=47";
-import { station, toile, usure, alea, souffle, note } from "./peint.js?v=47";
-import { motif } from "./cloth.js?v=47";
-import { audio, boucle } from "./musique.js?v=47";
+import { CARTES, VALISE, SONO } from "./data.js?v=48";
+import { station, toile, usure, alea, souffle, note } from "./peint.js?v=48";
+import { motif } from "./cloth.js?v=48";
+import { audio, boucle } from "./musique.js?v=48";
 
 /* ---------- cartes postales ---------- */
 const RECTO = [
@@ -101,7 +101,7 @@ export function creerValise(scene) {
   const couv = new THREE.Group(); couv.position.set(0, Hb, -D / 2); val.add(couv);
   const plaque = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), [mc, mc, new THREE.MeshStandardMaterial({ map: waxV, roughness: 0.75 }), new THREE.MeshStandardMaterial({ map: waxV, color: 0xd8d2c8, roughness: 0.9 }), mc, mc]), "valise");
   plaque.position.set(0, 0.03, D / 2); couv.add(plaque);
-  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["1973 : la famille quitte Larache pour Londres, avec ce qu'elle peut emporter.", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 0.55);
+  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["1973 : la famille quitte Larache pour Londres, avec ce qu'elle peut emporter.", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 1.75);       // à hauteur des yeux, hors du halo qui éclaire la valise au sol
   let ferme = 0, cible = 0;
   it.saisir = () => { cible = cible ? 0 : 1; if (cible) setTimeout(() => { note(80, { duree: 0.2, gain: 0.3 }); souffle(0.08, { freq: 800, gain: 0.2 }); }, 650); return true; };
   it.maj = (dt, t, camZ) => {

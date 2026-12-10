@@ -6,7 +6,7 @@
    Tout passe par un bus commun (filtre doux + compresseur + réverbération de ruelle). Le bouton son
    coupe tout. RÈGLE (V20, goat : « grésillement super fort ») : rien d'aigu ni de haché, pas de
    crépitement continu ; des sons courts, ronds, bas, loin derrière. */
-import { audio, estMuet } from "./musique.js?v=47";
+import { audio, estMuet } from "./musique.js?v=48";
 
 let A = null, bus = null, rev = null, amb = null, ambFiltre = null;
 const hasard = (a, b) => a + Math.random() * (b - a);
@@ -75,6 +75,12 @@ export function clic() { if (!pret()) return; mouvement(0.35, 0.6); ton(220, 0.1
 export function mouvement(duree = 0.6, force = 1, monte = true) {
   if (!pret()) return;
   rafale(duree, { freq: monte ? 250 : 1100, freq2: monte ? 1100 : 250, q: 0.7, type: "lowpass", gain: 0.03 * force, attaque: duree * 0.45, wet: 0.3 });
+}
+// un objet qui tombe dans le bassin (canette, tissu) : un plouf doux, plus ou moins fort
+export function tombeEau(force = 1) {
+  if (!pret()) return; const f = hasard(260, 420);
+  rafale(0.35, { freq: 1600, freq2: 300, q: 0.7, type: "lowpass", gain: 0.05 * force, attaque: 0.006, wet: 0.45 });
+  ton(f, 0.22, { gain: 0.04 * force, freq2: f * 0.45, wet: 0.5, attaque: 0.005 });
 }
 // l'eau : une goutte sous la souris (petit « bloup »), et le plouf du clic est dans main.js
 let derniereGoutte = 0;

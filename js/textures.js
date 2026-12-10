@@ -120,6 +120,8 @@ export function textureBloc(items, largeur = 900) {
   // dessiné en double résolution : le texte reste net quand on s'approche du mur
   const E = 2;
   c.width = largeur * E; c.height = Math.ceil(h + 10) * E; ctx.scale(E, E);
+  // une ombre douce autour des lettres : le texte se lit aussi bien sur un mur éclairé que dans la pénombre
+  ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 16;
   let y = 0;
   const lignes = [];      // pour l'animation d'écriture : chaque ligne (y0, y1, largeur)
   for (const { it, ls, lh } of plan) {

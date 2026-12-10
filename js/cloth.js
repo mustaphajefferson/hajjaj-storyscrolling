@@ -2,10 +2,13 @@
    natte, kente). Vraie simulation (Verlet) : les bandes pendent, ondulent, et on les attrape à la souris
    pour tirer dessus. Tire trop fort : la bande se décroche et tombe ; elle revient quand on s'éloigne. */
 import * as THREE from "three";
-import { FIL } from "./data.js?v=47";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=47";
-import { ajouterLampe } from "./lights.js?v=47";
-import * as sons from "./sons.js?v=47";
+import { FIL } from "./data.js?v=48";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=48";
+import { ajouterLampe } from "./lights.js?v=48";
+import * as sons from "./sons.js?v=48";
+import { COULOIR } from "./data.js?v=48";
+// le bassin, vu depuis le mur (z local) : il commence après le trottoir et s'arrête avant le trottoir d'en face
+const BASSIN_DEBUT = (COULOIR.largeur - COULOIR.eau) / 2, BASSIN_FIN = BASSIN_DEBUT + COULOIR.eau - 0.15;
 
 const NX = 11, NY = 24, ECART = 0.14, Y_FIL = 3.35, Z_FIL = 0.32;
 // les tissus de goat, au format de ses photos (largeur / hauteur)
@@ -105,7 +108,7 @@ export function creerFil(scene) {
   });
 
   function poser(bd) {
-    bd.P.set(bd.R); bd.Q.set(bd.R); bd.decroche = false; bd.saisi = -1;
+    bd.P.set(bd.R); bd.Q.set(bd.R); bd.decroche = false; bd.saisi = -1; bd.mouille = false;
     for (let k = 0; k < bd.N; k++) bd.fixe[k] = k < NX ? 1 : 0;
     ecrire(bd);
   }
@@ -140,7 +143,20 @@ export function creerFil(scene) {
         P[c] -= dx * kb; P[c + 1] -= dy * kb; P[c + 2] -= dz * kb;
       }
     }
-    for (let k = 0; k < N; k++) { if (P[k * 3 + 2] < 0.04) P[k * 3 + 2] = 0.04; if (P[k * 3 + 1] < 0.02) P[k * 3 + 1] = 0.02; }
+    // le sol de la ruelle, puis le bassin : un tissu qui y tombe flotte à la surface, freiné par l'eau,
+    // et reste dans le bassin (il ne traverse pas jusqu'au mur d'en face)
+    let mouille = 0;
+    for (let k = 0; k < N; k++) {
+      const i3 = k * 3;
+      if (P[i3 + 2] < 0.04) P[i3 + 2] = 0.04;
+      if (P[i3 + 2] > BASSIN_FIN) P[i3 + 2] = BASSIN_FIN;
+      const dansEau = P[i3 + 2] > BASSIN_DEBUT, sol = dansEau ? -0.2 : 0.02;
+      if (P[i3 + 1] < sol) {
+        P[i3 + 1] = sol;
+        if (dansEau) { mouille++; Q[i3] = P[i3] - (P[i3] - Q[i3]) * 0.25; Q[i3 + 1] = P[i3 + 1]; Q[i3 + 2] = P[i3 + 2] - (P[i3 + 2] - Q[i3 + 2]) * 0.25; }
+      }
+    }
+    if (mouille > 3 && !bd.mouille) { bd.mouille = true; sons.tombeEau(0.8); const w = new THREE.Vector3(P[0], -0.2, Math.min(BASSIN_FIN, P[2] + 0.3)); g.localToWorld(w); window.__ronds?.(w.x, w.z, 1.2); }
     // tirée trop fort : la bande se décroche du fil
     if (bd.saisi >= 0 && !bd.decroche) {
       let tension = 0; for (let i = 0; i < NX; i++) tension = Math.max(tension, Math.hypot(P[(i + NX) * 3] - P[i * 3], P[(i + NX) * 3 + 1] - P[i * 3 + 1], P[(i + NX) * 3 + 2] - P[i * 3 + 2]));

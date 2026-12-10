@@ -2,9 +2,9 @@
    par terre, des bombes de peinture. On s'approche, on clique sur une bombe pour prendre sa couleur,
    puis on peint sur le mur en glissant. Le pschhh suit le geste ; la peinture coule parfois. */
 import * as THREE from "three";
-import { GRAFFITI } from "./data.js?v=47";
-import { station, toile, usure } from "./peint.js?v=47";
-import { audio } from "./musique.js?v=47";
+import { GRAFFITI } from "./data.js?v=48";
+import { station, toile, usure } from "./peint.js?v=48";
+import { audio } from "./musique.js?v=48";
 
 const COULEURS = ["#e6007e", "#ffd400", "#1d3fbb", "#49b33a", "#ff7a00", "#f4f2ee"];
 const LW = 3.4, LH = 2.4, TW = 1280, TH = Math.round(TW * LH / LW);
@@ -75,9 +75,9 @@ export function creerGraffiti(scene) {
     im.src = `assets/graffiti/${nom}.webp`;
   }
   const plaque = (txt, w, fond, encre) => toile(512, 96, (c, W2, H2) => { c.fillStyle = fond; c.fillRect(0, 0, W2, H2); c.fillStyle = encre; c.font = '400 34px "Alfa Slab One"'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, W2 / 2, H2 / 2 + 2); }, { grainA: 0.04 });
-  const consigne = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.28), new THREE.MeshStandardMaterial({ map: plaque("PEIGNEZ PAR-DESSUS", 1.5, "#111111", "#ffd400"), roughness: 0.6 }));
+  const consigne = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.28), new THREE.MeshBasicMaterial({ map: plaque("PEIGNEZ PAR-DESSUS", 1.5, "#111111", "#ffd400"), color: 0xbbbbbb }));
   consigne.position.set(-LW / 2 + 0.85, 0.25 + LH + 0.2, 0.025); g.add(consigne);
-  const effacer = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.21), new THREE.MeshStandardMaterial({ map: plaque("✕ EFFACER MES TAGS", 1.1, "#f4f2ee", "#111111"), roughness: 0.6 })), "effacer");
+  const effacer = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.21), new THREE.MeshBasicMaterial({ map: plaque("✕ EFFACER MES TAGS", 1.1, "#f4f2ee", "#111111"), color: 0x9a9a9a })), "effacer");
   effacer.position.set(LW / 2 - 0.6, 0.25 + LH + 0.2, 0.025); g.add(effacer);
   it.texte({ date: "La rue", titre: "Le mur", technique: ["Bombes de peinture", "Cliquez une bombe, peignez"], paragraphes: ["Londres, années 80 : hip-hop, funk, soul, reggae. En 1984, Hajjaj ouvre sur Carnaby Street sa boutique R.A.P., pour « Real Artistic People », qui devient le repaire de ses amis artistes.", "À votre tour de laisser une trace sur le mur."] }, LW, 1.7);
 
