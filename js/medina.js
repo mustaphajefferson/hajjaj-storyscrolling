@@ -6,10 +6,12 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { COULOIR, OCCUPE, TITRES } from "./data.js?v=58";
-import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=58";
-import { textureHalo } from "./textures.js?v=58";
-import { motif } from "./cloth.js?v=58";
+import { LEGER } from "./qualite.js?v=59";
+import { fusionner } from "./fusion.js?v=59";
+import { COULOIR, OCCUPE, TITRES } from "./data.js?v=59";
+import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=59";
+import { textureHalo } from "./textures.js?v=59";
+import { motif } from "./cloth.js?v=59";
 
 let graine = 41;
 const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
@@ -307,8 +309,12 @@ export function creerCouloir(scene, renderer) {
   }
   const eclaire = new THREE.PointLight(0xffb060, 1.5, 10, 1.8); eclaire.position.set(0, 4.5, zFond + 2.5); g.add(eclaire);
 
+  // tablette : objets fixes fusionnés par tronçons (beaucoup moins de dessins), rien au-delà de 60 m
+  const fusion = LEGER ? fusionner(g, [ciel, fente, sas, ...linge.map((L) => L.pl), ...vantaux.map((V) => V.piv)]) : null;
+
   function maj(camZ, t) {
     tempsFen.value = t;
+    fusion?.cacherLoin(camZ, 60);
     ciel.material.uniforms.uT.value = t;
     ciel.position.z = camZ;
     { const o = THREE.MathUtils.smoothstep(zFond + 9 - camZ, 0, 6);    // s'ouvre en grand quand on approche

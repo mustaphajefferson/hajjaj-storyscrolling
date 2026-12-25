@@ -4,32 +4,34 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=58";
+import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=59";
 const Z_ACCUEIL = ACCUEIL === "eau" ? Z_EAU : Z_RIDEAU;
-import { creerCouloir } from "./medina.js?v=58";
-import { creerEau, goutte } from "./water.js?v=58";
-import { creerOeuvres } from "./paintings.js?v=58";
-import { creerParticules } from "./particles.js?v=58";
-import { creerTitres } from "./titles.js?v=58";
-import { creerFil } from "./cloth.js?v=58";
-import { creerEtagere } from "./shelf.js?v=58";
-import { creerSalon } from "./salon.js?v=58";
-import { creerFlottants } from "./floating.js?v=58";
-import { initLumieres, majLumieres } from "./lights.js?v=58";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=58";
-import { creerCaisses } from "./caisses.js?v=58";
-import { creerGraffiti } from "./graffiti.js?v=58";
-import { creerStudio } from "./studio.js?v=58";
-import { creerCartes, creerValise, creerSono } from "./larache.js?v=58";
-import { creerKesh } from "./kesh.js?v=58";
-import { creerCiel } from "./ciel.js?v=58";
-import { creerBloom } from "./bloom.js?v=58";
-import { monterAccueil } from "./home.js?v=58";
-import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=58";
-import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=58";
-import { couperSon, estMuet, audio } from "./musique.js?v=58";
-import * as radio from "./radio.js?v=58";
-import * as sons from "./sons.js?v=58";
+import { creerCouloir } from "./medina.js?v=59";
+import { creerEau, goutte } from "./water.js?v=59";
+import { creerOeuvres } from "./paintings.js?v=59";
+import { creerParticules } from "./particles.js?v=59";
+import { creerTitres } from "./titles.js?v=59";
+import { creerFil } from "./cloth.js?v=59";
+import { creerEtagere } from "./shelf.js?v=59";
+import { creerSalon } from "./salon.js?v=59";
+import { creerFlottants } from "./floating.js?v=59";
+import { initLumieres, majLumieres } from "./lights.js?v=59";
+import { LEGER } from "./qualite.js?v=59";
+import { listeLoin, cacherLoin } from "./fusion.js?v=59";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=59";
+import { creerCaisses } from "./caisses.js?v=59";
+import { creerGraffiti } from "./graffiti.js?v=59";
+import { creerStudio } from "./studio.js?v=59";
+import { creerCartes, creerValise, creerSono } from "./larache.js?v=59";
+import { creerKesh } from "./kesh.js?v=59";
+import { creerCiel } from "./ciel.js?v=59";
+import { creerBloom } from "./bloom.js?v=59";
+import { monterAccueil } from "./home.js?v=59";
+import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=59";
+import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=59";
+import { couperSon, estMuet, audio } from "./musique.js?v=59";
+import * as radio from "./radio.js?v=59";
+import * as sons from "./sons.js?v=59";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -117,6 +119,13 @@ function creerStations() {
   flottants = creerFlottants(scene, loader, mobile ? 18 : 30);
   cibles = stations.flatMap((s) => s.cibles);
 }
+// tablette : les installations à plus de 60 m devant ne sont pas dessinées (elles sont dans le noir)
+let installationsLoin = [];
+function preparerLoin() {
+  if (!LEGER) return;
+  const garder = new Set([couloir.groupe, ...titres.groupes]);
+  installationsLoin = listeLoin(scene.children.filter((o) => o.isGroup && !garder.has(o))).filter((L) => L.zMax < 0 && L.zMax - L.zMin < 30);
+}
 // la poussière n'est pas reflétée dans l'eau (de près, ses reflets faisaient de grosses taches)
 { const rendreReflet = eau.onBeforeRender;
   eau.onBeforeRender = function (...a) { const f = flottants.objet || {}; particules.points.visible = ciel.champ.visible = ciel.dome.visible = f.visible = false; rendreReflet.apply(this, a); particules.points.visible = ciel.champ.visible = ciel.dome.visible = f.visible = true; }; }
@@ -128,7 +137,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=58";
+import { zDepuisProgression } from "./camera.js?v=59";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -419,6 +428,7 @@ function boucle() {
   rideau?.maj(dt, t, z);
   for (const s of stations) { try { s.maj(dt, t, z); } catch (err) { if (!s.erreur) { s.erreur = true; console.error("station", s.type, err); } } }
   titres.maj(z, t, dt, survolTitre);
+  if (installationsLoin.length) cacherLoin(installationsLoin, z, 60);
   ciel.maj(dt, reduit ? 0 : t);
   { const c = THREE.MathUtils.smoothstep(cam.etat.ciel, 0.05, 0.95); scene.fog.density = 0.03 + Math.pow(c, 1.6) * 0.75 + voile.k * voile.k * 4; scene.fog.color.copy(FOG_C).lerp(scene.background, Math.min(1, voile.k * 1.5)); if (rideau?.fente && voile.k > 0) rideau.fente.material.opacity *= Math.pow(1 - voile.k, 3); couloir.fondu(c); }
   couloir.maj(z, t);
@@ -496,6 +506,7 @@ function boucle() {
   await Promise.all([document.fonts.load('400 64px "Manrope"'), document.fonts.load('700 64px "Manrope"'), document.fonts.load('800 64px "Manrope"'), document.fonts.load('400 64px "Bodoni Moda"'), document.fonts.load('400 64px "Alfa Slab One"'), document.fonts.load('400 64px "Rakkas"', "نجوم"), document.fonts.load('400 64px "Rakkas"', "A")]);
   creerStations();
   titres = await creerTitres(scene);
+  preparerLoin();
   await charge;
   renderer.compile(scene, camera);
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -574,7 +585,7 @@ function allerDirect(z) {
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
   scrollTo({ top: lo * maxScroll(), behavior: "instant" });
 }
-window.__hajjaj = { aller: allerDirect, ouvrir, fermer, scene, ciel, particules, eau, couloir, get stations() { return stations; }, cam, camera, get etat() { return etat; } };
+window.__hajjaj = { renderer, bloom, aller: allerDirect, ouvrir, fermer, scene, ciel, particules, eau, couloir, get stations() { return stations; }, cam, camera, get etat() { return etat; } };
 
 /* ---------- « Sa musique » : les cassettes en calque, sans quitter le couloir ---------- */
 let musique = null, enPause = false;
@@ -594,7 +605,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=58"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=59"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner
