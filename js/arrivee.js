@@ -5,11 +5,11 @@
    traverse). « Entrer » : les vantaux s'ouvrent sur la ruelle, et on avance.
    Le rideau de fer (rideau.js) reste en réserve : ACCUEIL = "rideau" dans data.js. */
 import * as THREE from "three";
-import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=56";
-import { creerEau } from "./water.js?v=56";
-import { enduit, grandePorte, paves } from "./medina-textures.js?v=56";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=56";
-import * as sons from "./sons.js?v=56";
+import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=57";
+import { creerEau } from "./water.js?v=57";
+import { enduit, grandePorte, paves } from "./medina-textures.js?v=57";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=57";
+import * as sons from "./sons.js?v=57";
 
 export const Z_ACCUEIL = 30;                 // la caméra, au bout de la chaussée
 const Z_MUR = COULOIR.debut + 0.55;          // les remparts, devant l'entrée de la ruelle
@@ -141,6 +141,10 @@ export function creerArrivee(scene, renderer, { onOuvrir, titre: titreT = null, 
   // la molette : on avance d'un pas, et on entre
   let cumul = 0;
   addEventListener("wheel", (ev) => { if (ouvert >= 0 || !molette) return; cumul += Math.max(0, ev.deltaY); if (cumul > 160) onOuvrir?.(); }, { passive: true });
+  // au doigt (iPad) : glisser vers le haut fait la même chose que la molette
+  let doigtY = null;
+  addEventListener("touchstart", (ev) => { doigtY = ev.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", (ev) => { if (doigtY === null || ouvert >= 0 || !molette) return; const y = ev.touches[0].clientY; cumul += Math.max(0, (doigtY - y) * 1.5); doigtY = y; if (cumul > 160) onOuvrir?.(); }, { passive: true });
   let zCam = Z_ACCUEIL, libere = false; const caches = [];
   let ouvert = -1, surTitre = null, t0 = performance.now(), sonApparu = false, sonBrule = false;
   const maintenant = () => performance.now() / 1000;

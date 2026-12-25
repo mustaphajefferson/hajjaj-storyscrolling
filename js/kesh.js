@@ -1,9 +1,9 @@
 /* Partie V. Kesh Angels : deux photos de la série, face à face (photos fournies par goat). Survol = une mobylette passe dans la ruelle (son fabriqué en code). */
 import * as THREE from "three";
-import { KESH } from "./data.js?v=56";
-import { station, toile, usure } from "./peint.js?v=56";
-import { audio } from "./musique.js?v=56";
-import { HAUT, CENTRE_Y, lampeTableau, ombreContact } from "./paintings.js?v=56";
+import { KESH } from "./data.js?v=57";
+import { station, toile, usure } from "./peint.js?v=57";
+import { audio } from "./musique.js?v=57";
+import { HAUT, CENTRE_Y, lampeTableau, ombreContact } from "./paintings.js?v=57";
 
 // les photos de la série fournies par goat
 const chargeurK = new THREE.TextureLoader();

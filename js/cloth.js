@@ -2,11 +2,11 @@
    natte, kente). Vraie simulation (Verlet) : les bandes pendent, ondulent, et on les attrape à la souris
    pour tirer dessus. Tire trop fort : la bande se décroche et tombe ; elle revient quand on s'éloigne. */
 import * as THREE from "three";
-import { FIL } from "./data.js?v=56";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=56";
-import { ajouterLampe } from "./lights.js?v=56";
-import * as sons from "./sons.js?v=56";
-import { COULOIR } from "./data.js?v=56";
+import { FIL } from "./data.js?v=57";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=57";
+import { ajouterLampe } from "./lights.js?v=57";
+import * as sons from "./sons.js?v=57";
+import { COULOIR } from "./data.js?v=57";
 // le bassin, vu depuis le mur (z local) : il commence après le trottoir et s'arrête avant le trottoir d'en face
 const BASSIN_DEBUT = (COULOIR.largeur - COULOIR.eau) / 2, BASSIN_FIN = BASSIN_DEBUT + COULOIR.eau - 0.15;
 

@@ -5,7 +5,7 @@
    - jouer(piste) : une cassette choisie passe en musique principale (plus fort), en fondu ;
    - arreter() : on revient au morceau de fond.
    Les fichiers sont lus en streaming (<audio>), pas décodés en entier : léger en mémoire. */
-import { audio } from "./musique.js?v=56";
+import { audio } from "./musique.js?v=57";
 
 export const PISTES = {
   stil: { fichier: "assets/musique/stil.mp3", titre: "Stil", qui: "Acid Arab" },
@@ -59,7 +59,11 @@ function vers(id, niveau) {
   J.g.gain.cancelScheduledValues(A.currentTime); J.g.gain.setTargetAtTime(niveau, A.currentTime, 0.8);
 }
 
-export function fond() { if (courante) return; vers(FOND, NIV_FOND); }
+export function fond() {
+  // Safari (iPad) refuse parfois le premier play() : on réessaie au geste suivant
+  if (courante) { const J = joueurs[courante]; if (J && J.el.paused) J.el.play().catch(() => {}); return; }
+  vers(FOND, NIV_FOND);
+}
 export function jouer(id) { vers(id, NIV_PRINCIPAL); }
 export function arreter() { vers(FOND, NIV_FOND); }
 export const enCours = () => courante;
