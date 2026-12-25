@@ -2,11 +2,12 @@
    d'humidité, reprises), bandeau peint écaillé, pavés, portes en fer peintes, fenêtres à grilles,
    affiches déchirées, enseignes peintes à la main, créneaux. + cartes de relief (normal maps). */
 import * as THREE from "three";
+import { LEGER, reduire, liberer } from "./qualite.js?v=58";
 
 let graine = 3;
 const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
 const toile = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
-const tex = (c, srgb = true, rep = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+const tex = (c, srgb = true, rep = true) => { if (LEGER && Math.max(c.width, c.height) > 1024) c = reduire(c); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return liberer(t); };
 
 // taches douces (bruit « peint » : cercles flous superposés)
 function taches(ctx, w, h, n, rmin, rmax, couleur, amin, amax) {
@@ -324,7 +325,7 @@ export function afficheRef(i, src) {
   ctx.fillStyle = "#d9cdb4"; ctx.fillRect(0, 0, W, H);
   const dechirures = [];
   for (let k = 0; k < 4; k++) { const pts = []; for (let t = 0; t <= 1; t += 0.1) pts.push(r()); dechirures.push([Math.floor(r() * 4), r(), 0.15 + r() * 0.35, pts]); }
-  const t = tex(c, true, false);
+  const t = tex(c, true, false); t.onUpdate = null;     // redessinée quand l'image arrive : on garde le canvas
   const im = new Image();
   im.onload = () => {
     const s = Math.max(W / im.width, H / im.height);

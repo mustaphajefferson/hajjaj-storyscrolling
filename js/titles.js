@@ -4,9 +4,10 @@
    BRÛLENT et se désagrègent. Le volume vient de tranches empilées (fausse extrusion), et le bassin
    les reflète. L'arabe est dessiné par le navigateur (formes liées correctes), pas en géométrie. */
 import * as THREE from "three";
-import { TITRES, TITRES_INVERSES } from "./data.js?v=57";
-import { Z_DEPART } from "./camera.js?v=57";
-import { apparition, desintegration } from "./sons.js?v=57";
+import { LEGER, liberer } from "./qualite.js?v=58";
+import { TITRES, TITRES_INVERSES } from "./data.js?v=58";
+import { Z_DEPART } from "./camera.js?v=58";
+import { apparition, desintegration } from "./sons.js?v=58";
 
 const LARGEUR = 6.3;      // m (le couloir fait 7 m)
 const Y = 2.0;           // centre du titre, à peine au-dessus des yeux
@@ -18,9 +19,9 @@ const NB = 64;             // lettres max par titre (arabe + latin ; le sous-tit
 // l'arabe et suit les lettres arabes quand elles bougent : les fins « cadres blancs »)
 
 export function textureTitre(T) {
-  const W = 2400, H = 1250;
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const ctx = c.getContext("2d");
+  const W = 2400, H = 1250, S = LEGER ? 0.6 : 1;     // tablette : canvas plus petit (mémoire), même mise en page
+  const c = document.createElement("canvas"); c.width = W * S; c.height = H * S;
+  const ctx = c.getContext("2d"); ctx.scale(S, S);
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#fff";
   // chaque caractère devient une « lettre » qu'on pourra déplacer seule : on note sa colonne (x0, x1)
   const lettres = [];
@@ -173,6 +174,7 @@ export async function creerTitres(scene) {
         }]),
       });
       Object.assign(mat.uniforms, lettres.uniforms);   // partagés (pas clonés) : un seul jeu de décalages
+      liberer(mat.uniforms.map.value);                 // tablette : canvas vidé après envoi à la carte graphique
       if (TITRES_INVERSES && k === 0) {
         mat.defines = { INVERSE: "" };
         mat.blending = THREE.CustomBlending; mat.blendEquation = THREE.AddEquation;

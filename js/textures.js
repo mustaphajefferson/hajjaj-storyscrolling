@@ -1,5 +1,6 @@
 /* Textures générées en code (aucun fichier à charger) : murs à panneaux, parquet, halo de lampe. */
 import * as THREE from "three";
+import { LEGER, liberer } from "./qualite.js?v=58";
 
 function toile(w, h, dessin) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -118,7 +119,7 @@ export function textureBloc(items, largeur = 900) {
   let h = 0; const plan = [];
   for (const it of items) { const ls = lignesDe(it); const lh = it.taille * (it.interligne || 1.35); plan.push({ it, ls, lh }); h += ls.length * lh + (it.apres || 0); }
   // dessiné en double résolution : le texte reste net quand on s'approche du mur
-  const E = 2;
+  const E = LEGER ? 1 : 2;           // tablette : simple résolution (mémoire)
   c.width = largeur * E; c.height = Math.ceil(h + 10) * E; ctx.scale(E, E);
   // une ombre douce autour des lettres : le texte se lit aussi bien sur un mur éclairé que dans la pénombre
   ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 16;
@@ -153,5 +154,6 @@ export function textureBloc(items, largeur = 900) {
     acc += w;
   }
   const ordre = new THREE.DataTexture(data, 1, H); ordre.magFilter = THREE.NearestFilter; ordre.needsUpdate = true;
-  return { texture: t, ratio: c.width / c.height, ordre };
+  const ratio = c.width / c.height; liberer(t);
+  return { texture: t, ratio, ordre };
 }

@@ -2,11 +2,12 @@
    natte, kente). Vraie simulation (Verlet) : les bandes pendent, ondulent, et on les attrape à la souris
    pour tirer dessus. Tire trop fort : la bande se décroche et tombe ; elle revient quand on s'éloigne. */
 import * as THREE from "three";
-import { FIL } from "./data.js?v=57";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=57";
-import { ajouterLampe } from "./lights.js?v=57";
-import * as sons from "./sons.js?v=57";
-import { COULOIR } from "./data.js?v=57";
+import { LEGER, reduire, liberer } from "./qualite.js?v=58";
+import { FIL } from "./data.js?v=58";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=58";
+import { ajouterLampe } from "./lights.js?v=58";
+import * as sons from "./sons.js?v=58";
+import { COULOIR } from "./data.js?v=58";
 // le bassin, vu depuis le mur (z local) : il commence après le trottoir et s'arrête avant le trottoir d'en face
 const BASSIN_DEBUT = (COULOIR.largeur - COULOIR.eau) / 2, BASSIN_FIN = BASSIN_DEBUT + COULOIR.eau - 0.15;
 
@@ -18,7 +19,7 @@ const dims = TISSUS.map(([, r]) => (r > 1 ? [1.45, 1.45 / r] : [H_PORTRAIT * r, 
 const chargeurT = new THREE.TextureLoader();
 
 // ---------- motifs ----------
-function toile(dessin) { const c = document.createElement("canvas"); c.width = c.height = 1024; dessin(c.getContext("2d"), 1024); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function toile(dessin) { let c = document.createElement("canvas"); c.width = c.height = 1024; dessin(c.getContext("2d"), 1024); if (LEGER) c = reduire(c); const t = liberer(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 export function motif(nom) {
   if (nom === "rouge") {
     // le motif rouge de goat, posé sur son fond rouge
