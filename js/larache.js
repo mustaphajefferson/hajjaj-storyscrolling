@@ -1,10 +1,10 @@
 /* Partie IV. Larache → Londres : les cartes postales et les timbres épinglés au mur (clic = on la retourne),
    la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre), et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
 import * as THREE from "three";
-import { CARTES, VALISE, SONO } from "./data.js?v=61";
-import { station, toile, usure, alea, souffle, note } from "./peint.js?v=61";
-import { motif } from "./cloth.js?v=61";
-import { audio, boucle } from "./musique.js?v=61";
+import { CARTES, VALISE, SONO } from "./data.js?v=62";
+import { station, toile, usure, alea, souffle, note } from "./peint.js?v=62";
+import { motif } from "./cloth.js?v=62";
+import { audio, boucle } from "./musique.js?v=62";
 
 /* ---------- cartes postales ---------- */
 const RECTO = [
@@ -78,7 +78,7 @@ export function creerCartes(scene) {
 export function creerValise(scene) {
   const S = VALISE;
   const { g, it } = station(scene, S, { type: "valise", titre: "La valise", sous: "Cliquez pour la fermer", hauteurVue: 1.6, plonge: 0.35, cible: [0, 0.75, 0.6], lampe: [[0, 3.4, 2.2], [0, 0.6, 0.6]], force: 0.6 });
-  it.noter([[0.45, 0.32, 0.95, "Malle en bois cerclée de fer : le bagage des familles qui émigrent"], [-0.2, 0.62, 0.66, "Du wax plié : les tissus du pays, emportés"], [0.25, 0.66, 0.55, "Une photo de famille"], [-0.25, 1.0, 0.36, "Couvercle et doublure en wax : le tissu africain qui voyage avec la famille"]]);
+  it.noter([[0.45, 0.32, 0.95, "Malle en bois cerclée de fer : le bagage des familles qui émigrent"], [-0.2, 0.62, 0.66, "Du wax plié : les tissus du pays, emportés"], [0.25, 0.66, 0.55, "Le portrait du studio de Larache, celui qu'on envoyait au père"], [-0.25, 1.0, 0.36, "Couvercle et doublure en wax : le tissu africain qui voyage avec la famille"]]);
   const cuir = toile(512, 256, (c, W, H) => { c.fillStyle = "#7a3b1c"; c.fillRect(0, 0, W, H); usure(c, W, H, 300, 0.12); c.fillStyle = "#4a2410"; c.fillRect(0, H * 0.45, W, 14); });
   // la valise est recouverte du wax de goat (fleurs rouges sur bleu)
   const mc = new THREE.MeshStandardMaterial({ map: cuir, roughness: 0.6 });
@@ -101,7 +101,7 @@ export function creerValise(scene) {
   const couv = new THREE.Group(); couv.position.set(0, Hb, -D / 2); val.add(couv);
   const plaque = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), [mc, mc, new THREE.MeshStandardMaterial({ map: waxV, roughness: 0.75 }), new THREE.MeshStandardMaterial({ map: waxV, color: 0xd8d2c8, roughness: 0.9 }), mc, mc]), "valise");
   plaque.position.set(0, 0.03, D / 2); couv.add(plaque);
-  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["1973 : la famille quitte Larache pour Londres, avec ce qu'elle peut emporter.", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 1.75);       // à hauteur des yeux, hors du halo qui éclaire la valise au sol
+  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["En 1973, la famille quitte Larache pour rejoindre le père à Londres, avec ce qu'elle peut emporter. Il a 12 ans.", "« Il est arrivé à l'âge de 12-13 ans, et Londres lui a apporté énormément. Ses copains venaient du monde entier : il a vu les mêmes batailles que les Pakistanais, que les Jamaïcains. » — Jenny Fremont, directrice du studio", "« Beaucoup de jeunes connaissent son histoire : il a grandi au Maroc, il est arrivé à Londres, mais il parle toujours du Maroc. Il faut juste être fier d'où on vient, d'où que ce soit. » — Jenny Fremont", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 1.75);       // à hauteur des yeux, hors du halo qui éclaire la valise au sol
   let ferme = 0, cible = 0;
   it.saisir = () => { cible = cible ? 0 : 1; if (cible) setTimeout(() => { note(80, { duree: 0.2, gain: 0.3 }); souffle(0.08, { freq: 800, gain: 0.2 }); }, 650); return true; };
   it.maj = (dt, t, camZ) => {

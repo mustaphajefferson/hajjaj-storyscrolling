@@ -6,12 +6,12 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { LEGER } from "./qualite.js?v=61";
-import { fusionner } from "./fusion.js?v=61";
-import { COULOIR, OCCUPE, TITRES } from "./data.js?v=61";
-import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=61";
-import { textureHalo } from "./textures.js?v=61";
-import { motif } from "./cloth.js?v=61";
+import { LEGER } from "./qualite.js?v=62";
+import { fusionner } from "./fusion.js?v=62";
+import { COULOIR, OCCUPE, TITRES } from "./data.js?v=62";
+import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=62";
+import { textureHalo } from "./textures.js?v=62";
+import { motif } from "./cloth.js?v=62";
 
 let graine = 41;
 const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
@@ -321,6 +321,9 @@ export function creerCouloir(scene, renderer) {
       const a = 0.035 + o * 1.45 + Math.sin(t * 0.7) * 0.006;
       for (const V of vantaux) V.piv.rotation.y = V.sg < 0 ? a : -a;
       fente.material.opacity = 0.55 * (1 - o);
+      // tant que la porte est fermée, la lumière du fond n'est pas reflétée par le bassin : sous les vantaux,
+      // les vaguelettes l'étalaient en grandes taches éblouissantes qui clignotaient (calque 1 = caméra principale seule)
+      const masque = o > 0.02 ? 3 : 2; sas.layers.mask = masque; fente.layers.mask = masque;
       lumiereFond.intensity = 4 + o * 30;                                   // la lumière se répand sur les pavés et les murs
       // plus on avance dedans, plus elle éblouit
       const d = THREE.MathUtils.clamp((zFond + 1 - camZ) / 5, 0, 1); matSas.color.setRGB(1.6 + d * 1.2, 1.5 + d * 1.1, 1.35 + d * 0.9); }
