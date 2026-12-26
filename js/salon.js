@@ -2,11 +2,11 @@
    table basse avec plateau, théière et verres, natte au sol. Au-dessus, un néon rose « Andy Wahloo » qui
    grésille. Clic sur un pouf : il rebondit ; la théière sert le thé en continu ; sur le néon : il clignote. */
 import * as THREE from "three";
-import { SALON } from "./data.js?v=60";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=60";
-import { ajouterLampe } from "./lights.js?v=60";
-import { motif } from "./cloth.js?v=60";
-import { neon as sonNeon } from "./sons.js?v=60";
+import { SALON } from "./data.js?v=61";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=61";
+import { ajouterLampe } from "./lights.js?v=61";
+import { motif } from "./cloth.js?v=61";
+import { neon as sonNeon } from "./sons.js?v=61";
 
 function texNeon() {
   const W = 1024, H = 400, c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
@@ -102,7 +102,7 @@ export function creerSalon(scene) {
   it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.3, 0.5); g.add(it.cible);
   it.cibles = cibles;
   it.lampe = ajouterLampe(g, new THREE.Vector3(0, 3.0, 2.4), new THREE.Vector3(0, 0.3, 0.7), 0.35);
-  texteMur(g, { date: "Andy Wahloo", titre: "Le salon", technique: ["Pneus, caisses, natte, wax", "Cliquez : poufs, néon"], paragraphes: ["Andy Wahloo, c'est le nom de sa marque et du bar qu'il a décoré à Paris. « Wahloo » : « je n'ai rien », en darija, et un clin d'œil à Andy Warhol.", "Il meuble avec ce qu'on jette : pneus devenus poufs, caisses de soda en tables, plaques de rue en plateaux. Comme dans le Riad Yima, sa maison-galerie-café de Marrakech."] }, 2.6, 2.0)
+  texteMur(g, { date: "Andy Wahloo", titre: "Le salon", technique: ["Pneus, caisses, natte, wax", "Cliquez : poufs, néon"], paragraphes: ["« On a toujours à manger, du café, du thé, tous les vêtements. On joue toujours de la musique. On prend le temps : on ne met pas les gens à froid sur la natte en plastique. » — Jenny Fremont, sur ses séances photo", "Il meuble avec ce qu'on jette : pneus devenus poufs, caisses de soda en tables, plaques de rue en plateaux. Comme dans le Riad Yima, sa maison-galerie-café de Marrakech.", "« C'est quelqu'un qui aime énormément manger. Manger fait partie du travail aussi. Et avoir une bonne odeur de bouffe. » — Jenny Fremont"] }, 2.6, 2.0)
     .forEach((m) => { m.position.y += 0.2; (it.textes ||= []).push(m); });
 
   let verse = 0, coupure = 0, gresil = 0, cible = 0;

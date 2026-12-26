@@ -282,3 +282,26 @@ body.accueil-actif .haut, body.accueil-actif .aide, body.accueil-actif .progress
 .accueil-credits a:hover { color: rgba(255,243,226,.8); }
 body.fin-boucle .accueil-centre { top: 85%; }
 .accueil-credits { bottom: 0; padding: 22px 0 10px; width: 100vw; background: linear-gradient(to top, rgba(2,2,3,.85), rgba(2,2,3,0)); text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+
+/* texte de la station : à l'écran autour de l'élément (il n'est plus écrit en 3D sur le mur) */
+.recit { position: fixed; inset: 0; z-index: 6; pointer-events: none; --t: 17px; }
+.recit > div { position: absolute; opacity: 0; transform: translateY(10px); transition: opacity .9s, transform 1.1s cubic-bezier(.2,.7,.2,1); text-shadow: 0 1px 14px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.8); }
+.recit.visible > div { opacity: 1; transform: none; }
+.recit.visible .recit-d { transition-delay: .25s; }
+.recit:not(.visible) > div { transition-duration: .2s; transition-delay: 0s; }
+.recit-date { font-size: calc(var(--t) * .82); font-weight: 600; color: #bdb6aa; margin: 0 0 .7em; letter-spacing: .02em; }
+.recit-titre { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: calc(var(--t) * 1.9); line-height: 1.08; text-transform: uppercase; color: #f1ebdf; margin: 0 0 .55em; }
+.recit-tech { font-size: calc(var(--t) * .82); font-weight: 500; color: #bdb6aa; line-height: 1.4; margin: 0; }
+.recit-d p { font-size: var(--t); font-weight: 500; line-height: 1.55; color: #e4ded2; margin: 0 0 .8em; }
+.recit-d p.lettrine::first-letter { font-family: "Alfa Slab One", serif; float: left; font-size: 3.1em; line-height: .9; margin: .06em .12em 0 0; color: #f1ebdf; }
+/* entretien avec Jenny Fremont : mention à l'accueil, citation du ciel et de la fin */
+.accueil-entretien { max-width: min(440px, 84vw); margin: 4px 0 0; text-align: center; font-family: "Manrope", sans-serif; font-size: 11px; line-height: 1.5; font-weight: 500; color: rgba(255,243,226,.72); text-shadow: 0 1px 8px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9); }
+.accueil-citation { max-width: min(520px, 86vw); margin: 0 0 6px; text-align: center; font-family: "Manrope", sans-serif; font-size: 15px; line-height: 1.5; font-weight: 500; color: #fff3e2; text-shadow: 0 2px 14px rgba(0,0,0,.9); }
+.accueil-citation cite, .ciel-jenny cite { display: block; margin-top: 4px; font-style: normal; font-size: .75em; color: rgba(255,243,226,.6); }
+.ciel-jenny { margin-top: 10px; font-style: italic; }
+.recit-fond { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(8,8,10,0), rgba(8,8,10,.82) 36px, rgba(8,8,10,.9)); opacity: 0; transition: opacity .9s; }
+.recit.visible .recit-fond { opacity: 1; }
+.recit:not(.visible) .recit-fond { transition-duration: .2s; }
+.recit[data-cotes="bas"] .recit-d { overflow-y: auto; pointer-events: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.recit[data-cotes="bas"] .recit-titre { font-size: calc(var(--t) * 1.5); margin-bottom: .3em; }
+.recit[data-cotes="bas"] .recit-date, .recit[data-cotes="bas"] .recit-tech { display: inline; margin-right: .8em; }

@@ -1,10 +1,10 @@
 /* Partie IV. Larache → Londres : les cartes postales et les timbres épinglés au mur (clic = on la retourne),
    la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre), et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
 import * as THREE from "three";
-import { CARTES, VALISE, SONO } from "./data.js?v=60";
-import { station, toile, usure, alea, souffle, note } from "./peint.js?v=60";
-import { motif } from "./cloth.js?v=60";
-import { audio, boucle } from "./musique.js?v=60";
+import { CARTES, VALISE, SONO } from "./data.js?v=61";
+import { station, toile, usure, alea, souffle, note } from "./peint.js?v=61";
+import { motif } from "./cloth.js?v=61";
+import { audio, boucle } from "./musique.js?v=61";
 
 /* ---------- cartes postales ---------- */
 const RECTO = [
@@ -64,7 +64,7 @@ export function creerCartes(scene) {
     const t = toile(120, 150, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = ["#c0262d", "#1d3fbb", "#1e8c45", "#ff7a00", "#8e5ba8"][i % 5]; c.fillRect(10, 10, W - 20, H - 20); c.fillStyle = "#fff"; c.font = '400 26px "Rakkas"'; c.textAlign = "center"; c.fillText(i % 2 ? "المغرب" : "ROYAL", W / 2, H / 2); c.font = '400 20px "Alfa Slab One"'; c.fillText(i % 2 ? "1.20" : "12p", W / 2, H - 22); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.11), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 })); m.position.set(-1.2 + alea() * 2.5, 0.95 + alea() * 1.9, 0.02); m.rotation.z = (alea() - 0.5) * 0.6; g.add(m);
   }
-  it.texte({ date: "1961 → 1973", titre: "Larache, Londres", technique: ["Cartes postales, timbres", "Cliquez pour les retourner"], paragraphes: ["Hajjaj naît en 1961 à Larache, port de pêche sur l'Atlantique, au nord du Maroc. Son père, parti travailler à Londres, ne sait ni lire ni écrire.", "En 1973, à 12 ans, il le rejoint avec sa famille. Londres lui paraît « difficile, étrange et triste »."] }, 2.6, 1.8);
+  it.texte({ date: "1961 → 1973", titre: "Larache, Londres", technique: ["Cartes postales, timbres", "Cliquez pour les retourner"], paragraphes: ["Hajjaj naît en 1961 à Larache, port de pêche sur l'Atlantique, au nord du Maroc. Son père, parti travailler à Londres, ne sait ni lire ni écrire.", "En 1973, à 12 ans, il le rejoint avec sa famille. Londres lui paraît « difficile, étrange et triste ».", "Les portraits du studio de Larache partaient vers l'Angleterre par la poste : enfant, il sait déjà qu'une photo garde le lien avec ceux qui sont loin."] }, 2.6, 1.8);
   it.saisir = (hit) => { const C = hit.object.userData.carte; if (C) { C.cible = C.cible ? 0 : 1; souffle(0.12, { freq: 3000, q: 0.6, gain: 0.08 }); } return true; };
   it.maj = (dt, t, camZ) => {
     it.base(dt);

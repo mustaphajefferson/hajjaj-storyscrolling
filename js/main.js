@@ -4,34 +4,34 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=60";
+import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=61";
 const Z_ACCUEIL = ACCUEIL === "eau" ? Z_EAU : Z_RIDEAU;
-import { creerCouloir } from "./medina.js?v=60";
-import { creerEau, goutte } from "./water.js?v=60";
-import { creerOeuvres } from "./paintings.js?v=60";
-import { creerParticules } from "./particles.js?v=60";
-import { creerTitres } from "./titles.js?v=60";
-import { creerFil } from "./cloth.js?v=60";
-import { creerEtagere } from "./shelf.js?v=60";
-import { creerSalon } from "./salon.js?v=60";
-import { creerFlottants } from "./floating.js?v=60";
-import { initLumieres, majLumieres } from "./lights.js?v=60";
-import { LEGER, simplifierMatieres } from "./qualite.js?v=60";
-import { listeLoin, cacherLoin } from "./fusion.js?v=60";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=60";
-import { creerCaisses } from "./caisses.js?v=60";
-import { creerGraffiti } from "./graffiti.js?v=60";
-import { creerStudio } from "./studio.js?v=60";
-import { creerCartes, creerValise, creerSono } from "./larache.js?v=60";
-import { creerKesh } from "./kesh.js?v=60";
-import { creerCiel } from "./ciel.js?v=60";
-import { creerBloom } from "./bloom.js?v=60";
-import { monterAccueil } from "./home.js?v=60";
-import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=60";
-import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=60";
-import { couperSon, estMuet, audio } from "./musique.js?v=60";
-import * as radio from "./radio.js?v=60";
-import * as sons from "./sons.js?v=60";
+import { creerCouloir } from "./medina.js?v=61";
+import { creerEau, goutte } from "./water.js?v=61";
+import { creerOeuvres } from "./paintings.js?v=61";
+import { creerParticules } from "./particles.js?v=61";
+import { creerTitres } from "./titles.js?v=61";
+import { creerFil } from "./cloth.js?v=61";
+import { creerEtagere } from "./shelf.js?v=61";
+import { creerSalon } from "./salon.js?v=61";
+import { creerFlottants } from "./floating.js?v=61";
+import { initLumieres, majLumieres } from "./lights.js?v=61";
+import { LEGER, simplifierMatieres } from "./qualite.js?v=61";
+import { listeLoin, cacherLoin } from "./fusion.js?v=61";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=61";
+import { creerCaisses } from "./caisses.js?v=61";
+import { creerGraffiti } from "./graffiti.js?v=61";
+import { creerStudio } from "./studio.js?v=61";
+import { creerCartes, creerValise, creerSono } from "./larache.js?v=61";
+import { creerKesh } from "./kesh.js?v=61";
+import { creerCiel } from "./ciel.js?v=61";
+import { creerBloom } from "./bloom.js?v=61";
+import { monterAccueil } from "./home.js?v=61";
+import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=61";
+import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=61";
+import { couperSon, estMuet, audio } from "./musique.js?v=61";
+import * as radio from "./radio.js?v=61";
+import * as sons from "./sons.js?v=61";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -137,7 +137,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=60";
+import { zDepuisProgression } from "./camera.js?v=61";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -292,9 +292,82 @@ const calqueNotes = document.createElement("div"); calqueNotes.className = "note
 // les points des annotations ne bloquent pas les clics : on les transmet à la scène (théière, valise…)
 for (const ty of ["pointerdown", "pointerup"]) calqueNotes.addEventListener(ty, (e) => { if (e.target.closest(".note")) canvas.dispatchEvent(new PointerEvent(ty, e)); });
 let notesDe = null, notesT = 0; const pNote = new THREE.Vector3();
+
+/* ---------- le texte de la station : à l'écran, autour de l'élément (plus écrit en 3D sur le mur) ----------
+   On arrive : d'abord l'élément seul un moment, puis le texte apparaît, puis les points jaunes.
+   Il est posé dans la place libre à gauche / à droite (ou dessous si l'écran est étroit) et sa taille
+   s'ajuste pour ne jamais être coupé. */
+const calqueRecit = document.createElement("div"); calqueRecit.className = "recit"; calqueRecit.setAttribute("aria-live", "polite"); document.body.appendChild(calqueRecit);
+let recitDe = null, tArrivee = 0, boitesRecit = [];
+const RECIT_APRES = 1.1, NOTES_APRES = 1.9;                 // secondes après l'arrivée : la photo seule, puis le texte, puis les points
+const echap = (t) => String(t ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function rectEcran(f, R) {
+  const w = f.cadreNotes?.w || R.largeur || 2, h = f.hauteurVue || 2, cy = f.cadreNotes?.cy ?? R.centreY ?? 1.8;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [sx, sy] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
+    pNote.set(sx * w, cy + sy * h, 0); f.groupe.localToWorld(pNote); pNote.project(camera);
+    const X = (pNote.x * 0.5 + 0.5) * innerWidth, Y = (-pNote.y * 0.5 + 0.5) * innerHeight;
+    x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
+  }
+  return { x0: Math.max(0, x0), x1: Math.min(innerWidth, x1), y0: Math.max(0, y0), y1: Math.min(innerHeight, y1) };
+}
+function poserRecit(f, R) {
+  calqueRecit.innerHTML = `<div class="recit-g">${R.date ? `<p class="recit-date">${echap(R.date)}</p>` : ""}<h3 class="recit-titre">${echap(R.titre)}</h3>${(R.technique || []).map((t) => `<p class="recit-tech">${echap(t)}</p>`).join("")}</div>`
+    + `<div class="recit-d">${(R.paragraphes || []).map((p, i) => `<p${i === 0 && /^[A-Za-zÀ-ÖØ-öø-ÿ]/.test(p) ? ' class="lettrine"' : ""}>${echap(p)}</p>`).join("")}</div>`;
+  const G = calqueRecit.firstChild, D = calqueRecit.lastChild;
+  for (const el of [G, D]) el.style.maxHeight = "";
+  const W = innerWidth, H = innerHeight, M = W < 900 ? 22 : 36, HAUT_UI = 96, BAS_UI = 70;
+  const r = rectEcran(f, R);
+  const espG = r.x0 - 2 * M, espD = W - r.x1 - 2 * M;
+  const place = (el, x, y, w) => { el.style.left = Math.round(x) + "px"; el.style.top = Math.round(y) + "px"; el.style.width = Math.round(w) + "px"; };
+  let hMax, cotes;
+  if (espG >= 170 && espD >= 220) {                          // comme sur le mur : le titre à gauche, le texte à droite
+    const wG = Math.min(espG, 300), wD = Math.min(espD, 460), y = Math.max(HAUT_UI, r.y0);
+    place(G, r.x0 - M - wG, y, wG); place(D, r.x1 + M, y, wD);
+    G.style.textAlign = "right"; hMax = H - y - BAS_UI; cotes = "deux";
+  } else if (Math.max(espG, espD) >= 250) {                   // un seul côté a de la place : tout de ce côté
+    const droite = espD >= espG, w = Math.min(droite ? espD : espG, 460), x = droite ? r.x1 + M : r.x0 - M - w;
+    const y = Math.max(HAUT_UI, r.y0);
+    place(G, x, y, w); place(D, x, y, w); G.style.textAlign = "left"; hMax = H - y - BAS_UI; cotes = "pile";
+  } else {                                                    // écran étroit (iPad à la verticale) : un panneau sombre en bas
+    calqueRecit.dataset.cotes = "bas";
+    const w = Math.min(W - 2 * M, 680), x = (W - w) / 2;
+    const fond = document.createElement("i"); fond.className = "recit-fond"; calqueRecit.prepend(fond);
+    calqueRecit.style.setProperty("--t", "15px");
+    place(G, x, 0, w); place(D, x, 0, w); G.style.textAlign = "left";
+    const hTexte = () => G.offsetHeight + D.offsetHeight + 14;
+    let t = 15; while (hTexte() > H * 0.5 && t > 13) { t -= 0.5; calqueRecit.style.setProperty("--t", t + "px"); }
+    const haut = Math.max(H * 0.42, H - BAS_UI - hTexte());
+    G.style.top = Math.round(haut) + "px"; D.style.top = Math.round(haut + G.offsetHeight + 14) + "px";
+    // trop long même en petit : le texte défile dans le panneau (jamais coupé)
+    D.style.maxHeight = Math.max(80, H - BAS_UI + 30 - (haut + G.offsetHeight + 14)) + "px";
+    fond.style.top = Math.round(haut - 36) + "px";
+    boitesRecit = [[0, W, haut - 36, H]];
+    return;
+  }
+  calqueRecit.dataset.cotes = cotes;
+  // taille du texte : la plus grande qui tient en hauteur
+  let t = W < 900 ? 15 : 17;
+  const hauteur = () => (cotes === "deux" ? Math.max(G.offsetHeight, D.offsetHeight) : G.offsetHeight + D.offsetHeight + 18);
+  const empiler = () => { if (cotes === "pile") D.style.top = (G.offsetTop + G.offsetHeight + 18) + "px"; };
+  calqueRecit.style.setProperty("--t", t + "px"); empiler();
+  while (hauteur() > hMax && t > 10.5) { t -= 0.5; calqueRecit.style.setProperty("--t", t + "px"); empiler(); }
+  boitesRecit = [G, D].map((el) => [el.offsetLeft - 10, el.offsetLeft + el.offsetWidth + 10, el.offsetTop - 6, el.offsetTop + el.offsetHeight + 6]);
+}
+function majRecit() {
+  const f = etat === ETAT.VIEWING ? cam.etat.focus : null;
+  const arrive = f && cam.etat.k > 0.97 && cam.etat.zoom < 0.05;
+  if (!arrive) { tArrivee = 0; recitDe = null; calqueRecit.classList.remove("visible"); return; }
+  if (!tArrivee) tArrivee = performance.now();
+  const R = f.groupe?.userData.recit, ecoule = (performance.now() - tArrivee) / 1000;
+  if (!R || ecoule < RECIT_APRES) return;
+  if (recitDe !== f) { recitDe = f; poserRecit(f, R); }
+  calqueRecit.classList.add("visible");
+}
+addEventListener("resize", () => { recitDe = null; });
 function majNotes() {
   const f = etat === ETAT.VIEWING ? cam.etat.focus : null;
-  const montre = f?.notes?.length && cam.etat.k > 0.97 && cam.etat.zoom < 0.05;
+  const montre = f?.notes?.length && cam.etat.k > 0.97 && cam.etat.zoom < 0.05 && tArrivee && performance.now() - tArrivee > NOTES_APRES * 1000;
   if (f !== notesDe) {
     notesDe = f; calqueNotes.innerHTML = "";
     (f?.notes || []).forEach((n, i) => { const d = document.createElement("div"); d.className = "note " + (n.u < 0.5 ? "g" : "d"); d.style.setProperty("--i", i); d.innerHTML = `<b></b><i></i><span>${n.t}</span>`; calqueNotes.appendChild(d); n.el = d; });
@@ -305,17 +378,8 @@ function majNotes() {
   if (!montre) { notesT = 0; calqueNotes.classList.remove("repos"); return; }
   if (!notesT) notesT = performance.now();
   calqueNotes.classList.toggle("repos", performance.now() - notesT > 2600 + f.notes.length * 250);
-  // obstacles : les textes écrits sur le mur (jamais d'étiquette dessus) puis les étiquettes déjà posées
-  const poses = [];
-  for (const m of f.textes || []) {
-    const pr = m.geometry.parameters; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const [sx, sy] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
-      pNote.set(sx * pr.width, sy * pr.height, 0); m.localToWorld(pNote); pNote.project(camera);
-      const X = (pNote.x * 0.5 + 0.5) * innerWidth, Y = (-pNote.y * 0.5 + 0.5) * innerHeight;
-      x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
-    }
-    poses.push([x0 - 10, x1 + 10, y0 - 6, y1 + 6]);
-  }
+  // obstacles : le texte de la station (jamais d'étiquette dessus) puis les étiquettes déjà posées
+  const poses = recitDe === f ? boitesRecit.slice() : [];
   for (const n of f.notes) {
     pNote.copy(n.p); f.groupe.localToWorld(pNote); pNote.project(camera);
     const x = (pNote.x * 0.5 + 0.5) * innerWidth, y = (-pNote.y * 0.5 + 0.5) * innerHeight;
@@ -418,7 +482,7 @@ function boucle() {
   if (enPause) { tPrec = performance.now(); return; }
   if (etat !== ETAT.VIEWING && etat !== ETAT.CIEL && etat !== ETAT.MUSIQUE) cam.etat.progression = scrollY / maxScroll();
   cam.maj(dt);
-  majNotes();
+  majRecit(); majNotes();
   const z = cam.etat.z;
 
   // lanterne : un peu devant et au-dessus de nous → zones de lumière qui avancent avec le visiteur
@@ -618,7 +682,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=60"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=61"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner

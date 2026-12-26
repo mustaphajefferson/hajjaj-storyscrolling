@@ -2,10 +2,10 @@
    lampe de tableau en laiton, ombre de contact, petit cartel, et le texte écrit sur le mur qui
    se révèle quand on s'approche (clic). */
 import * as THREE from "three";
-import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=60";
-import { textureBloc } from "./textures.js?v=60";
-import { ajouterLampe } from "./lights.js?v=60";
-import { plume, compteur } from "./sons.js?v=60";
+import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=61";
+import { textureBloc } from "./textures.js?v=61";
+import { ajouterLampe } from "./lights.js?v=61";
+import { plume, compteur } from "./sons.js?v=61";
 
 export const HAUT = 2.0;          // hauteur des œuvres (m)
 export const CENTRE_Y = 2.25;     // centre des œuvres : un peu au-dessus des yeux
@@ -88,6 +88,8 @@ export function ecrireTextes(it, dt) {
 // texte écrit sur le mur, à gauche (titre) et à droite (paragraphes) de l'élément
 export function texteMur(g, { date, titre, technique, paragraphes }, largeurElement, centreY) {
   const blocs = [];
+  // le texte de la station : affiché à l'écran autour de l'élément quand on s'en approche (main.js, majRecit)
+  g.userData.recit = { date, titre, technique, paragraphes, largeur: largeurElement, centreY };
   if (!TEXTE_MUR) return blocs;
   // double date (grégorien / hégire) : elle n'est pas écrite dans le bloc, c'est un compteur qui roule
   const dd = /^(\d{4})\/(\d{4})$/.exec(date || "");

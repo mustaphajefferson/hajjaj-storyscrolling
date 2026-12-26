@@ -4,8 +4,8 @@
    nom et leur histoire s'écrivent à côté.
    Sources : Royal Museums Greenwich, « South African star myths ». */
 import * as THREE from "three";
-import { COULOIR } from "./data.js?v=60";
-import { trait, plume } from "./sons.js?v=60";
+import { COULOIR } from "./data.js?v=61";
+import { trait, plume } from "./sons.js?v=61";
 
 export const CONSTELLATIONS = [
   { nom: "Les trois cochons et les trois chiens", peuple: "Tswana · « dintsa le dikolobe »", texte: "Les trois étoiles de la ceinture d'Orion sont trois cochons ; les trois de l'épée, trois chiens qui les poursuivent.",
@@ -61,7 +61,7 @@ export function creerCiel(scene, camera) {
 
   /* ---------- textes (DOM) : une introduction, puis une légende à côté de chaque constellation ---------- */
   const intro = document.createElement("div"); intro.className = "ciel-intro";
-  intro.innerHTML = "<b>Le ciel au-dessus de la ruelle</b><p>Les mêmes étoiles que Hajjaj voyait enfant à Larache. Sur tout le continent, chaque peuple y lit ses propres histoires : des animaux, des saisons, le temps de semer.</p>";
+  intro.innerHTML = "<b>Le ciel au-dessus de la ruelle</b><p>Les mêmes étoiles que Hajjaj voyait enfant à Larache. Sur tout le continent, chaque peuple y lit ses propres histoires : des animaux, des saisons, le temps de semer.</p><p class=\"ciel-jenny\">« Hassan n'a pas vraiment ce concept de frontière. Il est africain. La plupart des frontières en Afrique ont été tracées à la règle, par l'Europe et les colonisateurs. »<cite>Jenny Fremont, directrice du studio</cite></p>";
   document.body.appendChild(intro);
   const aide = document.createElement("p"); aide.className = "ciel-aide"; aide.textContent = "Échap, molette ou clic en bas pour redescendre"; document.body.appendChild(aide);
   cons.forEach((K) => {
