@@ -6,7 +6,7 @@
    Tout passe par un bus commun (filtre doux + compresseur + réverbération de ruelle). Le bouton son
    coupe tout. RÈGLE (V20, goat : « grésillement super fort ») : rien d'aigu ni de haché, pas de
    crépitement continu ; des sons courts, ronds, bas, loin derrière. */
-import { audio, estMuet } from "./musique.js?v=59";
+import { audio, estMuet } from "./musique.js?v=60";
 
 let A = null, bus = null, rev = null, amb = null, ambFiltre = null;
 const hasard = (a, b) => a + Math.random() * (b - a);
@@ -49,14 +49,14 @@ const pret = () => !estMuet() && init() && A.state === "running";
 function rafale(duree, { freq = 1000, q = 1, type = "bandpass", gain = 0.2, pan = 0, wet = 0.2, attaque = 0.004, quand = 0, freq2 = 0 } = {}) {
   const t0 = A.currentTime + quand, s = bruit();
   const f = A.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t0); f.Q.value = q;
-  if (freq2) f.frequency.exponentialRampToValueAtTime(freq2, t0 + duree);
-  const g = A.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + attaque); g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
+  if (freq2) f.frequency.exponentialRampToValueAtTime(Math.max(1, freq2), t0 + duree);
+  const g = A.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(1e-4, gain), t0 + attaque); g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
   s.connect(f).connect(g); sortie(g, { pan, wet }); s.start(t0); s.stop(t0 + duree + 0.05);
 }
 function ton(freq, duree, { type = "sine", gain = 0.1, pan = 0, wet = 0.2, attaque = 0.003, quand = 0, freq2 = 0, filtre = 0 } = {}) {
   const t0 = A.currentTime + quand, o = A.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t0);
-  if (freq2) o.frequency.exponentialRampToValueAtTime(freq2, t0 + duree);
-  const g = A.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + attaque); g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
+  if (freq2) o.frequency.exponentialRampToValueAtTime(Math.max(1, freq2), t0 + duree);
+  const g = A.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(1e-4, gain), t0 + attaque); g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
   let n = o; if (filtre) { const f = A.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = filtre; o.connect(f); n = f; }
   n.connect(g); sortie(g, { pan, wet }); o.start(t0); o.stop(t0 + duree + 0.05);
 }

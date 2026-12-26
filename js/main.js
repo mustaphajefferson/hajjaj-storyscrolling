@@ -4,34 +4,34 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=59";
+import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=60";
 const Z_ACCUEIL = ACCUEIL === "eau" ? Z_EAU : Z_RIDEAU;
-import { creerCouloir } from "./medina.js?v=59";
-import { creerEau, goutte } from "./water.js?v=59";
-import { creerOeuvres } from "./paintings.js?v=59";
-import { creerParticules } from "./particles.js?v=59";
-import { creerTitres } from "./titles.js?v=59";
-import { creerFil } from "./cloth.js?v=59";
-import { creerEtagere } from "./shelf.js?v=59";
-import { creerSalon } from "./salon.js?v=59";
-import { creerFlottants } from "./floating.js?v=59";
-import { initLumieres, majLumieres } from "./lights.js?v=59";
-import { LEGER } from "./qualite.js?v=59";
-import { listeLoin, cacherLoin } from "./fusion.js?v=59";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=59";
-import { creerCaisses } from "./caisses.js?v=59";
-import { creerGraffiti } from "./graffiti.js?v=59";
-import { creerStudio } from "./studio.js?v=59";
-import { creerCartes, creerValise, creerSono } from "./larache.js?v=59";
-import { creerKesh } from "./kesh.js?v=59";
-import { creerCiel } from "./ciel.js?v=59";
-import { creerBloom } from "./bloom.js?v=59";
-import { monterAccueil } from "./home.js?v=59";
-import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=59";
-import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=59";
-import { couperSon, estMuet, audio } from "./musique.js?v=59";
-import * as radio from "./radio.js?v=59";
-import * as sons from "./sons.js?v=59";
+import { creerCouloir } from "./medina.js?v=60";
+import { creerEau, goutte } from "./water.js?v=60";
+import { creerOeuvres } from "./paintings.js?v=60";
+import { creerParticules } from "./particles.js?v=60";
+import { creerTitres } from "./titles.js?v=60";
+import { creerFil } from "./cloth.js?v=60";
+import { creerEtagere } from "./shelf.js?v=60";
+import { creerSalon } from "./salon.js?v=60";
+import { creerFlottants } from "./floating.js?v=60";
+import { initLumieres, majLumieres } from "./lights.js?v=60";
+import { LEGER, simplifierMatieres } from "./qualite.js?v=60";
+import { listeLoin, cacherLoin } from "./fusion.js?v=60";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=60";
+import { creerCaisses } from "./caisses.js?v=60";
+import { creerGraffiti } from "./graffiti.js?v=60";
+import { creerStudio } from "./studio.js?v=60";
+import { creerCartes, creerValise, creerSono } from "./larache.js?v=60";
+import { creerKesh } from "./kesh.js?v=60";
+import { creerCiel } from "./ciel.js?v=60";
+import { creerBloom } from "./bloom.js?v=60";
+import { monterAccueil } from "./home.js?v=60";
+import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=60";
+import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=60";
+import { couperSon, estMuet, audio } from "./musique.js?v=60";
+import * as radio from "./radio.js?v=60";
+import * as sons from "./sons.js?v=60";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -46,7 +46,7 @@ const setEtat = (e) => { etat = e; document.body.dataset.etat = e; };
 /* ---------- rendu ---------- */
 const canvas = $("#scene");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-let dprMax = mobile ? 1.5 : 1.75;
+let dprMax = LEGER ? 1 : mobile ? 1.5 : 1.75;   // tablette : netteté 1 (presque deux fois moins de pixels à calculer)
 renderer.setPixelRatio(Math.min(devicePixelRatio, dprMax));
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -137,7 +137,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=59";
+import { zDepuisProgression } from "./camera.js?v=60";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -388,7 +388,7 @@ let qualiteEau = mobile ? 0.6 : 1;
 
 /* ---------- boucle unique ---------- */
 let tPrec = performance.now();
-let t = 0, fps = { n: 0, somme: 0, fait: false };
+let t = 0, fps = { n: 0, somme: 0, fait: false, calme: 0 };
 const derniereGoutte = new THREE.Vector3(); let tGoutte = 0;
 // plouf : un petit bruit d'eau fabriqué (bruit filtré qui descend + « bloup » sinusoïdal)
 // les objets qui tombent dans le bassin y font des ronds (coordonnées du monde)
@@ -488,7 +488,18 @@ function boucle() {
   rideau?.apresRendu?.();
 
   // qualité adaptative : si les 90 premières images sont lentes, on baisse la résolution
-  if (!fps.fait && etat !== ETAT.LOADING) {
+  // tablette : qualité réglée en continu. Si ça rame quelque part (moyenne sur ~1 s sous 40 images/s),
+  // la netteté baisse d'un cran (jusqu'à 0,75) ; quand c'est de nouveau fluide un moment, elle remonte.
+  if (LEGER && etat !== ETAT.LOADING) {
+    fps.n++; fps.somme += Math.min(dt, 0.1);
+    if (fps.n === 60) {
+      const moy = fps.somme / 60, r = renderer.getPixelRatio();
+      fps.n = 0; fps.somme = 0;
+      if (moy > 1 / 40 && r > 0.76) { renderer.setPixelRatio(Math.max(0.75, r - 0.125)); bloom.taille(); fps.calme = 0; }
+      else if (moy < 1 / 56 && r < 1) { if (++fps.calme >= 4) { renderer.setPixelRatio(Math.min(1, r + 0.125)); bloom.taille(); fps.calme = 0; } }
+      else fps.calme = 0;
+    }
+  } else if (!fps.fait && etat !== ETAT.LOADING) {
     fps.n++; fps.somme += dt;
     if (fps.n === 90) {
       fps.fait = true;
@@ -507,6 +518,8 @@ function boucle() {
   creerStations();
   titres = await creerTitres(scene);
   preparerLoin();
+  const nbSimples = simplifierMatieres(scene); if (LEGER) setTimeout(() => simplifierMatieres(scene), 8000);
+  if (LEGER) console.info(`tablette : ${nbSimples} objets en matières simples`);
   await charge;
   renderer.compile(scene, camera);
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -605,7 +618,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=59"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=60"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner

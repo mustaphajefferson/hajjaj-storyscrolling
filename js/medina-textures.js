@@ -2,7 +2,7 @@
    d'humidité, reprises), bandeau peint écaillé, pavés, portes en fer peintes, fenêtres à grilles,
    affiches déchirées, enseignes peintes à la main, créneaux. + cartes de relief (normal maps). */
 import * as THREE from "three";
-import { LEGER, reduire, liberer } from "./qualite.js?v=59";
+import { LEGER, reduire, liberer } from "./qualite.js?v=60";
 
 let graine = 3;
 const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
