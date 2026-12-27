@@ -3,11 +3,11 @@
    dedans. Tout s'écroule pour de vrai. La physique ne tourne que quand quelque chose bouge. */
 import * as THREE from "three";
 import * as CANNON from "cannon-es";
-import { ETAGERE, COULOIR } from "./data.js?v=64";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=64";
-import { ajouterLampe } from "./lights.js?v=64";
-import { pot, POT_H } from "./objets.js?v=64";
-import * as sons from "./sons.js?v=64";
+import { ETAGERE, COULOIR } from "./data.js?v=65";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=65";
+import { ajouterLampe } from "./lights.js?v=65";
+import { pot, POT_H } from "./objets.js?v=65";
+import * as sons from "./sons.js?v=65";
 let dernierChoc = 0;
 
 const SURFACE = -0.22;                                   // la surface de l'eau du bassin
@@ -80,7 +80,7 @@ export function creerEtagere(scene, loader) {
   it.cibles = [im, ...meuble.children];
   meuble.children.forEach((c) => (c.userData.station = it));
   it.lampe = ajouterLampe(g, new THREE.Vector3(0, 5.2, 1.7), new THREE.Vector3(0, 1.9, 0), 0.8);
-  texteMur(g, { date: "Bechar El Kheir", titre: "Épicerie", technique: ["Attrapez un pot, lancez-le,", "ou tapez dedans"], paragraphes: ["Boîtes de sardines, d'olives, de thé, capsules de Coca : des produits arabes qu'il aligne autour de ses portraits pour « les arabiser de manière cool ». — Hassan Hajjaj, AramcoWorld, 2020", "Répétés comme un zellige, ou comme les soupes Campbell de Warhol.", "Sources : dossier de presse."] }, LARG, 1.35)
+  texteMur(g, { date: "Bechar El Kheir", titre: "Épicerie", technique: ["Attrapez un pot, lancez-le,", "ou tapez dedans"], paragraphes: ["Boîtes de sardines, d'olives, de thé, capsules de Coca : des produits arabes qu'il aligne autour de ses portraits pour « les arabiser de manière cool ». — Hassan Hajjaj, AramcoWorld, 2020", "« C'est quelqu'un qui aime énormément manger. Manger, c'est très important, ça fait partie du travail aussi. Et avoir une bonne odeur de bouffe. » — Jenny Fremont, directrice du studio", "« On a toujours à manger, du café, du thé. » — Jenny Fremont, sur ses séances photo", "Répétés comme un zellige, ou comme les soupes Campbell de Warhol.", "Sources : dossier de presse."] }, LARG, 1.35)
     .forEach((m) => { m.position.y -= 0.35; (it.textes ||= []).push(m); });
 
   const inv = new THREE.Matrix4(), rl = new THREE.Ray(), plan = new THREE.Plane(), cible = new THREE.Vector3(), t0 = new THREE.Vector3();

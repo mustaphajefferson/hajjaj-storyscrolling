@@ -2,11 +2,11 @@
    table basse avec plateau, théière et verres, natte au sol. Au-dessus, un néon rose « Andy Wahloo » qui
    grésille. Clic sur un pouf : il rebondit ; la théière sert le thé en continu ; sur le néon : il clignote. */
 import * as THREE from "three";
-import { SALON } from "./data.js?v=64";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=64";
-import { ajouterLampe } from "./lights.js?v=64";
-import { motif } from "./cloth.js?v=64";
-import { neon as sonNeon } from "./sons.js?v=64";
+import { SALON } from "./data.js?v=65";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=65";
+import { ajouterLampe } from "./lights.js?v=65";
+import { motif } from "./cloth.js?v=65";
+import { neon as sonNeon } from "./sons.js?v=65";
 
 function texNeon() {
   const W = 1024, H = 400, c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
@@ -23,7 +23,7 @@ function texNeon() {
 export function creerSalon(scene) {
   const S = SALON;
   const g = groupeMur(scene, S.cote, S.z);
-  const it = { type: "salon", ...S, groupe: g, survol: 0, k: 0, hauteurVue: 3.1, interactif: true, titre: "Le salon Andy Wahloo", sous: "Poufs en pneus · thé · néon" };
+  const it = { type: "salon", ...S, groupe: g, survol: 0, k: 0, hauteurVue: 3.1, interactif: true, titre: "Le salon", sous: "Poufs en pneus · thé · néon" };
   const cibles = [];
   const ajoute = (m, part) => { m.userData = { station: it, part }; cibles.push(m); return m; };
   const mat = (nom, rx, ry) => { const t = motif(nom); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }); };
@@ -102,7 +102,7 @@ export function creerSalon(scene) {
   it.cible = new THREE.Object3D(); it.cible.position.set(0, 1.3, 0.5); g.add(it.cible);
   it.cibles = cibles;
   it.lampe = ajouterLampe(g, new THREE.Vector3(0, 3.0, 2.4), new THREE.Vector3(0, 0.3, 0.7), 0.35);
-  texteMur(g, { date: "Andy Wahloo", titre: "Le salon", technique: ["Pneus, caisses, natte, wax", "Cliquez : poufs, néon"], paragraphes: ["« On a toujours à manger, du café, du thé, tous les vêtements. On joue toujours de la musique. On prend le temps : on ne met pas les gens à froid sur la natte en plastique. » — Jenny Fremont, sur ses séances photo", "Il meuble avec ce qu'on jette : pneus devenus poufs, caisses de soda en tables, plaques de rue en plateaux. Comme dans le Riad Yima, sa maison-galerie-café de Marrakech.", "« C'est quelqu'un qui aime énormément manger. Manger fait partie du travail aussi. Et avoir une bonne odeur de bouffe. » — Jenny Fremont"] }, 2.6, 2.0)
+  texteMur(g, { date: "L'accueil", titre: "Le salon", technique: ["Pneus, caisses, natte, wax", "Cliquez : poufs, néon"], paragraphes: ["« La relation est très importante pour Hassan. Tout est fait pour que ce soit le plus relax possible, le moins officiel possible. » — Jenny Fremont, directrice du studio", "« On prend le temps de faire le photoshoot. On ne met pas les gens à froid sur la natte en plastique. » — Jenny Fremont", "Il meuble avec ce qu'on jette : pneus devenus poufs, caisses de soda en tables, plaques de rue en plateaux. On retrouve tout cela au Riad Yima, sa maison-galerie-salon de thé de Marrakech.", "Sources : dossier de presse."] }, 2.6, 2.0)
     .forEach((m) => { m.position.y += 0.2; (it.textes ||= []).push(m); });
 
   let verse = 0, coupure = 0, gresil = 0, cible = 0;

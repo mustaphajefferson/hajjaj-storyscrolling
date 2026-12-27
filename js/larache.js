@@ -1,78 +1,10 @@
-/* Partie IV. Larache → Londres : les cartes postales et les timbres épinglés au mur (clic = on la retourne),
-   la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre), et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
+/* Londres : la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre)
+   et le sound system londonien (sans animation au clic). Les cartes postales ont été retirées (27 déc.). */
 import * as THREE from "three";
-import { CARTES, VALISE, SONO } from "./data.js?v=64";
-import { station, toile, usure, alea, souffle, note } from "./peint.js?v=64";
-import { motif } from "./cloth.js?v=64";
-import { audio, boucle } from "./musique.js?v=64";
-
-/* ---------- cartes postales ---------- */
-const RECTO = [
-  (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#5fb3d9"); g.addColorStop(0.55, "#bfe3ee"); g.addColorStop(0.56, "#1f6fa8"); g.addColorStop(1, "#0f3f6a"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    for (let i = 0; i < 4; i++) { const x = 60 + i * 120, y = H * 0.66 + (i % 2) * 20; c.fillStyle = "#2c6fb7"; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 100, y); c.lineTo(x + 84, y + 26); c.lineTo(x + 14, y + 26); c.fill(); c.fillStyle = "#f2c200"; c.fillRect(x + 6, y, 88, 5); c.fillStyle = "#c0262d"; c.fillRect(x + 6, y + 6, 88, 4); }
-    c.fillStyle = "#f4f2ee"; for (let i = 0; i < 7; i++) c.fillRect(30 + i * 70, H * 0.38 - (i % 3) * 18, 54, 60 + (i % 3) * 18);
-    c.font = '400 54px "Alfa Slab One"'; c.fillStyle = "#fff"; c.fillText("LARACHE", 30, 70); c.font = '400 52px "Rakkas"'; c.fillText("العرايش", W - 210, 70); },
-  (c, W, H) => { c.fillStyle = "#9db7c9"; c.fillRect(0, 0, W, H); c.fillStyle = "#59606a"; c.fillRect(0, H * 0.75, W, H);
-    c.fillStyle = "#c0262d"; c.fillRect(90, H * 0.3, 330, 150); c.fillRect(90, H * 0.3 - 110, 330, 100); c.fillStyle = "#2b3440"; for (let i = 0; i < 5; i++) { c.fillRect(110 + i * 62, H * 0.3 - 95, 48, 50); c.fillRect(110 + i * 62, H * 0.3 + 20, 48, 50); }
-    c.fillStyle = "#111"; c.beginPath(); c.arc(160, H * 0.3 + 150, 28, 0, 7); c.arc(360, H * 0.3 + 150, 28, 0, 7); c.fill();
-    c.font = '400 58px "Alfa Slab One"'; c.fillStyle = "#ffd400"; c.fillText("LONDON", 30, 66); },
-  (c, W, H) => { c.fillStyle = "#e6007e"; c.fillRect(0, 0, W, H); c.fillStyle = "#ffd400"; c.font = '400 120px "Rakkas"'; c.textAlign = "center"; c.fillText("مراكش", W / 2, H * 0.55); c.font = '400 40px "Alfa Slab One"'; c.fillStyle = "#fff"; c.fillText("GREETINGS FROM MARRAKECH", W / 2, H * 0.85); },
-  (c, W, H) => { const p = c.createPattern(motif("kente").image, "repeat"); c.save(); c.scale(0.3, 0.3); c.fillStyle = p; c.fillRect(0, 0, W * 4, H * 4); c.restore(); c.fillStyle = "#111"; c.fillRect(30, H * 0.35, W - 60, 120); c.fillStyle = "#fff"; c.font = '400 60px "Alfa Slab One"'; c.fillText("ISLINGTON 1984", 52, H * 0.35 + 84); },
-  (c, W, H) => { c.fillStyle = "#1e8c45"; c.fillRect(0, 0, W, H); c.fillStyle = "#f4f2ee"; c.beginPath(); c.arc(W / 2, H * 0.48, 120, 0, 7); c.fill(); c.fillStyle = "#c0262d"; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 38 : 90; c.lineTo(W / 2 + Math.cos(a) * r, H * 0.48 + Math.sin(a) * r); } c.fill(); c.font = '400 44px "Alfa Slab One"'; c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText("TANGER → DOVER", W / 2, H * 0.92); },
-];
-const VERSO = ["Papa, je t'envoie la photo du studio. Je porte le chapeau de cow-boy.", "Londres il pleut tout le temps mais la musique est partout.", "Le sound system de samedi : reggae jusqu'au matin.", "La boutique avance. Je couds des logos sur des sacs de riz.", "Je rentre l'été. Garde-moi du thé."];
-// les cartes de goat (pochettes, affiches) : format de chaque image (largeur / hauteur)
-const IMAGES_CARTES = [509 / 720, 699 / 720, 576 / 720, 540 / 720, 1, 1, 1, 720 / 702];
-function carte(i) {
-  const r = IMAGES_CARTES[i % IMAGES_CARTES.length];
-  const W = r >= 1 ? 640 : Math.round(640 * r), H = r >= 1 ? Math.round(640 / r) : 640;
-  const recto = toile(W, H, (c) => { c.fillStyle = "#f4efe3"; c.fillRect(0, 0, W, H); });
-  const img = new Image();
-  img.onload = () => { const c = recto.image.getContext("2d"); c.drawImage(img, 16, 16, W - 32, H - 32); usure(c, W, H, 50, 0.1); recto.needsUpdate = true; };
-  img.src = `assets/cartes/carte-${(i % IMAGES_CARTES.length) + 1}.webp`;
-  const verso = toile(W, H, (c, W, H) => {
-    c.fillStyle = "#efe7d4"; c.fillRect(0, 0, W, H); c.strokeStyle = "rgba(60,40,20,.35)"; c.lineWidth = 2; c.beginPath(); c.moveTo(W * 0.55, 40); c.lineTo(W * 0.55, H - 40); c.stroke();
-    for (let y = 200; y < H - 40; y += 50) { c.beginPath(); c.moveTo(W * 0.6, y); c.lineTo(W - 40, y); c.stroke(); }
-    c.fillStyle = ["#c0262d", "#1d3fbb", "#1e8c45"][i % 3]; c.fillRect(W - 140, 30, 100, 120); c.strokeStyle = "#fff"; c.setLineDash([4, 4]); c.strokeRect(W - 136, 34, 92, 112); c.setLineDash([]);
-    c.fillStyle = "#fff"; c.font = '400 30px "Rakkas"'; c.textAlign = "center"; c.fillText(i % 2 ? "المغرب" : "UK", W - 90, 100);
-    c.strokeStyle = "rgba(30,30,60,.55)"; c.lineWidth = 3; c.beginPath(); c.arc(W - 150, 110, 46, 0, 7); c.stroke();
-    c.textAlign = "left"; c.fillStyle = "#24305e"; c.font = 'italic 400 26px "Manrope"';
-    const mots = VERSO[i % VERSO.length].split(" "); let l = "", y = 70; for (const m of mots) { if (c.measureText(l + m).width > W * 0.46) { c.fillText(l, 36, y); l = ""; y += 40; } l += m + " "; } c.fillText(l, 36, y);
-    usure(c, W, H, 50, 0.1);
-  });
-  // même surface que l'ancienne carte (0,6 × 0,4), au format de l'image
-  const l = Math.sqrt(0.26 * r);
-  return { recto, verso, l, h: l / r };
-}
-export function creerCartes(scene) {
-  const S = CARTES;
-  const { g, it } = station(scene, S, { type: "cartes", titre: "Cartes postales", sous: "Larache · Londres · cliquez pour lire", hauteurVue: 2.3, cible: [0, 1.85, 0.2], lampe: [[0, 4.9, 1.8], [0, 1.95, 0.05]], force: 0.42 });
-  it.noter([[-0.95, 2.3, 0.1, "Larache : un port de pêche sur l'Atlantique, au nord du Maroc"], [0.9, 1.6, 0.1, "Londres, 1973 : il a 12 ans et ne parle pas anglais"], [-1.1, 1.05, 0.05, "Timbres marocains et britanniques"]]);
-  const cartes = [];
-  const pos = [[-0.95, 2.35, 0.08], [-0.25, 2.5, -0.05], [0.5, 2.35, 0.06], [1.15, 2.2, -0.04], [-0.6, 1.62, -0.04], [0.15, 1.68, 0.03], [0.9, 1.55, -0.07], [-1.15, 0.95, 0.05]];
-  pos.forEach(([x, y, r], i) => {
-    const { recto, verso, l, h } = carte(i);
-    const geo = new THREE.PlaneGeometry(l, h);
-    const piv = new THREE.Group(); piv.position.set(x, y, 0.03 + i * 0.002); piv.rotation.z = r; g.add(piv);
-    const a = it.ajoute(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: recto, roughness: 0.6 })), "carte"); piv.add(a);
-    const b = it.ajoute(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: verso, roughness: 0.8 })), "carte"); b.rotation.y = Math.PI; piv.add(b);
-    const punaise = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), new THREE.MeshStandardMaterial({ color: [0xe6007e, 0xffd400, 0x1d3fbb][i % 3], roughness: 0.3 })); punaise.position.set(0, h / 2 - 0.03, 0.02); piv.add(punaise);
-    const C = { piv, cible: 0, a: 0 }; a.userData.carte = b.userData.carte = C; cartes.push(C);
-  });
-  // timbres en vrac
-  for (let i = 0; i < 9; i++) {
-    const t = toile(120, 150, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = ["#c0262d", "#1d3fbb", "#1e8c45", "#ff7a00", "#8e5ba8"][i % 5]; c.fillRect(10, 10, W - 20, H - 20); c.fillStyle = "#fff"; c.font = '400 26px "Rakkas"'; c.textAlign = "center"; c.fillText(i % 2 ? "المغرب" : "ROYAL", W / 2, H / 2); c.font = '400 20px "Alfa Slab One"'; c.fillText(i % 2 ? "1.20" : "12p", W / 2, H - 22); });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.11), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 })); m.position.set(-1.2 + alea() * 2.5, 0.95 + alea() * 1.9, 0.02); m.rotation.z = (alea() - 0.5) * 0.6; g.add(m);
-  }
-  it.texte({ date: "1961 → 1973", titre: "Larache, Londres", technique: ["Cartes postales, timbres", "Cliquez pour les retourner"], paragraphes: ["Hajjaj naît en 1961 à Larache, port de pêche sur l'Atlantique, au nord du Maroc. Son père, parti travailler à Londres, ne sait ni lire ni écrire.", "En 1973, à 12 ans, il le rejoint avec sa famille. Londres lui paraît « difficile, étrange et triste ».", "Sources : AramcoWorld, 2020.", "Les portraits du studio de Larache partaient vers l'Angleterre par la poste : enfant, il sait déjà qu'une photo garde le lien avec ceux qui sont loin.", "Sources : Tate Etc. n°59, 2023."] }, 2.6, 1.8);
-  it.saisir = (hit) => { const C = hit.object.userData.carte; if (C) { C.cible = C.cible ? 0 : 1; souffle(0.12, { freq: 3000, q: 0.6, gain: 0.08 }); } return true; };
-  it.maj = (dt, t, camZ) => {
-    it.base(dt);
-    if (Math.abs(camZ - S.z) > 25) return;
-    for (const C of cartes) { C.a += (C.cible - C.a) * (1 - Math.exp(-dt * 5)); C.piv.rotation.y = C.a * Math.PI; C.piv.position.z = 0.03 + Math.sin(C.a * Math.PI) * 0.18; }
-  };
-  return it;
-}
+import { VALISE, SONO } from "./data.js?v=65";
+import { station, toile, usure, alea, souffle, note } from "./peint.js?v=65";
+import { motif } from "./cloth.js?v=65";
+import { audio, boucle } from "./musique.js?v=65";
 
 /* ---------- valise ---------- */
 export function creerValise(scene) {
