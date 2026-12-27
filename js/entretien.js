@@ -8,13 +8,13 @@
    canvas de la médina (renderer + bloom donnés) : un seul contexte WebGL, important pour la mémoire de l'iPad.
    Contenu : assets/entretien/entretien.json (textes, instant de chaque mot, volume de la voix) + un mp3 par réponse. */
 import * as THREE from "three";
-import { creerEau, goutte } from "./water.js?v=66";
-import { creerBloom } from "./bloom.js?v=66";
-import { creerLanterne } from "./lanternes.js?v=66";
-import { LEGER } from "./qualite.js?v=66";
-import * as sons from "./sons.js?v=66";
+import { creerEau, goutte } from "./water.js?v=67";
+import { creerBloom } from "./bloom.js?v=67";
+import { creerLanterne } from "./lanternes.js?v=67";
+import { LEGER } from "./qualite.js?v=67";
+import * as sons from "./sons.js?v=67";
 
-const V = "?v=66", DOSSIER = "assets/entretien/";
+const V = "?v=67", DOSSIER = "assets/entretien/";
 const PAS = 5.4;                                   // distance entre deux lanternes
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, amorti = (k, dt) => 1 - Math.exp(-k * dt);
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -33,7 +33,7 @@ export async function monterEntretien({ renderer = null, bloom = null, auFermer 
   const el = document.createElement("section"); el.className = "ent"; el.setAttribute("aria-label", "L'entretien avec Jenny Fremont"); el.setAttribute("aria-hidden", "true"); el.tabIndex = -1;
   el.innerHTML = `<div class="ent-toucher"></div>
     <div class="ent-intro"><p class="ent-ar" lang="ar" dir="rtl">حوار مع جيني</p><h2>L'entretien</h2>
-      <p class="ent-chapo">Jenny Fremont dirige le studio de Hassan Hajjaj. Achille Valleur lui a posé ses questions en décembre 2026. Chaque lanterne en garde une. Allumez-les pour entendre ses réponses.</p>
+      <p class="ent-chapo">Jenny Fremont dirige le studio de Hassan Hajjaj. Chaque lanterne garde une question. Allumez-les pour entendre ses réponses.</p>
       <button class="ent-entrer" type="button"><span>Première question</span><svg viewBox="0 0 28 14" width="28" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 7h26M20 1l6 6-6 6"/></svg></button></div>
     <article class="ent-page" aria-live="off">
       <p class="ent-num"></p><h3 class="ent-titre"></h3><p class="ent-question"></p>
@@ -64,8 +64,8 @@ export async function monterEntretien({ renderer = null, bloom = null, auFermer 
   /* ---------- la scène : le même lac et le même ciel que l'écran de fin ---------- */
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020203); scene.fog = new THREE.FogExp2(0x04050c, 0.021);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 320); camera.layers.enable(1);
-  const Q_EAU = LEGER ? 0.45 : 0.9;
-  const lac = creerEau(scene, Q_EAU, { debut: 60, fin: -190, largeur: 300, y: 0 });
+  const Q_EAU = LEGER ? 0.9 : 1.2;                    // reflet assez fin pour que les canettes restent nettes
+  const lac = creerEau(scene, Q_EAU, { debut: 60, fin: -190, largeur: 300, y: 0, calme: true });
   scene.add(new THREE.HemisphereLight(0x8c9ad8, 0x20150c, 0.55));
   const lune = new THREE.DirectionalLight(0xaebcff, 0.75); lune.position.set(-6, 9, 8); scene.add(lune);
   const lueur = new THREE.PointLight(0xff9d48, 0, 9, 1.6); scene.add(lueur);          // la lanterne devant nous éclaire ses voisines
@@ -85,9 +85,9 @@ export async function monterEntretien({ renderer = null, bloom = null, auFermer 
     const P = new THREE.Points(g, m); P.frustumCulled = false; P.renderOrder = -2; scene.add(P); return P;
   })();
 
-  // dans le reflet (deux fois moins net), les étoiles sont dessinées plus petites : sinon les vagues les étirent en traînées
-  { const reflet = lac.onBeforeRender, u = etoiles.material.uniforms.uP;
-    lac.onBeforeRender = function (...a) { const p = u.value; u.value = p * 0.42; reflet.apply(this, a); u.value = p; }; }
+  // pas d'étoiles dans le reflet : les vagues en étiraient une de temps en temps en long trait blanc qui clignotait
+  { const reflet = lac.onBeforeRender;
+    lac.onBeforeRender = function (...a) { etoiles.visible = false; reflet.apply(this, a); etoiles.visible = true; }; }
 
   // au bout du chemin, la porte de la médina, toute petite, avec sa lueur
   (() => {

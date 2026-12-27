@@ -6,12 +6,12 @@
    Tout est en plans texturés (rendu « photo »), pas en modèles lisses. Les ampoules ne sont pas de vraies
    lumières : leur éclat sur les murs est peint (flaques de lumière additives), pour rester léger. */
 import * as THREE from "three";
-import { LEGER } from "./qualite.js?v=66";
-import { fusionner } from "./fusion.js?v=66";
-import { COULOIR, OCCUPE, TITRES } from "./data.js?v=66";
-import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=66";
-import { textureHalo } from "./textures.js?v=66";
-import { motif } from "./cloth.js?v=66";
+import { LEGER } from "./qualite.js?v=67";
+import { fusionner } from "./fusion.js?v=67";
+import { COULOIR, OCCUPE, TITRES } from "./data.js?v=67";
+import { enduit, bandeau, paves, porte, fenetre, affiche, afficheRef, enseigne, creneaux, flaque, grandePorte } from "./medina-textures.js?v=67";
+import { textureHalo } from "./textures.js?v=67";
+import { motif } from "./cloth.js?v=67";
 
 let graine = 41;
 const r = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);

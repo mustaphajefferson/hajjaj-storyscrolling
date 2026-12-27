@@ -1,7 +1,7 @@
 /* Petite usine à sons, tout en code (aucun fichier audio) : boucles provisoires pour les disques,
    cordes pincées (guembri), qraqeb, klaxon. À remplacer par de vrais morceaux (Acid Arab…) plus tard. */
 
-import { LEGER } from "./qualite.js?v=66";
+import { LEGER } from "./qualite.js?v=67";
 let ctxAudio = null, muet = false;
 export function audio() {
   // tablette : de plus grandes mémoires tampons (« playback ») : la musique ne bégaie plus quand l'iPad calcule beaucoup

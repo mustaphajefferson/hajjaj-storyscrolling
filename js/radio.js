@@ -5,8 +5,8 @@
    - jouer(piste) : une cassette choisie passe en musique principale (plus fort), en fondu ;
    - arreter() : on revient au morceau de fond.
    Les fichiers sont lus en streaming (<audio>), pas décodés en entier : léger en mémoire. */
-import { audio, estMuet } from "./musique.js?v=66";
-import { LEGER } from "./qualite.js?v=66";
+import { audio, estMuet } from "./musique.js?v=67";
+import { LEGER } from "./qualite.js?v=67";
 
 export const PISTES = {
   stil: { fichier: "assets/musique/stil.mp3", titre: "Stil", qui: "Acid Arab" },

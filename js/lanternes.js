@@ -2,7 +2,7 @@
    posées sur l'eau. Chaque canette porte un mot (arabe + français) lié à sa question. Éteinte, on voit
    la canette peinte ; allumée, la lumière sort par les trous et par les lettres. */
 import * as THREE from "three";
-import { LEGER, liberer } from "./qualite.js?v=66";
+import { LEGER, liberer } from "./qualite.js?v=67";
 
 const COULEURS = [
   ["#c0262d", "#fff3e2", "#ffd400"], ["#1d3fbb", "#ffd400", "#fff3e2"], ["#1e8c45", "#fff3e2", "#ffd400"], ["#f2c200", "#c0262d", "#1d3fbb"],
@@ -99,7 +99,8 @@ export function creerLanterne(L, i) {
   const fond = new THREE.Mesh(G.corps, dedans); fond.scale.set(0.96, 1, 0.96);
   tourne.add(new THREE.Mesh(G.corps, mat), fond, col, pied, anse);
   tourne.rotation.y = i * 1.3;
-  const plateau = new THREE.Mesh(G.plateau, new THREE.MeshStandardMaterial({ color: COULEURS[(i + 4) % COULEURS.length][0], roughness: 0.5, side: THREE.DoubleSide })); flotte.add(plateau); plateau.position.y = tourne.position.y = 0.045;      // juste au-dessus de la lumière projetée sur l'eau
+  const cp = COULEURS[(i + 4) % COULEURS.length][0], mp = new THREE.MeshStandardMaterial({ color: cp, emissive: cp, emissiveIntensity: 0, roughness: 0.5, side: THREE.DoubleSide });   // un peu de lueur : son dessous se voit dans le reflet
+  const plateau = new THREE.Mesh(G.plateau, mp); flotte.add(plateau); plateau.position.y = tourne.position.y = 0.045;      // juste au-dessus de la lumière projetée sur l'eau
   // la flamme : un petit voile de feu, toujours face à nous, plus haut quand Jenny parle
   const mf = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     uniforms: { uT: { value: i * 7 }, uK: { value: 0 }, uV: { value: 0 } },
@@ -117,7 +118,17 @@ export function creerLanterne(L, i) {
         gl_FragColor = vec4(c, 1.0);
       }` });
   const flamme = new THREE.Mesh(G.flamme, mf); flamme.position.y = 0.1 + HC + 0.27; flamme.renderOrder = 5; flotte.add(flamme);
-  const ms = new THREE.MeshBasicMaterial({ map: rayons(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  // la lumière s'efface là où l'eau montre déjà la canette (entre elle et nous), sinon ses points se posent sur le reflet
+  const ms = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: { uCarte: { value: rayons() }, uO: { value: 0 }, uC: { value: new THREE.Vector2() } },
+    vertexShader: `varying vec2 vUv, vM; void main(){ vUv = uv; vec4 m = modelMatrix * vec4(position, 1.0); vM = m.xz; gl_Position = projectionMatrix * viewMatrix * m; }`,
+    fragmentShader: `varying vec2 vUv, vM; uniform sampler2D uCarte; uniform float uO; uniform vec2 uC;
+      void main(){
+        vec2 v = vM - uC, u = normalize(cameraPosition.xz - uC); float devant = dot(v, u), cote = abs(v.x * u.y - v.y * u.x);
+        float k = 1.0 - smoothstep(-0.3, 0.5, devant) * (1.0 - smoothstep(0.42, 0.75, cote));
+        float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;      // casse les cercles du dégradé
+        gl_FragColor = vec4(max(vec3(0.0), texture2D(uCarte, vUv).rgb + grain * 0.004) * uO * k, 1.0);
+      }` });
   const sol = new THREE.Mesh(G.sol, ms); sol.rotation.x = -Math.PI / 2; sol.position.y = 0.015; sol.layers.set(1); g.add(sol);   // calque 1 : pas dans le reflet
   const touche = new THREE.Mesh(G.touche, new THREE.MeshBasicMaterial({ visible: false })); touche.position.y = 0.8; touche.userData.i = i; g.add(touche);
 
@@ -130,7 +141,7 @@ export function creerLanterne(L, i) {
     const k = o.feu * vac * (1 + voix * 0.75);
     mat.emissiveIntensity = k * 2.3; dedans.color.setRGB(1.3 * k, 0.55 * k, 0.16 * k);
     mf.uniforms.uT.value = t + o.ph; mf.uniforms.uK.value = Math.min(1.4, o.feu * 1.15); mf.uniforms.uV.value += ((0.25 + o.feu * 0.35 + voix * 0.55) - mf.uniforms.uV.value) * (1 - Math.exp(-dt * 12));
-    ms.opacity = Math.max(0, (o.feu - 0.12)) * (0.55 + voix * 0.45) * vac * (1 - Math.min(1, envol * 4)); sol.rotation.z = t * 0.05 + o.ph; sol.visible = ms.opacity > 0.01;
+    ms.uniforms.uO.value = Math.max(0, (o.feu - 0.12)) * (0.55 + voix * 0.45) * vac * (1 - Math.min(1, envol * 4)); sol.rotation.z = t * 0.05 + o.ph; sol.visible = ms.uniforms.uO.value > 0.01; mp.emissiveIntensity = k * 0.22;
     // devant nous, le mot reste lisible (elle se balance) ; au loin, elle tourne doucement
     o.vise += ((active ? 1 : 0) - o.vise) * (1 - Math.exp(-dt * 2.5));
     const face = Math.PI * 1.5 + Math.sin(t * 0.35 + o.ph) * 0.3, libre = tourne.rotation.y + dt * 0.18;
@@ -138,7 +149,7 @@ export function creerLanterne(L, i) {
     tourne.rotation.y = libre + d * (1 - Math.exp(-dt * 3)) * o.vise;
     const e = THREE.MathUtils.clamp(envol * 1.9 - (i % 13) * 0.07, 0, 1), h = e * e * (3 - 2 * e);
     g.position.set(o.base.x * (1 + h * (0.8 + (i % 4) * 1.5)) + Math.sin(t * 0.4 + o.ph) * (0.04 + h * 0.5), o.base.y + Math.sin(t * 0.8 + o.ph) * (0.025 + h * 0.15) + h * (4.6 + ((i * 7) % 5) * 1.25 + i * 0.75), o.base.z - h * 6);
-    sol.position.y = 0.02 - g.position.y;            // la lumière reste à plat sur l'eau, même quand la lanterne tangue
+    ms.uniforms.uC.value.set(g.position.x, g.position.z); sol.position.y = 0.02 - g.position.y;            // la lumière reste à plat sur l'eau, même quand la lanterne tangue
     flotte.rotation.z = Math.sin(t * 0.7 + o.ph) * 0.025; flotte.rotation.x = Math.sin(t * 0.55 + o.ph * 2) * 0.02;
   };
   return o;

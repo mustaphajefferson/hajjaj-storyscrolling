@@ -5,11 +5,11 @@
    traverse). « Entrer » : les vantaux s'ouvrent sur la ruelle, et on avance.
    Le rideau de fer (rideau.js) reste en réserve : ACCUEIL = "rideau" dans data.js. */
 import * as THREE from "three";
-import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=66";
-import { creerEau } from "./water.js?v=66";
-import { enduit, grandePorte, paves } from "./medina-textures.js?v=66";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=66";
-import * as sons from "./sons.js?v=66";
+import { COULOIR, TITRE_ACCUEIL } from "./data.js?v=67";
+import { creerEau } from "./water.js?v=67";
+import { enduit, grandePorte, paves } from "./medina-textures.js?v=67";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=67";
+import * as sons from "./sons.js?v=67";
 
 export const Z_ACCUEIL = 30;                 // la caméra, au bout de la chaussée
 const Z_MUR = COULOIR.debut + 0.55;          // les remparts, devant l'entrée de la ruelle

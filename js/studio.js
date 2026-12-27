@@ -4,10 +4,10 @@
    Sa mère l'habillait et le parfumait, le portrait partait vers son père, en Angleterre.
    C'est le visiteur qui photographie : clic = le flash, et un tirage noir et blanc se révèle au mur. */
 import * as THREE from "three";
-import { STUDIO } from "./data.js?v=66";
-import { station, toile, usure } from "./peint.js?v=66";
-import { flash as sonFlash } from "./sons.js?v=66";
-import { LEGER } from "./qualite.js?v=66";
+import { STUDIO } from "./data.js?v=67";
+import { station, toile, usure } from "./peint.js?v=67";
+import { flash as sonFlash } from "./sons.js?v=67";
+import { LEGER } from "./qualite.js?v=67";
 
 // les tirages qui sortent au clic : ses portraits, en noir et blanc (Jenny Fremont : « Hassan adore le noir et blanc »)
 const TIRAGES = ["gnawa-assis", "maia-barouh", "yakut", "tbel", "kente", "caravane", "billie-eilish"];

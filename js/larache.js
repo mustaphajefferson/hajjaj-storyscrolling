@@ -1,10 +1,10 @@
 /* Londres : la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre)
    et le sound system londonien (sans animation au clic). Les cartes postales ont été retirées (27 déc.). */
 import * as THREE from "three";
-import { VALISE, SONO } from "./data.js?v=66";
-import { station, toile, usure, alea, souffle, note } from "./peint.js?v=66";
-import { motif } from "./cloth.js?v=66";
-import { audio, boucle } from "./musique.js?v=66";
+import { VALISE, SONO } from "./data.js?v=67";
+import { station, toile, usure, alea, souffle, note } from "./peint.js?v=67";
+import { motif } from "./cloth.js?v=67";
+import { audio, boucle } from "./musique.js?v=67";
 
 /* ---------- valise ---------- */
 export function creerValise(scene) {

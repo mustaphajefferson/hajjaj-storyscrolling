@@ -1,6 +1,6 @@
 /* Textures générées en code (aucun fichier à charger) : murs à panneaux, parquet, halo de lampe. */
 import * as THREE from "three";
-import { LEGER, liberer } from "./qualite.js?v=66";
+import { LEGER, liberer } from "./qualite.js?v=67";
 
 function toile(w, h, dessin) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
