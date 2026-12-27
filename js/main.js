@@ -4,34 +4,34 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=62";
+import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=64";
 const Z_ACCUEIL = ACCUEIL === "eau" ? Z_EAU : Z_RIDEAU;
-import { creerCouloir } from "./medina.js?v=62";
-import { creerEau, goutte } from "./water.js?v=62";
-import { creerOeuvres } from "./paintings.js?v=62";
-import { creerParticules } from "./particles.js?v=62";
-import { creerTitres } from "./titles.js?v=62";
-import { creerFil } from "./cloth.js?v=62";
-import { creerEtagere } from "./shelf.js?v=62";
-import { creerSalon } from "./salon.js?v=62";
-import { creerFlottants } from "./floating.js?v=62";
-import { initLumieres, majLumieres } from "./lights.js?v=62";
-import { LEGER, simplifierMatieres } from "./qualite.js?v=62";
-import { listeLoin, cacherLoin } from "./fusion.js?v=62";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=62";
-import { creerCaisses } from "./caisses.js?v=62";
-import { creerGraffiti } from "./graffiti.js?v=62";
-import { creerStudio } from "./studio.js?v=62";
-import { creerCartes, creerValise, creerSono } from "./larache.js?v=62";
-import { creerKesh } from "./kesh.js?v=62";
-import { creerCiel } from "./ciel.js?v=62";
-import { creerBloom } from "./bloom.js?v=62";
-import { monterAccueil } from "./home.js?v=62";
-import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=62";
-import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=62";
-import { couperSon, estMuet, audio } from "./musique.js?v=62";
-import * as radio from "./radio.js?v=62";
-import * as sons from "./sons.js?v=62";
+import { creerCouloir } from "./medina.js?v=64";
+import { creerEau, goutte } from "./water.js?v=64";
+import { creerOeuvres } from "./paintings.js?v=64";
+import { creerParticules } from "./particles.js?v=64";
+import { creerTitres } from "./titles.js?v=64";
+import { creerFil } from "./cloth.js?v=64";
+import { creerEtagere } from "./shelf.js?v=64";
+import { creerSalon } from "./salon.js?v=64";
+import { creerFlottants } from "./floating.js?v=64";
+import { initLumieres, majLumieres } from "./lights.js?v=64";
+import { LEGER, simplifierMatieres } from "./qualite.js?v=64";
+import { listeLoin, cacherLoin } from "./fusion.js?v=64";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=64";
+import { creerCaisses } from "./caisses.js?v=64";
+import { creerGraffiti } from "./graffiti.js?v=64";
+import { creerStudio } from "./studio.js?v=64";
+import { creerCartes, creerValise, creerSono } from "./larache.js?v=64";
+import { creerKesh } from "./kesh.js?v=64";
+import { creerCiel } from "./ciel.js?v=64";
+import { creerBloom } from "./bloom.js?v=64";
+import { monterAccueil } from "./home.js?v=64";
+import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=64";
+import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=64";
+import { couperSon, estMuet, audio } from "./musique.js?v=64";
+import * as radio from "./radio.js?v=64";
+import * as sons from "./sons.js?v=64";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -137,7 +137,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=62";
+import { zDepuisProgression } from "./camera.js?v=64";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -313,7 +313,7 @@ function rectEcran(f, R) {
 }
 function poserRecit(f, R) {
   calqueRecit.innerHTML = `<div class="recit-g">${R.date ? `<p class="recit-date">${echap(R.date)}</p>` : ""}<h3 class="recit-titre">${echap(R.titre)}</h3>${(R.technique || []).map((t) => `<p class="recit-tech">${echap(t)}</p>`).join("")}</div>`
-    + `<div class="recit-d">${(R.paragraphes || []).map((p, i) => `<p${i === 0 && /^[A-Za-zÀ-ÖØ-öø-ÿ]/.test(p) ? ' class="lettrine"' : ""}>${echap(p)}</p>`).join("")}</div>`;
+    + `<div class="recit-d">${(R.paragraphes || []).map((p, i) => `<p${/^Sources\s?:/.test(p) ? ' class="source"' : i === 0 && /^[A-Za-zÀ-ÖØ-öø-ÿ]/.test(p) ? ' class="lettrine"' : ""}>${echap(p)}</p>`).join("")}</div>`;
   const G = calqueRecit.firstChild, D = calqueRecit.lastChild;
   for (const el of [G, D]) el.style.maxHeight = "";
   const W = innerWidth, H = innerHeight, M = W < 900 ? 22 : 36, HAUT_UI = 96, BAS_UI = 70;
@@ -635,7 +635,10 @@ async function boucler() {
   rideau = creerArrivee(scene, renderer, { onOuvrir: () => accueil.lancer(), titre: TITRE_FIN, lien: LIEN_RESA, molette: false });   // à la fin : on ne repart qu'avec le bouton
   scrollTo(0, 0); cam.etat.progression = 0;
   gsap.killTweensOf(cam.etat); cam.etat.zForce = Z_ACCUEIL; cam.etat.z = Z_ACCUEIL;
-  gsap.to({ k: 1 }, { k: 0, duration: 2.6, delay: 0.4, ease: "sine.inOut", onUpdate() { eclatForce = this.targets()[0].k; } });
+  // on garde l'écran blanc tant que l'accueil n'est pas prêt à être dessiné (sinon, sur iPad, une image noire passait)
+  try { await renderer.compileAsync?.(scene, camera); } catch (e) {}
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+  gsap.to({ k: 1 }, { k: 0, duration: 2.6, delay: 0.3, ease: "sine.inOut", onUpdate() { eclatForce = this.targets()[0].k; } });
   await sequenceAccueil(true);
   document.body.classList.remove("fin-boucle");
   entrerDansLaRuelle();
@@ -682,13 +685,13 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=62"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=64"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner
 }
 function fermerMusique() {
-  if (musiqueDepuisAccueil) { setEtat(ETAT.ACCUEIL); document.body.classList.remove("musique"); return; }
+  if (musiqueDepuisAccueil) { enPause = false; setEtat(ETAT.ACCUEIL); document.body.classList.remove("musique"); return; }
   enPause = false;
   document.body.classList.remove("verrou", "musique");
   scrollTo({ top: scrollGarde, behavior: "instant" });
@@ -700,7 +703,7 @@ async function ouvrirEntretien() {
   if (etat !== ETAT.ACCUEIL || entretienCharge) return;
   entretienCharge = true;
   try {
-    if (!entretien) { const { monterEntretien } = await import("./entretien.js?v=62"); entretien = await monterEntretien({ renderer, bloom, auFermer: () => { enPause = false; setEtat(ETAT.ACCUEIL); }, surEcoute: (oui) => radio.silence?.(oui) }); }
+    if (!entretien) { const { monterEntretien } = await import("./entretien.js?v=64"); entretien = await monterEntretien({ renderer, bloom, auFermer: () => { enPause = false; setEtat(ETAT.ACCUEIL); }, surEcoute: (oui) => radio.silence?.(oui) }); }
     if (etat !== ETAT.ACCUEIL) return;
     setEtat(ETAT.MUSIQUE);
     await entretien.ouvrir({ auNoir: () => { enPause = true; } });
@@ -710,8 +713,6 @@ async function ouvrirEntretien() {
 document.querySelector(".cassette-lien")?.addEventListener("click", (e) => { e.preventDefault(); ouvrirMusique(e.clientX, e.clientY); });
 if (hashDepart === "#musique") charge.then(() => setTimeout(() => ouvrirMusique(), 900));
 
-// vers « Toutes les œuvres » : fondu au noir avant de changer de page
-document.querySelector(".toutes")?.addEventListener("click", (e) => { e.preventDefault(); const h = e.currentTarget.href; document.body.classList.add("sortie"); setTimeout(() => (location.href = h), 560); });
 // le son : on peut le couper à tout moment, partout (couloir et « Sa musique »)
 document.querySelector(".son").addEventListener("click", (e) => {
   const b = e.currentTarget, m = !estMuet(); couperSon(m);

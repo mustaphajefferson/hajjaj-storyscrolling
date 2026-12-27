@@ -2,12 +2,12 @@
    natte, kente). Vraie simulation (Verlet) : les bandes pendent, ondulent, et on les attrape à la souris
    pour tirer dessus. Tire trop fort : la bande se décroche et tombe ; elle revient quand on s'éloigne. */
 import * as THREE from "three";
-import { LEGER, reduire, liberer } from "./qualite.js?v=62";
-import { FIL } from "./data.js?v=62";
-import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=62";
-import { ajouterLampe } from "./lights.js?v=62";
-import * as sons from "./sons.js?v=62";
-import { COULOIR } from "./data.js?v=62";
+import { LEGER, reduire, liberer } from "./qualite.js?v=64";
+import { FIL } from "./data.js?v=64";
+import { groupeMur, texteMur, ecrireTextes } from "./paintings.js?v=64";
+import { ajouterLampe } from "./lights.js?v=64";
+import * as sons from "./sons.js?v=64";
+import { COULOIR } from "./data.js?v=64";
 // le bassin, vu depuis le mur (z local) : il commence après le trottoir et s'arrête avant le trottoir d'en face
 const BASSIN_DEBUT = (COULOIR.largeur - COULOIR.eau) / 2, BASSIN_FIN = BASSIN_DEBUT + COULOIR.eau - 0.15;
 
@@ -170,7 +170,7 @@ export function creerFil(scene) {
   // deux lampes croisées : les quatre tissus sont éclairés de façon égale, sans point chaud au milieu
   it.lampe = ajouterLampe(g, new THREE.Vector3(-1.5, 5.8, 2.6), new THREE.Vector3(-1.35, 2.5, 0.2), 0.3, 0.52);
   ajouterLampe(g, new THREE.Vector3(1.5, 5.8, 2.6), new THREE.Vector3(1.35, 2.5, 0.2), 0.3, 0.52);
-  texteMur(g, { date: "Fil à linge", titre: "Tissus", technique: ["Kanga et wax du marché", "Tirez sur les tissus"], paragraphes: ["Hajjaj chine au marché les tissus de ses fonds et des tenues de ses modèles : wax, kente, nattes en plastique, imprimés aux faux logos de luxe.", "Il dessine et fait coudre les vêtements lui-même : la mode est son premier métier."] }, total + 0.6, 2.3)
+  texteMur(g, { date: "Fil à linge", titre: "Tissus", technique: ["Kanga et wax du marché", "Tirez sur les tissus"], paragraphes: ["Hajjaj chine au marché les tissus de ses fonds et des tenues de ses modèles : wax, kente, nattes en plastique, imprimés aux faux logos de luxe.", "Il dessine et fait coudre les vêtements lui-même : la mode est son premier métier.", "Sources : dossier de presse."] }, total + 0.6, 2.3)
     .forEach((m) => (it.textes ||= []).push(m));
 
   const inv = new THREE.Matrix4(), rl = new THREE.Ray(), plan = new THREE.Plane(), tmp = new THREE.Vector3();

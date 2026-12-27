@@ -27,8 +27,7 @@ body.tient #scene { cursor: grabbing; }
 .logo { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--texte); line-height: 1; }
 .logo-grand { font-family: "Bodoni Moda", serif; font-size: 34px; letter-spacing: -.01em; }
 .logo-petit { font-size: 12px; margin-top: 6px; color: var(--doux); letter-spacing: .04em; }
-.toutes { justify-self: end; font-size: 14px; color: var(--doux); text-decoration: none; }
-.toutes:hover, .chapitres button:hover { color: var(--texte); }
+.chapitres button:hover { color: var(--texte); }
 
 .aide { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); color: var(--doux); z-index: 5; transition: opacity .8s; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .aide.cache { opacity: 0; }
@@ -118,13 +117,10 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 body.accueil-actif .chargeur { background: transparent; pointer-events: none; }
 /* tant que le ciel du chargement est là, les boutons de l'accueil attendent (leur animation repart à la fin) */
 body.chargement .accueil-centre, body.chargement .accueil-resa { animation: none !important; opacity: 0 !important; }
-/* passage d'une page à l'autre : fondu au noir */
-body::after { content: ""; position: fixed; inset: 0; z-index: 30; background: #07080f; opacity: 0; pointer-events: none; transition: opacity .55s; }
-body.sortie::after { opacity: 1; }
 body:not(.chargement) .chargeur { opacity: 0; visibility: hidden; }
 
 @media (max-width: 760px) {
-  .haut { padding: 20px; } .toutes { font-size: 12px; }
+  .haut { padding: 20px; }
   .fiche { grid-template-columns: 1fr; padding: 20px; align-items: end; }
   .fiche-g { margin-top: 0; align-self: end; } .fiche-d { display: none; }
   .fermer { top: 20px; right: 20px; } .fermer span, .fermer kbd { display: none; }
@@ -310,3 +306,16 @@ body.fin-boucle .accueil-centre { top: 85%; }
 .accueil-interview i { width: 9px; height: 14px; border-radius: 3px; background: #ffb45e; box-shadow: 0 0 12px 2px rgba(255,160,70,.7); animation: interview-lueur 2.2s ease-in-out infinite alternate; }
 .accueil-interview:hover { background: rgba(255,180,94,.16); border-color: #ffcf98; }
 @keyframes interview-lueur { from { opacity: .55; } to { opacity: 1; } }
+.recit-d p.source { font-size: calc(var(--t) * .72); line-height: 1.4; color: #a8a196; font-style: italic; margin-top: -.45em; }
+/* écran de fin : réserver, la citation, puis les deux boutons côte à côte (rien ne se chevauche, iPad compris) */
+body.fin-boucle .accueil-resa { top: auto; bottom: 212px; gap: 2px; z-index: 1; }
+body.fin-boucle .accueil-resa .fin-cta { margin-top: 2px; padding-bottom: 10px; }
+body.fin-boucle .accueil-centre { top: auto; bottom: 74px; transform: translateX(-50%); width: min(720px, 94vw); flex-flow: row wrap; justify-content: center; gap: 12px 18px; animation-name: fin-centre; }
+@keyframes fin-centre { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translateX(-50%); } }
+body.fin-boucle .accueil.ouvre .accueil-centre { transform: translateX(-50%) scale(.96); }
+body.fin-boucle .accueil-centre::before { content: ""; position: absolute; inset: -150px -120px -60px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(2,2,3,.78) 45%, rgba(2,2,3,0)); }
+body.fin-boucle .accueil-citation { flex: 0 0 100%; max-width: none; margin: 0 0 4px; }
+body.fin-boucle .accueil-citation cite { font-size: 12.5px; color: rgba(255,243,226,.75); }
+body.fin-boucle .accueil-go { flex-direction: row; gap: 10px; padding: 10px 24px 11px; font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; background: rgba(2,2,3,.45); }
+body.fin-boucle .accueil-go svg { width: 18px; height: 18px; } body.fin-boucle .accueil-go-txt { padding: 0; } body.fin-boucle .accueil-go-txt::after, body.fin-boucle .accueil-go-sous { display: none; }
+body.fin-boucle .accueil-musique { flex: 0 0 100%; justify-content: center; padding: 2px; font-size: 12.5px; letter-spacing: 0; text-transform: none; color: rgba(255,243,226,.72); }

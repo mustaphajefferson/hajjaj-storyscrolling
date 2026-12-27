@@ -8,13 +8,13 @@
    canvas de la médina (renderer + bloom donnés) : un seul contexte WebGL, important pour la mémoire de l'iPad.
    Contenu : assets/entretien/entretien.json (textes, instant de chaque mot, volume de la voix) + un mp3 par réponse. */
 import * as THREE from "three";
-import { creerEau, goutte } from "./water.js?v=62";
-import { creerBloom } from "./bloom.js?v=62";
-import { creerLanterne } from "./lanternes.js?v=62";
-import { LEGER } from "./qualite.js?v=62";
-import * as sons from "./sons.js?v=62";
+import { creerEau, goutte } from "./water.js?v=64";
+import { creerBloom } from "./bloom.js?v=64";
+import { creerLanterne } from "./lanternes.js?v=64";
+import { LEGER } from "./qualite.js?v=64";
+import * as sons from "./sons.js?v=64";
 
-const V = "?v=62", DOSSIER = "assets/entretien/";
+const V = "?v=64", DOSSIER = "assets/entretien/";
 const PAS = 5.4;                                   // distance entre deux lanternes
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, amorti = (k, dt) => 1 - Math.exp(-k * dt);
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

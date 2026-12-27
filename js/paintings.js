@@ -2,10 +2,10 @@
    lampe de tableau en laiton, ombre de contact, petit cartel, et le texte écrit sur le mur qui
    se révèle quand on s'approche (clic). */
 import * as THREE from "three";
-import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=62";
-import { textureBloc } from "./textures.js?v=62";
-import { ajouterLampe } from "./lights.js?v=62";
-import { plume, compteur } from "./sons.js?v=62";
+import { COULOIR, OEUVRES, TEXTE_OEUVRE, TEXTE_MUR } from "./data.js?v=64";
+import { textureBloc } from "./textures.js?v=64";
+import { ajouterLampe } from "./lights.js?v=64";
+import { plume, compteur } from "./sons.js?v=64";
 
 export const HAUT = 2.0;          // hauteur des œuvres (m)
 export const CENTRE_Y = 2.25;     // centre des œuvres : un peu au-dessus des yeux
@@ -181,7 +181,7 @@ export function creerOeuvres(scene, loader, renderer) {
         it.notes = (o.notes || []).map(([u, v, t]) => ({ p: new THREE.Vector3((u - 0.5) * r * HAUT, CENTRE_Y + (0.5 - v) * HAUT, 0.095), u, t }));
         tirage.scale.x = r; it.cadreNotes = { w: r * HAUT, cy: CENTRE_Y };
         ombre.scale.set(r * HAUT * 1.22, HAUT * 1.2, 1);
-        it.textes = texteMur(g, { date: o.date, titre: o.titre, technique: ["Hassan Hajjaj", "Tirage Lambda métallique,", "cadre d'objets", "Visuel provisoire"], paragraphes: o.texte || TEXTE_OEUVRE }, r * HAUT, CENTRE_Y);
+        it.textes = texteMur(g, { date: o.date, titre: o.titre, technique: ["Hassan Hajjaj", "Tirage Lambda métallique,", "cadre d'objets"], paragraphes: o.texte || TEXTE_OEUVRE }, r * HAUT, CENTRE_Y);
       });
       tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso;
       const matImg = new THREE.MeshStandardMaterial({ map: tex, color: 0xc4c4c4, roughness: 0.82, metalness: 0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0 });

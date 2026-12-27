@@ -1,9 +1,9 @@
 /* Partie V. Kesh Angels : deux photos de la série, face à face (photos fournies par goat). Survol = une mobylette passe dans la ruelle (son fabriqué en code). */
 import * as THREE from "three";
-import { KESH } from "./data.js?v=62";
-import { station, toile, usure } from "./peint.js?v=62";
-import { audio } from "./musique.js?v=62";
-import { HAUT, CENTRE_Y, lampeTableau, ombreContact } from "./paintings.js?v=62";
+import { KESH } from "./data.js?v=64";
+import { station, toile, usure } from "./peint.js?v=64";
+import { audio } from "./musique.js?v=64";
+import { HAUT, CENTRE_Y, lampeTableau, ombreContact } from "./paintings.js?v=64";
 
 // les photos de la série fournies par goat
 const chargeurK = new THREE.TextureLoader();
@@ -39,9 +39,9 @@ function mob(sens = 1) {
 }
 
 const TEXTES = [
-  ["« Kesh », c'est Marrakech ; « Angels », un clin d'œil aux Hell's Angels. Ce ne sont pas des motardes de gang mais des amies de son quartier, qui roulent en mobylette tous les jours."],
-  ["Djellabas et voiles aux faux logos, babouches marquées Nike ou Adidas : « Je montre ma culture à travers la culture de la moto. »"],
-  ["« Je voulais montrer au monde ce que je voyais de ce pays et de ses gens : l'énergie, l'attitude, l'inventivité et le glamour de la mode de rue. »"],
+  ["« Kesh », c'est Marrakech ; « Angels », un clin d'œil aux Hell's Angels. Ce ne sont pas des motardes de gang mais des amies de son quartier, qui roulent en mobylette tous les jours.", "Sources : NPR, 2014."],
+  ["Djellabas et voiles aux faux logos, babouches marquées Nike ou Adidas : « Je mets simplement en valeur ma culture à travers la culture de la moto. » — Hassan Hajjaj, NPR, 2014"],
+  ["« Je voulais montrer au monde ce que je voyais de ce pays et de ses gens : l'énergie, l'attitude, l'inventivité et le glamour de la mode de rue. » — Hassan Hajjaj, By Hassan Hajjaj, Rose Issa Projects, 2014"],
   ["Autour, le cadre d'objets du quotidien marocain, répétés comme un motif de zellige."],
 ];
 export function creerKesh(scene) {

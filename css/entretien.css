@@ -68,7 +68,7 @@ body.entretien .accueil * { pointer-events: none !important; }
 .ent-temps { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; color: rgba(255,243,226,.8); min-width: 82px; text-align: right; }
 .ent-suite { align-items: center; justify-content: space-between; gap: 20px; margin-top: 10px; }
 .ent .ent-suivante { display: inline-flex; align-items: center; gap: 12px; padding: 12px 2px; font-weight: 700; font-size: 16px; color: #ffcf98; }
-.ent.finie .ent-suivante { animation: ent-insiste 1.6s ease-in-out infinite; } @keyframes ent-insiste { 50% { transform: translateX(6px); } }
+.ent.finie .ent-suivante svg { animation: ent-insiste 1.6s ease-in-out infinite; } @keyframes ent-insiste { 50% { transform: translateX(6px); } }
 
 /* en bas : une petite lanterne par question */
 .ent-nav { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; }

@@ -2,7 +2,7 @@
    posées sur l'eau. Chaque canette porte un mot (arabe + français) lié à sa question. Éteinte, on voit
    la canette peinte ; allumée, la lumière sort par les trous et par les lettres. */
 import * as THREE from "three";
-import { LEGER, liberer } from "./qualite.js?v=62";
+import { LEGER, liberer } from "./qualite.js?v=64";
 
 const COULEURS = [
   ["#c0262d", "#fff3e2", "#ffd400"], ["#1d3fbb", "#ffd400", "#fff3e2"], ["#1e8c45", "#fff3e2", "#ffd400"], ["#f2c200", "#c0262d", "#1d3fbb"],
@@ -99,7 +99,7 @@ export function creerLanterne(L, i) {
   const fond = new THREE.Mesh(G.corps, dedans); fond.scale.set(0.96, 1, 0.96);
   tourne.add(new THREE.Mesh(G.corps, mat), fond, col, pied, anse);
   tourne.rotation.y = i * 1.3;
-  const plateau = new THREE.Mesh(G.plateau, new THREE.MeshStandardMaterial({ color: COULEURS[(i + 4) % COULEURS.length][0], roughness: 0.5, side: THREE.DoubleSide })); flotte.add(plateau);
+  const plateau = new THREE.Mesh(G.plateau, new THREE.MeshStandardMaterial({ color: COULEURS[(i + 4) % COULEURS.length][0], roughness: 0.5, side: THREE.DoubleSide })); flotte.add(plateau); plateau.position.y = tourne.position.y = 0.045;      // juste au-dessus de la lumière projetée sur l'eau
   // la flamme : un petit voile de feu, toujours face à nous, plus haut quand Jenny parle
   const mf = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     uniforms: { uT: { value: i * 7 }, uK: { value: 0 }, uV: { value: 0 } },

@@ -3,15 +3,15 @@
    et l'invitation. « Lever le rideau » (clic, molette ou clic sur le rideau) : le titre brûle, le rideau
    remonte, on entre. */
 import * as THREE from "three";
-import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=62";
-import { TITRES } from "./data.js?v=62";
+import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=64";
+import { TITRES } from "./data.js?v=64";
 
 export function monterAccueil({ onMusique, onEntretien, titre: avecTitre = true, texte = "Lever le rideau", reserver = false, sous = "ou faites défiler", icone = null } = {}) {
   const el = document.createElement("section");
   el.className = "accueil"; el.setAttribute("aria-label", "Accueil");
   el.innerHTML = `<canvas class="accueil-titre" aria-label="Hassan Hajjaj · My Rock Stars"></canvas>
     ${reserver ? `<div class="accueil-resa"><p class="accueil-resa-sur">Musée de la musique · Philharmonie de Paris</p><p class="accueil-resa-dates">22 septembre 2026 → 25 avril 2027</p><a class="fin-cta" href="https://philharmoniedeparis.fr/" target="_blank" rel="noopener">Réserver ses places<svg viewBox="0 0 28 14" width="28" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 7h26M20 1l6 6-6 6"/></svg></a></div>
-    <p class="accueil-credits">Photographies © Hassan Hajjaj · Sources : <a href="https://philharmoniedeparis.fr/" target="_blank" rel="noopener">Philharmonie de Paris – Musée de la musique</a> et dossier de presse de l'exposition · Entretien : Jenny Fremont, directrice du studio de Hassan Hajjaj · Musique : Acid Arab · Site conçu par Achille Valleur</p>` : ""}
+    <p class="accueil-credits">Photographies © Hassan Hajjaj · Sources : <a href="https://philharmoniedeparis.fr/" target="_blank" rel="noopener">Philharmonie de Paris – Musée de la musique</a> et dossier de presse de l'exposition (2026) · Hassan Hajjaj. My Rock Stars, éd. Textuel, 2026 (entretien avec Taous Dahmani) · « Hassan Hajjaj's Hot Remix », AramcoWorld, 2020 · Tate Etc. n°59, 2023 · « In Photos: Moroccan Motorcycle Mash-Up », NPR, 2014 · K. Hadidian (dir.), By Hassan Hajjaj, Rose Issa Projects, 2014 · catalogue MEP, RVB Books, 2019 · S. Shilton, Art and Decolonial Worldviews, 2024 · Entretien : Jenny Fremont, directrice du studio de Hassan Hajjaj · Musique : Acid Arab · Site conçu par Achille Valleur</p>` : ""}
     <div class="accueil-centre">
       ${reserver ? `<p class="accueil-citation">« Laissez-vous submerger par les sons et les couleurs. Ça fait du bien. »<cite>Jenny Fremont, directrice du studio de Hassan Hajjaj</cite></p><button class="accueil-interview" type="button"><i></i>Écouter l'entretien avec Jenny</button>` : ""}
       <button class="accueil-go" type="button" disabled>${icone || `<svg class="accueil-fleche" viewBox="0 0 24 14" width="24" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12L12 2l10 10"/></svg>`}<span class="accueil-go-txt">Chargement <b>0</b> %</span><span class="accueil-go-sous">${sous}</span></button>

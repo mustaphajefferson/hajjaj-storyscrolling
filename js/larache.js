@@ -1,10 +1,10 @@
 /* Partie IV. Larache → Londres : les cartes postales et les timbres épinglés au mur (clic = on la retourne),
    la valise ouverte posée sur une malle (clic = elle se ferme et se rouvre), et le sound system londonien qui bat (clic = il joue un dub, les haut-parleurs poussent). */
 import * as THREE from "three";
-import { CARTES, VALISE, SONO } from "./data.js?v=62";
-import { station, toile, usure, alea, souffle, note } from "./peint.js?v=62";
-import { motif } from "./cloth.js?v=62";
-import { audio, boucle } from "./musique.js?v=62";
+import { CARTES, VALISE, SONO } from "./data.js?v=64";
+import { station, toile, usure, alea, souffle, note } from "./peint.js?v=64";
+import { motif } from "./cloth.js?v=64";
+import { audio, boucle } from "./musique.js?v=64";
 
 /* ---------- cartes postales ---------- */
 const RECTO = [
@@ -64,7 +64,7 @@ export function creerCartes(scene) {
     const t = toile(120, 150, (c, W, H) => { c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = ["#c0262d", "#1d3fbb", "#1e8c45", "#ff7a00", "#8e5ba8"][i % 5]; c.fillRect(10, 10, W - 20, H - 20); c.fillStyle = "#fff"; c.font = '400 26px "Rakkas"'; c.textAlign = "center"; c.fillText(i % 2 ? "المغرب" : "ROYAL", W / 2, H / 2); c.font = '400 20px "Alfa Slab One"'; c.fillText(i % 2 ? "1.20" : "12p", W / 2, H - 22); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.11), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 })); m.position.set(-1.2 + alea() * 2.5, 0.95 + alea() * 1.9, 0.02); m.rotation.z = (alea() - 0.5) * 0.6; g.add(m);
   }
-  it.texte({ date: "1961 → 1973", titre: "Larache, Londres", technique: ["Cartes postales, timbres", "Cliquez pour les retourner"], paragraphes: ["Hajjaj naît en 1961 à Larache, port de pêche sur l'Atlantique, au nord du Maroc. Son père, parti travailler à Londres, ne sait ni lire ni écrire.", "En 1973, à 12 ans, il le rejoint avec sa famille. Londres lui paraît « difficile, étrange et triste ».", "Les portraits du studio de Larache partaient vers l'Angleterre par la poste : enfant, il sait déjà qu'une photo garde le lien avec ceux qui sont loin."] }, 2.6, 1.8);
+  it.texte({ date: "1961 → 1973", titre: "Larache, Londres", technique: ["Cartes postales, timbres", "Cliquez pour les retourner"], paragraphes: ["Hajjaj naît en 1961 à Larache, port de pêche sur l'Atlantique, au nord du Maroc. Son père, parti travailler à Londres, ne sait ni lire ni écrire.", "En 1973, à 12 ans, il le rejoint avec sa famille. Londres lui paraît « difficile, étrange et triste ».", "Sources : AramcoWorld, 2020.", "Les portraits du studio de Larache partaient vers l'Angleterre par la poste : enfant, il sait déjà qu'une photo garde le lien avec ceux qui sont loin.", "Sources : Tate Etc. n°59, 2023."] }, 2.6, 1.8);
   it.saisir = (hit) => { const C = hit.object.userData.carte; if (C) { C.cible = C.cible ? 0 : 1; souffle(0.12, { freq: 3000, q: 0.6, gain: 0.08 }); } return true; };
   it.maj = (dt, t, camZ) => {
     it.base(dt);
@@ -101,7 +101,7 @@ export function creerValise(scene) {
   const couv = new THREE.Group(); couv.position.set(0, Hb, -D / 2); val.add(couv);
   const plaque = it.ajoute(new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), [mc, mc, new THREE.MeshStandardMaterial({ map: waxV, roughness: 0.75 }), new THREE.MeshStandardMaterial({ map: waxV, color: 0xd8d2c8, roughness: 0.9 }), mc, mc]), "valise");
   plaque.position.set(0, 0.03, D / 2); couv.add(plaque);
-  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["En 1973, la famille quitte Larache pour rejoindre le père à Londres, avec ce qu'elle peut emporter. Il a 12 ans.", "« Il est arrivé à l'âge de 12-13 ans, et Londres lui a apporté énormément. Ses copains venaient du monde entier : il a vu les mêmes batailles que les Pakistanais, que les Jamaïcains. » — Jenny Fremont, directrice du studio", "« Beaucoup de jeunes connaissent son histoire : il a grandi au Maroc, il est arrivé à Londres, mais il parle toujours du Maroc. Il faut juste être fier d'où on vient, d'où que ce soit. » — Jenny Fremont", "Trente ans plus tard, c'est encore une valise, pleine de ses tirages, qu'il apporte en 2006 à la curatrice Rose Issa. Sa première exposition à Londres suit en 2008."] }, 1.4, 1.75);       // à hauteur des yeux, hors du halo qui éclaire la valise au sol
+  it.texte({ date: "1973", titre: "Le départ", technique: ["Valise et malle", "Cliquez pour la fermer"], paragraphes: ["En 1973, la famille quitte Larache pour rejoindre le père à Londres, avec ce qu'elle peut emporter. Il a 12 ans.", "Sources : AramcoWorld, 2020.", "« Il est arrivé à l'âge de 12-13 ans, et Londres lui a apporté énormément. Ses copains venaient du monde entier : il a vu les mêmes batailles que les Pakistanais, que les Jamaïcains. » — Jenny Fremont, directrice du studio", "« Beaucoup de jeunes connaissent son histoire : il a grandi au Maroc, il est arrivé à Londres, mais il parle toujours du Maroc. Il faut juste être fier d'où on vient, d'où que ce soit. » — Jenny Fremont", "Trente ans plus tard, il arrive chez la galeriste Rose Issa avec une valise cabossée, pleine de tirages qu'il gardait secrets depuis des années. Sa première exposition personnelle au Royaume-Uni suit en 2008.", "Sources : AramcoWorld, 2020."] }, 1.4, 1.75);       // à hauteur des yeux, hors du halo qui éclaire la valise au sol
   let ferme = 0, cible = 0;
   it.saisir = () => { cible = cible ? 0 : 1; if (cible) setTimeout(() => { note(80, { duree: 0.2, gain: 0.3 }); souffle(0.08, { freq: 800, gain: 0.2 }); }, 650); return true; };
   it.maj = (dt, t, camZ) => {
@@ -125,7 +125,7 @@ function faceBaffle(i) {
 }
 export function creerSono(scene) {
   const S = SONO;
-  const { g, it } = station(scene, S, { type: "sono", titre: "Sound system", sous: "Londres · cliquez pour lancer le dub", hauteurVue: 2.9, cible: [0, 1.4, 0.5], force: 0.6 });
+  const { g, it } = station(scene, S, { type: "sono", titre: "Sound system", sous: "Londres · années 80", hauteurVue: 2.9, cible: [0, 1.4, 0.5], force: 0.6 });
   it.noter([[0.02, 1.93, 0.64, "Un « set » : des caisses de basses empilées, à la jamaïcaine"], [-0.5, 0.45, 0.66, "Les basses du dub : on les sent dans le ventre"]]);
   const noir = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.7 });
   const cone = new THREE.MeshStandardMaterial({ color: 0x262626, roughness: 0.8 });
@@ -142,26 +142,9 @@ export function creerSono(scene) {
       hp.push({ c, cap, z0: c.position.z });
     }
   });
-  it.texte({ date: "Londres, années 80", titre: "Sound system", technique: ["Enceintes empilées", "Cliquez : dub"], paragraphes: ["Les sound systems, ces murs d'enceintes venus de Jamaïque, font vibrer le Londres caribéen de son adolescence : reggae, dub, puis hip-hop.", "La musique reste au cœur de son travail : ses modèles sont souvent des musiciens, et il photographie en rythme."] }, 1.6, 1.6);
-  let joue = null, an = null, donnees = null, coup = 0;
-  const lancer = () => {
-    const a = audio();
-    if (joue) { joue.g.gain.linearRampToValueAtTime(0, a.currentTime + 0.4); joue.s.stop(a.currentTime + 0.5); joue = null; return; }
-    const buf = boucle(a.sampleRate, "dub"), b = a.createBuffer(1, buf.length, a.sampleRate); b.copyToChannel(buf, 0);
-    const s = a.createBufferSource(); s.buffer = b; s.loop = true;
-    const gg = a.createGain(); gg.gain.value = 0.7; an = a.createAnalyser(); an.fftSize = 256; donnees = new Uint8Array(an.frequencyBinCount);
-    s.connect(gg).connect(an).connect(a.destination); s.start(); joue = { s, g: gg };
-  };
-  it.saisir = () => { coup = 1; lancer(); return true; };
-  it.maj = (dt, t, camZ) => {
-    it.base(dt);
-    if (joue && Math.abs(camZ - S.z) > 20) lancer();      // on s'éloigne : la musique s'arrête
-    if (Math.abs(camZ - S.z) > 25) return;
-    let e = 0;
-    if (joue && an) { an.getByteFrequencyData(donnees); e = (donnees[1] + donnees[2] + donnees[3]) / (3 * 255); e = e * e; }
-    else e = it.survol * 0.25 * Math.max(0, Math.sin(t * 7.8)) ** 8;
-    coup = Math.max(0, coup - dt * 4);
-    for (const h of hp) { const d = (e * 0.06 + coup * 0.04); h.c.position.z = h.z0 + d; h.cap.position.z = h.z0 - 0.02 + d; }
-  };
+  it.texte({ date: "Londres, années 80", titre: "Sound system", technique: ["Enceintes empilées"], paragraphes: ["Les sound systems, ces murs d'enceintes venus de Jamaïque, font vibrer le Londres caribéen de son adolescence : reggae, dub, puis hip-hop.", "La musique reste au cœur de son travail : ses modèles sont souvent des musiciens, et il photographie en rythme.", "Sources : dossier de presse."] }, 1.6, 1.6);
+  // (plus d'animation ni de boucle de dub au clic : goat, 27 déc.)
+  it.saisir = () => false;
+  it.maj = (dt) => { it.base(dt); };
   return it;
 }

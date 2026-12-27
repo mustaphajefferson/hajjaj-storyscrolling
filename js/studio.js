@@ -4,10 +4,10 @@
    Sa mère l'habillait et le parfumait, le portrait partait vers son père, en Angleterre.
    C'est le visiteur qui photographie : clic = le flash, et un tirage noir et blanc se révèle au mur. */
 import * as THREE from "three";
-import { STUDIO } from "./data.js?v=62";
-import { station, toile, usure } from "./peint.js?v=62";
-import { flash as sonFlash } from "./sons.js?v=62";
-import { LEGER } from "./qualite.js?v=62";
+import { STUDIO } from "./data.js?v=64";
+import { station, toile, usure } from "./peint.js?v=64";
+import { flash as sonFlash } from "./sons.js?v=64";
+import { LEGER } from "./qualite.js?v=64";
 
 // les tirages qui sortent au clic : ses portraits, en noir et blanc (Jenny Fremont : « Hassan adore le noir et blanc »)
 const TIRAGES = ["gnawa-assis", "maia-barouh", "yakut", "tbel", "kente", "caravane", "billie-eilish"];
@@ -150,6 +150,7 @@ export function creerStudio(scene) {
   ]);
   it.texte({ date: "Larache · années 60", titre: "Le studio de Larache", technique: ["Rideau, damier, accessoires", "Cliquez : flash"], paragraphes: [
     "Dans le centre de Larache, un studio photo : un sol en damier, un rideau, une petite voiture de course en métal, un cheval en plastique, une tenue de cow-boy avec pistolet et chapeau. Sa famille y fait faire des portraits pour son père, parti travailler en Angleterre.",
+    "Sources : Tate Etc. n°59, 2023.",
     "« Ce n'est pas sa maman qui a pris la photo, c'est un vrai studio photo. Sa maman le préparait pour ça. Il dit souvent : \"Elle me mettait même du parfum\", comme si son papa, en recevant la photo, allait sentir le parfum. » — Jenny Fremont, directrice du studio",
     "« C'est surtout l'expérience qu'il en a retirée : la joie qu'il avait, parce qu'on l'habillait. Habiller les personnes qui viennent poser rend la séance beaucoup plus playful, et ça enlève un peu le côté stressant d'une séance photo. » — Jenny Fremont",
   ] }, 3.6, 1.7);

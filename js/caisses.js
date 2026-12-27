@@ -2,8 +2,8 @@
    caisses du dessus sont pleines de bouteilles remplies à des niveaux différents (l'orgue). On s'approche, et la souris qui passe sur les
    bouteilles joue une mélodie (gamme marocaine) ; un clic fait sauter la bouteille. */
 import * as THREE from "three";
-import { CAISSES } from "./data.js?v=62";
-import { station, toile, usure, note } from "./peint.js?v=62";
+import { CAISSES } from "./data.js?v=64";
+import { station, toile, usure, note } from "./peint.js?v=64";
 
 // faces avant photographiées (fournies par goat) : caisses Coca rouges (latin / arabe) et verte
 const PHOTOS = { "#c8202a": ["coca-1", "coca-2", "coca-3"], "#1e8c45": ["vert"] };
@@ -78,7 +78,7 @@ export function creerCaisses(scene) {
     }
   });
   it.noter([[-0.32, 1.3, 0.45, "Bouteilles : chaque goulot sonne sa note"], [0.98, 0.18, 0.62, "Caisses de soda en plastique : rouge, jaune, vert"]]);
-  it.texte({ date: "Andy Wahloo", titre: "Les caisses", technique: ["Caisses de soda, bouteilles", "Passez la souris : ça joue"], paragraphes: ["Chez Hajjaj, la caisse de soda en plastique est partout : tabouret pour ses modèles, table, mur, scène. Dans FIQ!, il bâtit une pièce entière en caisses rouges.", "« Au début, il n'avait pas beaucoup d'argent. Il faisait des fêtes un peu underground, et c'était une manière de faire des espaces à petit budget. Après, c'est devenu un langage. » — Jenny Fremont", "« Hassan ne réfléchit pas énormément sur son boulot. C'est très viscéral, très instinctif. Souvent, il réalise les choses bien après. » — Jenny Fremont"] }, 2.7, 1.5);
+  it.texte({ date: "Andy Wahloo", titre: "Les caisses", technique: ["Caisses de soda, bouteilles", "Passez la souris : ça joue"], paragraphes: ["Chez Hajjaj, la caisse de soda en plastique est partout : tabouret pour ses modèles, table, mur, scène.", "« Au début, il n'avait pas beaucoup d'argent. Il faisait des fêtes un peu underground, et c'était une manière de faire des espaces à petit budget. Après, c'est devenu un langage. » — Jenny Fremont", "« Hassan ne réfléchit pas énormément sur son boulot. C'est très viscéral, très instinctif. Souvent, il réalise les choses bien après. » — Jenny Fremont"] }, 2.7, 1.5);
 
   const jouerB = (B, fort = 1) => {
     if (B.joue > 0) return; B.joue = 0.18;
