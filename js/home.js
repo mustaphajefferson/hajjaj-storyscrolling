@@ -6,14 +6,14 @@ import * as THREE from "three";
 import { textureTitre, vertTitre, fragTitre } from "./titles.js?v=62";
 import { TITRES } from "./data.js?v=62";
 
-export function monterAccueil({ onMusique, titre: avecTitre = true, texte = "Lever le rideau", reserver = false, sous = "ou faites défiler", icone = null } = {}) {
+export function monterAccueil({ onMusique, onEntretien, titre: avecTitre = true, texte = "Lever le rideau", reserver = false, sous = "ou faites défiler", icone = null } = {}) {
   const el = document.createElement("section");
   el.className = "accueil"; el.setAttribute("aria-label", "Accueil");
   el.innerHTML = `<canvas class="accueil-titre" aria-label="Hassan Hajjaj · My Rock Stars"></canvas>
     ${reserver ? `<div class="accueil-resa"><p class="accueil-resa-sur">Musée de la musique · Philharmonie de Paris</p><p class="accueil-resa-dates">22 septembre 2026 → 25 avril 2027</p><a class="fin-cta" href="https://philharmoniedeparis.fr/" target="_blank" rel="noopener">Réserver ses places<svg viewBox="0 0 28 14" width="28" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 7h26M20 1l6 6-6 6"/></svg></a></div>
     <p class="accueil-credits">Photographies © Hassan Hajjaj · Sources : <a href="https://philharmoniedeparis.fr/" target="_blank" rel="noopener">Philharmonie de Paris – Musée de la musique</a> et dossier de presse de l'exposition · Entretien : Jenny Fremont, directrice du studio de Hassan Hajjaj · Musique : Acid Arab · Site conçu par Achille Valleur</p>` : ""}
     <div class="accueil-centre">
-      ${reserver ? `<p class="accueil-citation">« Laissez-vous submerger par les sons et les couleurs. Ça fait du bien. »<cite>Jenny Fremont, directrice du studio de Hassan Hajjaj</cite></p>` : ""}
+      ${reserver ? `<p class="accueil-citation">« Laissez-vous submerger par les sons et les couleurs. Ça fait du bien. »<cite>Jenny Fremont, directrice du studio de Hassan Hajjaj</cite></p><button class="accueil-interview" type="button"><i></i>Écouter l'entretien avec Jenny</button>` : ""}
       <button class="accueil-go" type="button" disabled>${icone || `<svg class="accueil-fleche" viewBox="0 0 24 14" width="24" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12L12 2l10 10"/></svg>`}<span class="accueil-go-txt">Chargement <b>0</b> %</span><span class="accueil-go-sous">${sous}</span></button>
       <button class="accueil-musique" type="button"><svg viewBox="0 0 28 18" width="18" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="26" height="16" rx="2"/><circle cx="9" cy="8" r="2.6"/><circle cx="19" cy="8" r="2.6"/><path d="M7 17l2-4h10l2 4"/></svg>Choisir la musique</button>
       ${reserver ? "" : `<p class="accueil-entretien">Cette expérience s'appuie sur un entretien inédit avec Jenny Fremont, directrice du studio de Hassan Hajjaj, mené en décembre 2026. Ses mots sont signés de son nom.</p>`}
@@ -21,6 +21,8 @@ export function monterAccueil({ onMusique, titre: avecTitre = true, texte = "Lev
   document.body.appendChild(el);
   const go = el.querySelector(".accueil-go"), goTxt = el.querySelector(".accueil-go-txt");
   el.querySelector(".accueil-musique").addEventListener("click", (e) => onMusique?.(e.clientX, e.clientY));
+
+  el.querySelector(".accueil-interview")?.addEventListener("click", () => onEntretien?.());
 
   // le mur d'étagères est en 3D, dans la scène de la ruelle (rayonnage.js) : ici, le titre et les boutons
   /* ---------- le titre (même shader que dans la ruelle) ---------- */

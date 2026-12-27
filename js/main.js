@@ -628,7 +628,7 @@ async function boucler() {
   setEtat(ETAT.ACCUEIL);
   document.body.classList.add("accueil-actif", "verrou");
   eclatForce = 1;                                              // la lumière de la porte couvre le saut
-  accueil = monterAccueil({ onMusique: (x, y) => ouvrirMusique(x, y), titre: false, texte: "Recommencer la visite", reserver: true, sous: "Retour au début de la médina",
+  accueil = monterAccueil({ onMusique: (x, y) => ouvrirMusique(x, y), onEntretien: ouvrirEntretien, titre: false, texte: "Recommencer la visite", reserver: true, sous: "Retour au début de la médina",
     icone: `<svg class="accueil-recommencer" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>` });
   document.body.classList.add("fin-boucle");
   accueil.progression(1);
@@ -693,6 +693,19 @@ function fermerMusique() {
   document.body.classList.remove("verrou", "musique");
   scrollTo({ top: scrollGarde, behavior: "instant" });
   setEtat(ETAT.WALKING);
+}
+/* ---------- l'entretien avec Jenny, depuis l'écran de fin (js/entretien.js) : même canvas, la médina est en pause ---------- */
+let entretien = null, entretienCharge = false;
+async function ouvrirEntretien() {
+  if (etat !== ETAT.ACCUEIL || entretienCharge) return;
+  entretienCharge = true;
+  try {
+    if (!entretien) { const { monterEntretien } = await import("./entretien.js?v=62"); entretien = await monterEntretien({ renderer, bloom, auFermer: () => { enPause = false; setEtat(ETAT.ACCUEIL); }, surEcoute: (oui) => radio.silence?.(oui) }); }
+    if (etat !== ETAT.ACCUEIL) return;
+    setEtat(ETAT.MUSIQUE);
+    await entretien.ouvrir({ auNoir: () => { enPause = true; } });
+  } catch (err) { console.error("entretien", err); enPause = false; setEtat(ETAT.ACCUEIL); }
+  finally { entretienCharge = false; }
 }
 document.querySelector(".cassette-lien")?.addEventListener("click", (e) => { e.preventDefault(); ouvrirMusique(e.clientX, e.clientY); });
 if (hashDepart === "#musique") charge.then(() => setTimeout(() => ouvrirMusique(), 900));
