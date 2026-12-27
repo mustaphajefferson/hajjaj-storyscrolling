@@ -2,9 +2,9 @@
    par terre, des bombes de peinture. On s'approche, on clique sur une bombe pour prendre sa couleur,
    puis on peint sur le mur en glissant. Le pschhh suit le geste ; la peinture coule parfois. */
 import * as THREE from "three";
-import { GRAFFITI } from "./data.js?v=62";
-import { station, toile, usure } from "./peint.js?v=62";
-import { audio } from "./musique.js?v=62";
+import { GRAFFITI } from "./data.js?v=63";
+import { station, toile, usure } from "./peint.js?v=63";
+import { audio } from "./musique.js?v=63";
 
 const COULEURS = ["#e6007e", "#ffd400", "#1d3fbb", "#49b33a", "#ff7a00", "#f4f2ee"];
 const LW = 3.4, LH = 2.4, TW = 1280, TH = Math.round(TW * LH / LW);
@@ -36,12 +36,12 @@ function texBombe(coul) {
 
 export function creerGraffiti(scene) {
   const S = GRAFFITI;
-  const { g, it } = station(scene, S, { type: "graffiti", titre: "Le mur", sous: "Prenez une bombe, peignez par-dessus", hauteurVue: 2.9, cible: [0, 1.5, 0.1], lampe: [[0, 5.0, 2.7], [0, 1.4, 0]], force: 0.95 });
+  const { g, it } = station(scene, S, { type: "graffiti", titre: "Le mur", sous: "Prenez une bombe, laissez votre trace", hauteurVue: 2.9, cible: [0, 1.5, 0.1], lampe: [[0, 5.0, 2.7], [0, 1.4, 0]], force: 0.95 });
   const tex = toile(TW, TH, murTag, { grainA: 0.05 });
   const ctx = tex.userData.ctx;
   const mur = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92 })), "mur");
   mur.position.set(0, 0.25 + LH / 2, 0.02); g.add(mur);
-  it.noter([[-0.6, 0.18, 0.5, "Bombes aérosol : l'outil des graffeurs du hip-hop"]]);
+  it.noter([[-0.6, 0.18, 0.5, "Bombes aérosol : l'outil des graffeurs du hip-hop"], [-0.9, 1.5, 0.05, "Des mots laissés par d'autres visiteurs"]]);
   // les bombes, debout par terre devant le mur
   const geoB = new THREE.CylinderGeometry(0.033, 0.033, 0.2, 18);
   const tete = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.03, 10), new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.4 }));
@@ -51,15 +51,26 @@ export function creerGraffiti(scene) {
     const t = tete.clone(); t.position.y = 0.115; m.add(t); g.add(m);
     const B = { m, c, v: 0, e: 0 }; m.userData.bombe = B; return B;
   });
+  // les petits mots laissés au feutre et à la bombe par d'« autres visiteurs » (écritures et couleurs différentes)
+  const MOTS = [
+    ["Hâte de voir l'expo en vrai !", 0.3, 0.3, 54, -0.06, "#e6007e"], ["J'y vais samedi avec ma sœur", 0.7, 0.36, 40, 0.04, "#1d3fbb"],
+    ["Ma grand-mère avait la même natte", 0.32, 0.5, 42, 0.02, "#111111"], ["Salam de Marseille ★", 0.74, 0.8, 50, -0.08, "#ff7a00"],
+    ["Larache → Londres → Paris. Moi aussi.", 0.42, 0.68, 40, -0.03, "#49b33a"], ["Nairobi was here", 0.16, 0.6, 46, 0.1, "#1d3fbb"],
+    ["Le thé m'a donné faim", 0.62, 0.55, 40, 0.05, "#c8202a"], ["Merci Hassan ♥", 0.34, 0.86, 58, -0.05, "#e6007e"],
+  ];
+  const MAINS = ['"Marker Felt", "Noteworthy", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive', '"Noteworthy", "Chalkboard SE", "Segoe Print", cursive', '"Bradley Hand", "Snell Roundhand", "Segoe Script", cursive'];
+  MOTS.forEach(([txt, x, y, taille, rot, coul], i) => {
+    ctx.save(); ctx.translate(x * TW, y * TH); ctx.rotate(rot); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `${i % 3 === 1 ? 400 : 700} ${taille}px ${MAINS[i % MAINS.length]}`; ctx.fillStyle = coul; ctx.globalAlpha = 0.9;
+    ctx.fillText(txt, 0, 0); ctx.restore();
+  });
   // l'état d'origine (pour effacer ce qu'on a peint) + deux plaques : la consigne et « effacer »
   let origine = ctx.getImageData(0, 0, TW, TH);
   // les graffitis de goat (détourés en code : le blanc devient transparent), collés un peu partout,
   // à des tailles et des angles différents, certains repassés en couleur, comme sur un vrai mur
   const GRAFS = [
-    // uniquement ceux de goat, une fois chacun, dans leur couleur (noir, et le vert de « Grove St »)
-    ["graf-1", 0.15, 0.33, 0.24, -0.05, "#111111"], ["graf-2", 0.52, 0.16, 0.34, 0.04, "#111111"], ["graf-3", 0.9, 0.5, 0.12, 0.02, "#111111"],
-    ["graf-4", 0.36, 0.62, 0.3, -0.03, "#111111"], ["graf-5", 0.72, 0.87, 0.26, 0.06, "#111111"],
-    ["graf-6", 0.09, 0.8, 0.1, 0.2, "#111111"], ["graf-7", 0.66, 0.47, 0.15, -0.04, "#1f4a24"], ["graf-8", 0.3, 0.9, 0.26, 0.03, "#111111"],
+    // quelques dessins de goat seulement (27 déc. : le mur devient surtout un mur de petits mots)
+    ["graf-2", 0.5, 0.14, 0.3, 0.04, "#111111"], ["graf-6", 0.09, 0.82, 0.1, 0.2, "#111111"], ["graf-7", 0.84, 0.62, 0.15, -0.04, "#1f4a24"],
   ];
   let restants = GRAFS.length;
   for (const [nom, x, y, l, rot, coul] of GRAFS) {
@@ -75,11 +86,11 @@ export function creerGraffiti(scene) {
     im.src = `assets/graffiti/${nom}.webp`;
   }
   const plaque = (txt, w, fond, encre) => toile(512, 96, (c, W2, H2) => { c.fillStyle = fond; c.fillRect(0, 0, W2, H2); c.fillStyle = encre; c.font = '400 34px "Alfa Slab One"'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, W2 / 2, H2 / 2 + 2); }, { grainA: 0.04 });
-  const consigne = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.28), new THREE.MeshBasicMaterial({ map: plaque("PEIGNEZ PAR-DESSUS", 1.5, "#111111", "#ffd400"), color: 0xbbbbbb }));
+  const consigne = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.28), new THREE.MeshBasicMaterial({ map: plaque("LAISSEZ VOTRE TRACE", 1.5, "#111111", "#ffd400"), color: 0xbbbbbb }));
   consigne.position.set(-LW / 2 + 0.85, 0.25 + LH + 0.2, 0.025); g.add(consigne);
   const effacer = it.ajoute(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.21), new THREE.MeshBasicMaterial({ map: plaque("✕ EFFACER MES TAGS", 1.1, "#f4f2ee", "#111111"), color: 0x9a9a9a })), "effacer");
   effacer.position.set(LW / 2 - 0.6, 0.25 + LH + 0.2, 0.025); g.add(effacer);
-  it.texte({ date: "La rue", titre: "Le mur", technique: ["Bombes de peinture", "Cliquez une bombe, peignez"], paragraphes: ["Londres, années 80 : hip-hop, funk, soul, reggae. En 1984, Hajjaj ouvre sur Carnaby Street sa boutique R.A.P., pour « Real Artistic People », qui devient le repaire de ses amis artistes.", "À votre tour de laisser une trace sur le mur."] }, LW, 1.7);
+  it.texte({ date: "La rue", titre: "Le mur", technique: ["Bombes de peinture", "Cliquez une bombe, peignez"], paragraphes: ["Londres, années 80 : hip-hop, funk, soul, reggae. Il ouvre sur Carnaby Street sa boutique R.A.P., pour « Real Artistic People », qui devient le repaire de ses amis artistes.", "Sources : AramcoWorld, 2020.", "À votre tour de laisser une trace sur le mur."] }, LW, 1.7);
 
   let couleur = COULEURS[0], peint = false, dernier = null, sifflement = null;
   bombes[0].e = 1;

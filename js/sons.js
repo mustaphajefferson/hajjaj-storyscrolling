@@ -6,7 +6,8 @@
    Tout passe par un bus commun (filtre doux + compresseur + réverbération de ruelle). Le bouton son
    coupe tout. RÈGLE (V20, goat : « grésillement super fort ») : rien d'aigu ni de haché, pas de
    crépitement continu ; des sons courts, ronds, bas, loin derrière. */
-import { audio, estMuet } from "./musique.js?v=62";
+import { LEGER } from "./qualite.js?v=63";
+import { audio, estMuet } from "./musique.js?v=63";
 
 let A = null, bus = null, rev = null, amb = null, ambFiltre = null;
 const hasard = (a, b) => a + Math.random() * (b - a);
@@ -21,7 +22,7 @@ function init() {
   window.__sons = { bus, A };
   // réverbération : une ruelle étroite (murs proches, queue courte et claire)
   rev = A.createConvolver();
-  const n = Math.round(A.sampleRate * 1.6), ir = A.createBuffer(2, n, A.sampleRate);
+  const n = Math.round(A.sampleRate * (LEGER ? 0.8 : 1.6)), ir = A.createBuffer(2, n, A.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 400 ? i / 400 : 1); }
   rev.buffer = ir;
   const rg = A.createGain(); rg.gain.value = 0.55; rev.connect(rg).connect(bus);

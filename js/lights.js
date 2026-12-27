@@ -3,7 +3,7 @@
    de la caméra. Coût constant, quel que soit le nombre de stations. Chaque lampe s'allume quand la
    caméra approche et s'éteint derrière elle. */
 import * as THREE from "three";
-import { LEGER } from "./qualite.js?v=62";
+import { LEGER } from "./qualite.js?v=63";
 
 const NB = LEGER ? 6 : 8;        // tablette : 6 halos (les plus lointains étaient déjà presque éteints)
 const lampes = [];

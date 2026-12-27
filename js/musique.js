@@ -1,9 +1,11 @@
 /* Petite usine à sons, tout en code (aucun fichier audio) : boucles provisoires pour les disques,
    cordes pincées (guembri), qraqeb, klaxon. À remplacer par de vrais morceaux (Acid Arab…) plus tard. */
 
+import { LEGER } from "./qualite.js?v=63";
 let ctxAudio = null, muet = false;
 export function audio() {
-  if (!ctxAudio) { ctxAudio = new (window.AudioContext || window.webkitAudioContext)(); if (muet) ctxAudio.suspend(); }
+  // tablette : de plus grandes mémoires tampons (« playback ») : la musique ne bégaie plus quand l'iPad calcule beaucoup
+  if (!ctxAudio) { const C = window.AudioContext || window.webkitAudioContext; try { ctxAudio = LEGER ? new C({ latencyHint: "playback" }) : new C(); } catch (e) { ctxAudio = new C(); } if (muet) ctxAudio.suspend(); }
   if (ctxAudio.state === "suspended" && !muet) ctxAudio.resume();
   return ctxAudio;
 }

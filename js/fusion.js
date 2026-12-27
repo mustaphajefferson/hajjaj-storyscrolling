@@ -47,7 +47,7 @@ export function fusionner(groupe, exclus = []) {
   // tout ce qui reste (fusionné ou non) : on note jusqu'où il s'étend vers nous
   const loin = [];
   for (const o of groupe.children) {
-    if (bannis.has(o) || o.isLight) continue;
+    if (o.isLight || o.userData.toujours) continue;     // aussi les objets non fusionnés (porte du fond, lumière derrière) : sinon, de loin, la lumière du fond brillait sans le mur ni la porte devant
     boite.setFromObject(o); if (boite.isEmpty()) continue;
     loin.push({ o, zMax: boite.max.z });
   }

@@ -27,8 +27,7 @@ body.tient #scene { cursor: grabbing; }
 .logo { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--texte); line-height: 1; }
 .logo-grand { font-family: "Bodoni Moda", serif; font-size: 34px; letter-spacing: -.01em; }
 .logo-petit { font-size: 12px; margin-top: 6px; color: var(--doux); letter-spacing: .04em; }
-.toutes { justify-self: end; font-size: 14px; color: var(--doux); text-decoration: none; }
-.toutes:hover, .chapitres button:hover { color: var(--texte); }
+.chapitres button:hover { color: var(--texte); }
 
 .aide { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); color: var(--doux); z-index: 5; transition: opacity .8s; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .aide.cache { opacity: 0; }
@@ -118,13 +117,10 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 body.accueil-actif .chargeur { background: transparent; pointer-events: none; }
 /* tant que le ciel du chargement est là, les boutons de l'accueil attendent (leur animation repart à la fin) */
 body.chargement .accueil-centre, body.chargement .accueil-resa { animation: none !important; opacity: 0 !important; }
-/* passage d'une page à l'autre : fondu au noir */
-body::after { content: ""; position: fixed; inset: 0; z-index: 30; background: #07080f; opacity: 0; pointer-events: none; transition: opacity .55s; }
-body.sortie::after { opacity: 1; }
 body:not(.chargement) .chargeur { opacity: 0; visibility: hidden; }
 
 @media (max-width: 760px) {
-  .haut { padding: 20px; } .toutes { font-size: 12px; }
+  .haut { padding: 20px; }
   .fiche { grid-template-columns: 1fr; padding: 20px; align-items: end; }
   .fiche-g { margin-top: 0; align-self: end; } .fiche-d { display: none; }
   .fermer { top: 20px; right: 20px; } .fermer span, .fermer kbd { display: none; }
@@ -305,3 +301,4 @@ body.fin-boucle .accueil-centre { top: 85%; }
 .recit[data-cotes="bas"] .recit-d { overflow-y: auto; pointer-events: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .recit[data-cotes="bas"] .recit-titre { font-size: calc(var(--t) * 1.5); margin-bottom: .3em; }
 .recit[data-cotes="bas"] .recit-date, .recit[data-cotes="bas"] .recit-tech { display: inline; margin-right: .8em; }
+.recit-d p.source { font-size: calc(var(--t) * .72); line-height: 1.4; color: #a8a196; font-style: italic; margin-top: -.45em; }

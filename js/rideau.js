@@ -4,9 +4,9 @@
    œil), il retombe ; au-delà d'un seuil, ou au clic, il remonte d'un coup dans son coffre en
    claquant, et on entre. Même scène que la ruelle : aucun calque, aucune coupure. */
 import * as THREE from "three";
-import { audio, estMuet } from "./musique.js?v=62";
-import { enduit, paves } from "./medina-textures.js?v=62";
-import { tole as sonTole } from "./sons.js?v=62";
+import { audio, estMuet } from "./musique.js?v=63";
+import { enduit, paves } from "./medina-textures.js?v=63";
+import { tole as sonTole } from "./sons.js?v=63";
 
 
 export const Z_ACCUEIL = 12.3;           // la caméra, devant la boutique

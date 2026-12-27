@@ -1,8 +1,8 @@
 /* Partie I. Le ghetto-blaster et la pile de cassettes, posés sur une caisse rouge.
    Clic : on ouvre la page « Sa musique » (les cassettes), sans quitter le couloir. */
 import * as THREE from "three";
-import { CASSETTES } from "./data.js?v=62";
-import { station, toile, usure } from "./peint.js?v=62";
+import { CASSETTES } from "./data.js?v=63";
+import { station, toile, usure } from "./peint.js?v=63";
 
 function faceBoombox() {
   return toile(1024, 512, (c, W, H) => {
@@ -54,7 +54,7 @@ export function creerBoombox(scene, ouvrirMusique) {
   it.saisir = (hit) => { if (hit.object.userData.part !== "caisse") ouvrirMusique(); return false; };
   it.texte({ date: "Londres · années 80", titre: "Le ghetto-blaster", technique: ["Cassettes, poste à piles,", "caisse de soda"], paragraphes: [
     "Le poste qu'on porte sur l'épaule : la musique de la rue, du hip-hop au reggae. Les compilations s'échangeaient sur cassette.",
-    "Hajjaj photographie toujours en musique : « Je mets un morceau et je photographie en rythme. »",
+    "Hajjaj photographie toujours en musique : « Je mets un morceau et je photographie en rythme. » — Hassan Hajjaj, catalogue Textuel, 2026",
     "C'est la Philharmonie qui a proposé qu'Acid Arab compose l'environnement sonore. « On a créé un groupe WhatsApp. Hassan jouait du berimbau et leur envoyait. Ils lui ont demandé de trouver un endroit pour l'enregistrer. Hélas, juste avant, Hassan a réussi à casser son berimbau. » — Jenny Fremont",
     "Cliquez sur le poste pour ouvrir ses cassettes et choisir la musique de la visite." ] }, 1.0, 1.2);
   it.noter([[0, 0.9, 0.55, "Le ghetto-blaster : le son nomade du hip-hop des années 80"], [0.5, 0.7, 0.72, "Cassettes : les mixtapes qu'on s'échangeait"], [-0.4, 0.3, 0.74, "Une caisse de soda, son tabouret préféré"]]);
