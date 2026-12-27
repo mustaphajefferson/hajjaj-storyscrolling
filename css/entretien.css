@@ -57,7 +57,7 @@ body.entretien .accueil * { pointer-events: none !important; }
 .ent-texte::-webkit-scrollbar { display: none; }
 .ent-page.lecture .ent-texte { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.65; padding: 30px 10px 34px 0; }
 .ent-texte p + p { margin-top: .85em; }
-.ent-texte span { opacity: 0; transition: opacity .45s ease, color .9s ease; } .ent-texte span.dit { opacity: 1; color: #fff3e2; cursor: pointer; } .ent-texte span.ici { color: #ffc27a; transition: opacity .2s, color .1s; }
+.ent-texte span { white-space: nowrap; opacity: 0; transition: opacity .45s ease, color .9s ease; } .ent-texte span.dit { opacity: 1; color: #fff3e2; cursor: pointer; } .ent-texte span.ici { color: #ffc27a; transition: opacity .2s, color .1s; }
 .ent-cale { height: 40%; }
 .ent-panne { color: #ffcf98; }
 .ent-lecteur { align-items: center; gap: 16px; margin-top: 12px; }

@@ -90,7 +90,7 @@ const matMetal = new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.
 const matAnse = new THREE.MeshStandardMaterial({ color: 0x8d8272, roughness: 0.4, metalness: 0.4 });
 
 export function creerLanterne(L, i) {
-  const G = geometries(), g = new THREE.Group(), tourne = new THREE.Group(); g.add(tourne);
+  const G = geometries(), g = new THREE.Group(), flotte = new THREE.Group(), tourne = new THREE.Group(); g.add(flotte); flotte.add(tourne);
   const { map, lueur } = textures(L, i);
   const mat = new THREE.MeshStandardMaterial({ map, emissiveMap: lueur, emissive: new THREE.Color(1, 0.72, 0.42), emissiveIntensity: 0, roughness: 0.42, metalness: 0.15 });
   const dedans = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });
@@ -99,7 +99,7 @@ export function creerLanterne(L, i) {
   const fond = new THREE.Mesh(G.corps, dedans); fond.scale.set(0.96, 1, 0.96);
   tourne.add(new THREE.Mesh(G.corps, mat), fond, col, pied, anse);
   tourne.rotation.y = i * 1.3;
-  const plateau = new THREE.Mesh(G.plateau, new THREE.MeshStandardMaterial({ color: COULEURS[(i + 4) % COULEURS.length][0], roughness: 0.5, side: THREE.DoubleSide })); g.add(plateau);
+  const plateau = new THREE.Mesh(G.plateau, new THREE.MeshStandardMaterial({ color: COULEURS[(i + 4) % COULEURS.length][0], roughness: 0.5, side: THREE.DoubleSide })); flotte.add(plateau);
   // la flamme : un petit voile de feu, toujours face à nous, plus haut quand Jenny parle
   const mf = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     uniforms: { uT: { value: i * 7 }, uK: { value: 0 }, uV: { value: 0 } },
@@ -116,7 +116,7 @@ export function creerLanterne(L, i) {
         vec3 c = mix(vec3(1.0, 0.24, 0.03), vec3(1.0, 0.78, 0.36), coeur + 0.25) * f * uK * 1.5;
         gl_FragColor = vec4(c, 1.0);
       }` });
-  const flamme = new THREE.Mesh(G.flamme, mf); flamme.position.y = 0.1 + HC + 0.27; flamme.renderOrder = 5; g.add(flamme);
+  const flamme = new THREE.Mesh(G.flamme, mf); flamme.position.y = 0.1 + HC + 0.27; flamme.renderOrder = 5; flotte.add(flamme);
   const ms = new THREE.MeshBasicMaterial({ map: rayons(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   const sol = new THREE.Mesh(G.sol, ms); sol.rotation.x = -Math.PI / 2; sol.position.y = 0.015; sol.layers.set(1); g.add(sol);   // calque 1 : pas dans le reflet
   const touche = new THREE.Mesh(G.touche, new THREE.MeshBasicMaterial({ visible: false })); touche.position.y = 0.8; touche.userData.i = i; g.add(touche);
@@ -138,7 +138,8 @@ export function creerLanterne(L, i) {
     tourne.rotation.y = libre + d * (1 - Math.exp(-dt * 3)) * o.vise;
     const e = THREE.MathUtils.clamp(envol * 1.9 - (i % 13) * 0.07, 0, 1), h = e * e * (3 - 2 * e);
     g.position.set(o.base.x * (1 + h * (0.8 + (i % 4) * 1.5)) + Math.sin(t * 0.4 + o.ph) * (0.04 + h * 0.5), o.base.y + Math.sin(t * 0.8 + o.ph) * (0.025 + h * 0.15) + h * (4.6 + ((i * 7) % 5) * 1.25 + i * 0.75), o.base.z - h * 6);
-    g.rotation.z = Math.sin(t * 0.7 + o.ph) * 0.025; g.rotation.x = Math.sin(t * 0.55 + o.ph * 2) * 0.02;
+    sol.position.y = 0.02 - g.position.y;            // la lumière reste à plat sur l'eau, même quand la lanterne tangue
+    flotte.rotation.z = Math.sin(t * 0.7 + o.ph) * 0.025; flotte.rotation.x = Math.sin(t * 0.55 + o.ph * 2) * 0.02;
   };
   return o;
 }
