@@ -5,8 +5,8 @@
    - jouer(piste) : une cassette choisie passe en musique principale (plus fort), en fondu ;
    - arreter() : on revient au morceau de fond.
    Les fichiers sont lus en streaming (<audio>), pas décodés en entier : léger en mémoire. */
-import { audio } from "./musique.js?v=65";
-import { LEGER } from "./qualite.js?v=65";
+import { audio, estMuet } from "./musique.js?v=66";
+import { LEGER } from "./qualite.js?v=66";
 
 export const PISTES = {
   stil: { fichier: "assets/musique/stil.mp3", titre: "Stil", qui: "Acid Arab" },
@@ -90,5 +90,19 @@ export function silence(oui) {
   if (oui) { maitre.gain.setTargetAtTime(0, A.currentTime, 0.12); setTimeout(() => { if (silencieux && J) J.el.pause(); }, 600); }
   else { if (J) J.el.play().catch(() => {}); maitre.gain.setTargetAtTime(1, A.currentTime, 0.3); }
 }
+// on quitte le site (autre onglet, autre appli, écran verrouillé) puis on revient : Safari (iPad) laissait le
+// morceau tourner sur un contexte audio « interrompu », et au retour il bégayait. Maintenant on met en pause
+// et on suspend le contexte en partant ; au retour, on relance le contexte d'abord, puis le morceau.
+function partir() { if (!A) return; const J = courante && joueurs[courante]; if (J) J.el.pause(); A.suspend?.().catch(() => {}); }
+function revenir() {
+  if (!A || silencieux || estMuet()) return;
+  const J = courante && joueurs[courante];
+  A.resume().catch(() => {}).then(() => { if (J && !document.hidden && !silencieux) J.el.play().catch(() => {}); });
+}
+document.addEventListener("visibilitychange", () => (document.hidden ? partir() : revenir()));
+addEventListener("pagehide", partir);
+addEventListener("pageshow", revenir);
+// si Safari a refusé la reprise sans geste, le premier toucher la relance
+addEventListener("pointerdown", () => { if (A && A.state !== "running" && !document.hidden) revenir(); }, true);
 export function arreter() { vers(FOND, NIV_FOND); }
 export const enCours = () => courante;

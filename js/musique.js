@@ -1,12 +1,12 @@
 /* Petite usine à sons, tout en code (aucun fichier audio) : boucles provisoires pour les disques,
    cordes pincées (guembri), qraqeb, klaxon. À remplacer par de vrais morceaux (Acid Arab…) plus tard. */
 
-import { LEGER } from "./qualite.js?v=65";
+import { LEGER } from "./qualite.js?v=66";
 let ctxAudio = null, muet = false;
 export function audio() {
   // tablette : de plus grandes mémoires tampons (« playback ») : la musique ne bégaie plus quand l'iPad calcule beaucoup
   if (!ctxAudio) { const C = window.AudioContext || window.webkitAudioContext; try { ctxAudio = LEGER ? new C({ latencyHint: "playback" }) : new C(); } catch (e) { ctxAudio = new C(); } if (muet) ctxAudio.suspend(); }
-  if (ctxAudio.state === "suspended" && !muet) ctxAudio.resume();
+  if (ctxAudio.state !== "running" && !muet && !document.hidden) ctxAudio.resume().catch(() => {});   // Safari : "suspended" ou "interrupted" (retour d'une autre appli)
   return ctxAudio;
 }
 // couper / remettre TOUT le son du site (le bouton en bas à droite, partout)

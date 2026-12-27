@@ -4,34 +4,34 @@
    Une seule boucle requestAnimationFrame pour tout.
    ========================================================================= */
 import * as THREE from "three";
-import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=65";
+import { COULOIR, PARTIES, ACCUEIL, TITRE_FIN, LIEN_RESA } from "./data.js?v=66";
 const Z_ACCUEIL = ACCUEIL === "eau" ? Z_EAU : Z_RIDEAU;
-import { creerCouloir } from "./medina.js?v=65";
-import { creerEau, goutte } from "./water.js?v=65";
-import { creerOeuvres } from "./paintings.js?v=65";
-import { creerParticules } from "./particles.js?v=65";
-import { creerTitres } from "./titles.js?v=65";
-import { creerFil } from "./cloth.js?v=65";
-import { creerEtagere } from "./shelf.js?v=65";
-import { creerSalon } from "./salon.js?v=65";
-import { creerFlottants } from "./floating.js?v=65";
-import { initLumieres, majLumieres } from "./lights.js?v=65";
-import { LEGER, simplifierMatieres } from "./qualite.js?v=65";
-import { listeLoin, cacherLoin } from "./fusion.js?v=65";
-import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=65";
-import { creerCaisses } from "./caisses.js?v=65";
-import { creerGraffiti } from "./graffiti.js?v=65";
-import { creerStudio } from "./studio.js?v=65";
-import { creerValise, creerSono } from "./larache.js?v=65";
-import { creerKesh } from "./kesh.js?v=65";
-import { creerCiel } from "./ciel.js?v=65";
-import { creerBloom } from "./bloom.js?v=65";
-import { monterAccueil } from "./home.js?v=65";
-import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=65";
-import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=65";
-import { couperSon, estMuet, audio } from "./musique.js?v=65";
-import * as radio from "./radio.js?v=65";
-import * as sons from "./sons.js?v=65";
+import { creerCouloir } from "./medina.js?v=66";
+import { creerEau, goutte } from "./water.js?v=66";
+import { creerOeuvres } from "./paintings.js?v=66";
+import { creerParticules } from "./particles.js?v=66";
+import { creerTitres } from "./titles.js?v=66";
+import { creerFil } from "./cloth.js?v=66";
+import { creerEtagere } from "./shelf.js?v=66";
+import { creerSalon } from "./salon.js?v=66";
+import { creerFlottants } from "./floating.js?v=66";
+import { initLumieres, majLumieres } from "./lights.js?v=66";
+import { LEGER, simplifierMatieres } from "./qualite.js?v=66";
+import { listeLoin, cacherLoin } from "./fusion.js?v=66";
+import { creerCameraCtrl, Z_DEPART } from "./camera.js?v=66";
+import { creerCaisses } from "./caisses.js?v=66";
+import { creerGraffiti } from "./graffiti.js?v=66";
+import { creerStudio } from "./studio.js?v=66";
+import { creerValise, creerSono } from "./larache.js?v=66";
+import { creerKesh } from "./kesh.js?v=66";
+import { creerCiel } from "./ciel.js?v=66";
+import { creerBloom } from "./bloom.js?v=66";
+import { monterAccueil } from "./home.js?v=66";
+import { creerRideau, Z_ACCUEIL as Z_RIDEAU } from "./rideau.js?v=66";
+import { creerArrivee, Z_ACCUEIL as Z_EAU } from "./arrivee.js?v=66";
+import { couperSon, estMuet, audio } from "./musique.js?v=66";
+import * as radio from "./radio.js?v=66";
+import * as sons from "./sons.js?v=66";
 
 const gsap = window.gsap;
 const $ = (s) => document.querySelector(s);
@@ -137,7 +137,7 @@ const aide = $("#aide");
 const piste = $("#piste");
 const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 // aller à un z précis : on cherche la progression correspondante (la table est monotone)
-import { zDepuisProgression } from "./camera.js?v=65";
+import { zDepuisProgression } from "./camera.js?v=66";
 function allerA(z) {
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (zDepuisProgression(m) > z) lo = m; else hi = m; }
@@ -626,8 +626,13 @@ async function sequenceAccueil(boucleFin = false) {
 let eclatForce = 0;
 async function boucler() {
   setEtat(ETAT.ACCUEIL);
-  document.body.classList.add("accueil-actif", "verrou");
   eclatForce = 1;                                              // la lumière de la porte couvre le saut
+  // blanc plein TOUT DE SUITE (la boucle ne l'appliquait qu'à l'image suivante : on était encore à ~80 %),
+  // et on laisse le navigateur l'afficher avant le gros travail (accueil, lac) : sinon, sur iPad, une image
+  // noire passait par-dessous pendant le chargement
+  eclat.style.visibility = "visible"; eclat.style.opacity = "1";
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  document.body.classList.add("accueil-actif", "verrou");
   accueil = monterAccueil({ onMusique: (x, y) => ouvrirMusique(x, y), onEntretien: ouvrirEntretien, titre: false, texte: "Recommencer la visite", reserver: true, sous: "Retour au début de la médina",
     icone: `<svg class="accueil-recommencer" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>` });
   document.body.classList.add("fin-boucle");
@@ -685,7 +690,7 @@ async function ouvrirMusique(x = curseur.x || innerWidth / 2, y = curseur.y || i
   musiqueDepuisAccueil = etat === ETAT.ACCUEIL;
   setEtat(ETAT.MUSIQUE); if (!musiqueDepuisAccueil) scrollGarde = scrollY;
   document.body.classList.add("verrou", "musique");
-  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=65"); musique = await monterCassettes({ auFermer: fermerMusique }); }
+  if (!musique) { const { monterCassettes } = await import("./cassettes.js?v=66"); musique = await monterCassettes({ auFermer: fermerMusique }); }
   document.querySelector(".kas-retour span").textContent = musiqueDepuisAccueil ? "Revenir à l'accueil" : "Revenir dans la ruelle";
   musique.ouvrir(x, y);
   setTimeout(() => { if (etat === ETAT.MUSIQUE) enPause = true; }, 1300);    // le couloir est caché : on arrête de le dessiner
@@ -703,7 +708,7 @@ async function ouvrirEntretien() {
   if (etat !== ETAT.ACCUEIL || entretienCharge) return;
   entretienCharge = true;
   try {
-    if (!entretien) { const { monterEntretien } = await import("./entretien.js?v=65"); entretien = await monterEntretien({ renderer, bloom, auFermer: () => { enPause = false; setEtat(ETAT.ACCUEIL); }, surEcoute: (oui) => radio.silence?.(oui) }); }
+    if (!entretien) { const { monterEntretien } = await import("./entretien.js?v=66"); entretien = await monterEntretien({ renderer, bloom, auFermer: () => { enPause = false; setEtat(ETAT.ACCUEIL); }, surEcoute: (oui) => radio.silence?.(oui) }); }
     if (etat !== ETAT.ACCUEIL) return;
     setEtat(ETAT.MUSIQUE);
     await entretien.ouvrir({ auNoir: () => { enPause = true; } });

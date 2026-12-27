@@ -2,9 +2,9 @@
    par terre, des bombes de peinture. On s'approche, on clique sur une bombe pour prendre sa couleur,
    puis on peint sur le mur en glissant. Le pschhh suit le geste ; la peinture coule parfois. */
 import * as THREE from "three";
-import { GRAFFITI } from "./data.js?v=65";
-import { station, toile, usure } from "./peint.js?v=65";
-import { audio } from "./musique.js?v=65";
+import { GRAFFITI } from "./data.js?v=66";
+import { station, toile, usure } from "./peint.js?v=66";
+import { audio } from "./musique.js?v=66";
 
 const COULEURS = ["#e6007e", "#ffd400", "#1d3fbb", "#49b33a", "#ff7a00", "#f4f2ee"];
 const LW = 3.4, LH = 2.4, TW = 1280, TH = Math.round(TW * LH / LW);
@@ -51,19 +51,6 @@ export function creerGraffiti(scene) {
     const t = tete.clone(); t.position.y = 0.115; m.add(t); g.add(m);
     const B = { m, c, v: 0, e: 0 }; m.userData.bombe = B; return B;
   });
-  // les petits mots laissés au feutre et à la bombe par d'« autres visiteurs » (écritures et couleurs différentes)
-  const MOTS = [
-    ["Hâte de voir l'expo en vrai !", 0.3, 0.3, 54, -0.06, "#e6007e"], ["J'y vais samedi avec ma sœur", 0.7, 0.36, 40, 0.04, "#1d3fbb"],
-    ["Ma grand-mère avait la même natte", 0.32, 0.5, 42, 0.02, "#111111"], ["Salam de Marseille ★", 0.74, 0.8, 50, -0.08, "#ff7a00"],
-    ["Larache → Londres → Paris. Moi aussi.", 0.42, 0.68, 40, -0.03, "#49b33a"], ["Nairobi was here", 0.16, 0.6, 46, 0.1, "#1d3fbb"],
-    ["Le thé m'a donné faim", 0.62, 0.55, 40, 0.05, "#c8202a"], ["Merci Hassan ♥", 0.34, 0.86, 58, -0.05, "#e6007e"],
-  ];
-  const MAINS = ['"Marker Felt", "Noteworthy", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive', '"Noteworthy", "Chalkboard SE", "Segoe Print", cursive', '"Bradley Hand", "Snell Roundhand", "Segoe Script", cursive'];
-  MOTS.forEach(([txt, x, y, taille, rot, coul], i) => {
-    ctx.save(); ctx.translate(x * TW, y * TH); ctx.rotate(rot); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `${i % 3 === 1 ? 400 : 700} ${taille}px ${MAINS[i % MAINS.length]}`; ctx.fillStyle = coul; ctx.globalAlpha = 0.9;
-    ctx.fillText(txt, 0, 0); ctx.restore();
-  });
   // l'état d'origine (pour effacer ce qu'on a peint) + deux plaques : la consigne et « effacer »
   let origine = ctx.getImageData(0, 0, TW, TH);
   // les graffitis de goat (détourés en code : le blanc devient transparent), collés un peu partout,
@@ -71,6 +58,10 @@ export function creerGraffiti(scene) {
   const GRAFS = [
     // quelques dessins de goat seulement (27 déc. : le mur devient surtout un mur de petits mots)
     ["graf-2", 0.5, 0.14, 0.3, 0.04, "#111111"], ["graf-6", 0.09, 0.82, 0.1, 0.2, "#111111"], ["graf-7", 0.84, 0.62, 0.15, -0.04, "#1f4a24"],
+    // les petits mots des « visiteurs », écrits à la main par goat (27 déc.) : déjà en couleur, avec un contour sombre
+    ["mot-andy", 0.37, 0.33, 0.46, -0.05, null], ["mot-coeur", 0.86, 0.3, 0.08, 0.12, null], ["mot-bisous", 0.17, 0.56, 0.23, 0.06, null],
+    ["mot-jadore", 0.46, 0.55, 0.2, -0.04, null], ["mot-smiley", 0.63, 0.55, 0.13, 0.05, null], ["mot-cool", 0.42, 0.82, 0.28, -0.04, null],
+    ["mot-soleil", 0.7, 0.85, 0.13, 0, null],
   ];
   let restants = GRAFS.length;
   for (const [nom, x, y, l, rot, coul] of GRAFS) {
@@ -78,8 +69,8 @@ export function creerGraffiti(scene) {
     im.onload = () => {
       const w = l * TW, h = w * im.height / im.width;
       const o = document.createElement("canvas"); o.width = Math.ceil(w); o.height = Math.ceil(h); const oc = o.getContext("2d");
-      oc.drawImage(im, 0, 0, w, h); oc.globalCompositeOperation = "source-in"; oc.fillStyle = coul; oc.fillRect(0, 0, w, h);
-      ctx.save(); ctx.translate(x * TW, y * TH); ctx.rotate(rot); ctx.globalAlpha = 0.92; ctx.drawImage(o, -w / 2, -h / 2); ctx.restore();
+      oc.drawImage(im, 0, 0, w, h); if (coul) { oc.globalCompositeOperation = "source-in"; oc.fillStyle = coul; oc.fillRect(0, 0, w, h); }
+      ctx.save(); ctx.translate(x * TW, y * TH); ctx.rotate(rot); ctx.globalAlpha = coul ? 0.92 : 1; ctx.drawImage(o, -w / 2, -h / 2); ctx.restore();
       tex.needsUpdate = true;
       if (--restants === 0) origine = ctx.getImageData(0, 0, TW, TH);
     };

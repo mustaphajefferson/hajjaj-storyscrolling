@@ -2,7 +2,7 @@
    posées sur l'eau. Chaque canette porte un mot (arabe + français) lié à sa question. Éteinte, on voit
    la canette peinte ; allumée, la lumière sort par les trous et par les lettres. */
 import * as THREE from "three";
-import { LEGER, liberer } from "./qualite.js?v=65";
+import { LEGER, liberer } from "./qualite.js?v=66";
 
 const COULEURS = [
   ["#c0262d", "#fff3e2", "#ffd400"], ["#1d3fbb", "#ffd400", "#fff3e2"], ["#1e8c45", "#fff3e2", "#ffd400"], ["#f2c200", "#c0262d", "#1d3fbb"],

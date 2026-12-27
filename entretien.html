@@ -2,19 +2,19 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <script src="js/telephone.js?v=65"></script>
+  <script src="js/telephone.js?v=66"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#020203">
   <link rel="icon" href="data:,">
   <title>L'entretien avec Jenny Fremont · Hassan Hajjaj, My Rock Stars</title>
-  <link rel="stylesheet" href="css/style.css?v=65">
-  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=65", "cannon-es": "./vendor/cannon-es.min.js?v=65" } }</script>
+  <link rel="stylesheet" href="css/style.css?v=66">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.bundle.min.js?v=66", "cannon-es": "./vendor/cannon-es.min.js?v=66" } }</script>
 </head>
 <body style="background:#020203">
   <!-- L'entretien seul (lien direct) ; dans l'expérience, il s'ouvre depuis l'écran de fin (js/main.js) -->
   <script type="module">
     if (!window.__telephone) {
-      const { monterEntretien } = await import("./js/entretien.js?v=65");
+      const { monterEntretien } = await import("./js/entretien.js?v=66");
       const e = await monterEntretien({ auFermer: () => { location.href = "index.html"; }, retour: "Entrer dans la médina" });
       e.ouvrir();
     }
